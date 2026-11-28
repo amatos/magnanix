@@ -77,8 +77,8 @@ include one:
 
 - The host's `provides.<user>`, for what one user gets on some hosts but not others. `alberth`'s heavier sets
   are opted into this way: `alberth.dev` (language toolchains and `gh`) on magnus and fortuna,
-  `alberth.macDesktop` (Dock and Mac apps) on magnus and `alberth.mail` on magnus and fortuna. muninn and
-  tenabrae, being headless, take none of them:
+  `alberth.macDesktop` (Dock and Mac apps) on magnus and `alberth.mail` on magnus and fortuna. muninn,
+  mjolnir and tenabrae, being headless, take none of them:
 
   ```nix
   den.aspects.<host>.provides.alberth.includes = [ den.aspects.alberth.dev ];
@@ -170,7 +170,8 @@ The input declarations (and their `follows` settings) stay in the files listed; 
 home-manager and nix-darwin must be on matching releases, so change all three at once, then run
 `nix run .#write-flake`. The Nix version itself comes from the `determinate` input.
 
-All inputs are fetched from GitHub, except `rex`, which comes from Rex's own package host. Determinate's own nested inputs (`nix`, its nixpkgs mirror, `flake-parts`,
+All inputs are fetched from GitHub, except `rex`, which comes from Rex's own package host. `authentik-nix` is the one
+input that doesn't follow our nixpkgs (see [mjolnir](mjolnir.md#authentik)). Determinate's own nested inputs (`nix`, its nixpkgs mirror, `flake-parts`,
 `git-hooks-nix`) still come from FlakeHub, because Determinate's flake declares them that way and `nix` has to
 match the Determinate release.
 

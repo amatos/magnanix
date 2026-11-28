@@ -3,6 +3,7 @@
 # Purpose:   authentik (identity provider: SSO, OAuth2/OIDC, SAML, LDAP), from
 #            the upstream authentik-nix flake, behind nginx with TLS from the
 #            `certbot` aspect. authentik-nix also sets up its PostgreSQL.
+#            See documentation/mjolnir.md.
 #
 # Usage (in the host's nixos block; the host must also include `certbot` and
 # list `local.authentik.host` in `local.certbot.fqdns`):

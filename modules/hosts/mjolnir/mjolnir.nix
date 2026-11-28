@@ -2,6 +2,7 @@
 # Platform:  x86_64-linux (NixOS), physical machine
 # Purpose:   Headless server running authentik (identity provider) behind
 #            nginx at auth.home.matos.cc, with Tailscale and SSH (keys only).
+#            See documentation/mjolnir.md.
 #
 # Notes:
 # - Disk: GPT, 1 GiB ESP, ext4 root via disko (_disk-config.nix). Set the
@@ -12,7 +13,8 @@
 # - Requests certificates for mjolnir.home.matos.cc, mjolnir.ts.matos.cc and
 #   auth.home.matos.cc. auth.home.matos.cc needs a LAN DNS record pointing here.
 #
-# Installing (from the NixOS installer, booted in UEFI mode):
+# Installing by hand (from the NixOS installer, booted in UEFI mode; for
+# nixos-anywhere, see documentation/mjolnir.md):
 #   1. set the drive id in _disk-config.nix
 #   2. sudo nix run github:nix-community/disko -- --mode destroy,format,mount ./modules/hosts/mjolnir/_disk-config.nix
 #   3. nixos-generate-config --no-filesystems --root /mnt, and replace
