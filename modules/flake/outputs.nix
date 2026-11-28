@@ -3,8 +3,8 @@
 # Purpose:   Defines what the flake exports: the darwin/NixOS configurations Den
 #            builds, one `nh` wrapper per host, the flake-file generators
 #            (write-flake), checks, the dev shell (apply-configuration,
-#            darwintron-vm, nixostron-vm, test-scripts, sops tools) and the
-#            nixfmt formatter wrapper.
+#            darwintron-vm, nixostron-vm, test-scripts, nixos-anywhere, sops
+#            tools) and the nixfmt formatter wrapper.
 {
   config,
   inputs,
@@ -248,6 +248,10 @@ in
 
             # Lints and tests the shell and Python scripts: `test-scripts`
             (mkTestScripts pkgs)
+
+            # Installs minixos on an existing Linux machine over SSH; see
+            # documentation/minixos.md.
+            pkgs.nixos-anywhere
 
             # nix-secrets, run against the `secretsAdmin` output so every secret is in
             # reach with its registry recipients: `secrets edit <name>`, `secrets rekey`,
