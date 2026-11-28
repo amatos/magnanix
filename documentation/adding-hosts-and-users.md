@@ -2,6 +2,9 @@
 
 ## Adding a host
 
+To put NixOS on a Linux machine you can already reach over SSH, install [minixos](minixos.md) with
+nixos-anywhere first, then follow these steps and switch it to the new host remotely.
+
 1. Copy `modules/hosts/templates/_darwin_template.nix` or `_nix_template.nix` to
    `modules/hosts/<hostname>/<hostname>.nix`.
 2. Replace `CHANGE_HOSTNAME` and `CHANGE_USERNAME`, and set the platform and `system.stateVersion`.
@@ -16,7 +19,7 @@
    (`systemdBoot`). A board without UEFI, such as a Raspberry Pi, overrides it instead; `tenabrae/tenabrae.nix`
    boots an SD image through U-Boot and extlinux, and needs no hardware configuration.
 6. Add the host to `default_hosts` in `modules/users/alberth/scripts/update-all-magnanix`. Every real host
-   belongs there; only the test VMs (darwintron, nixostron) and CI's ephemeral machines are left out. The script's
+   belongs there; only the test VMs (darwintron, nixostron), minixos and CI's ephemeral machines are left out. The script's
    tests check the list against `modules/hosts`. A host too small to evaluate the flake also goes in
    `build_here_hosts`, so the script builds it elsewhere instead of running `deploy-magnanix` on it.
 7. New files must be tracked by git for flakes to see them (`git add` them).

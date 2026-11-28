@@ -181,9 +181,10 @@ logdirs() { find "$TMPDIR" -maxdepth 1 -name 'update-all-magnanix.*'; }
 
 @test "by default deploys every real host: all of modules/hosts except the VMs" {
   # Every real host must be in default_hosts; only the test VMs
-  # (modules/hosts/virtual) and CI's ephemeral machines are left out.
+  # (modules/hosts/virtual), CI's ephemeral machines and minixos (an install-time
+  # configuration that real hosts replace) are left out.
   expected=$(find "$BATS_TEST_DIRNAME/../../../hosts" -mindepth 1 -maxdepth 1 -type d \
-    ! -name virtual ! -name templates -exec basename {} \; | sort)
+    ! -name virtual ! -name templates ! -name minixos -exec basename {} \; | sort)
   [ -n "$expected" ]
 
   run bash "$SCRIPT"
