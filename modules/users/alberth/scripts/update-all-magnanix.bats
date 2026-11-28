@@ -2,8 +2,9 @@
 # Tests for update-all-magnanix. Run with `test-scripts` (all script tests) or
 # `bats modules/users/alberth/scripts/update-all-magnanix.bats`.
 #
-# ssh, deploy-magnanix, nix, attic, sudo and hostname are stubs on PATH. The local
-# host is "testlocal", and what a deploy does is picked by the host's name (see
+# ssh, deploy-magnanix, nix, attic, sudo and hostname are stubs on PATH (one test
+# also stubs ps). The local host is "testlocal", and what a deploy does is
+# picked by the host's name (see
 # `behave` below). Every stub call is appended to $CALLS (newlines in arguments
 # become spaces), and every host ssh reaches to $SSH_HOSTS.
 
@@ -47,6 +48,15 @@ setup() {
         # MUNINN_BEHAVE: behave like a host of that name instead.
         if [ -n "${MUNINN_BEHAVE:-}" ]; then exec behave "$MUNINN_BEHAVE"; fi
         echo "building muninn"; echo "switched muninn" ;;
+      twosleeps*)
+        # Finishes as soon as its first child does, while the second still runs.
+        echo "$$" >"$TEST_TMP/slow.pid"
+        sleep 30 &
+        first=$!
+        sleep 30 &
+        echo "$!" >"$TEST_TMP/sleep.pid"
+        wait "$first"
+        echo finished ;;
       slow*)
         echo "$$" >"$TEST_TMP/slow.pid"
         echo started
@@ -175,6 +185,33 @@ logdirs() { find "$TMPDIR" -maxdepth 1 -name 'update-all-magnanix.*'; }
   [[ $output == *"interrupted; logs kept in"* ]]
   [[ $output != *"[slow-a] finished"* ]]
   # The stub and its child were stopped, not left running.
+  ! kill -0 "$(cat "$TEST_TMP/slow.pid")" 2>/dev/null
+  ! kill -0 "$(cat "$TEST_TMP/sleep.pid")" 2>/dev/null
+}
+
+@test "on SIGTERM stops a deployment before its children, so it can't run on" {
+  # A slow ps widens the gap between stopping one process and the next. Stopping
+  # children first would kill twosleeps' first sleep, and it would print
+  # "finished" while the second sleep's children were still being listed.
+  real_ps=$(command -v ps)
+  stub ps "sleep 0.3; exec $real_ps \"\$@\""
+
+  bash "$SCRIPT" twosleeps-a >"$TEST_TMP/out" 2>&1 &
+  pid=$!
+  for _ in $(seq 50); do
+    [ -s "$TEST_TMP/sleep.pid" ] && break
+    sleep 0.1
+  done
+  [ -s "$TEST_TMP/sleep.pid" ]
+
+  kill -TERM "$pid"
+  status=0
+  wait "$pid" || status=$?
+  output=$(cat "$TEST_TMP/out")
+
+  [ "$status" -eq 130 ]
+  [[ $output =~ twosleeps-a\ +failed:\ interrupted ]]
+  [[ $output != *"[twosleeps-a] finished"* ]]
   ! kill -0 "$(cat "$TEST_TMP/slow.pid")" 2>/dev/null
   ! kill -0 "$(cat "$TEST_TMP/sleep.pid")" 2>/dev/null
 }
