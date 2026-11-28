@@ -23,6 +23,8 @@
       den.aspects.cli.fastfetch
       den.aspects.cli.fwupd
       den.aspects.cli.imagemagick
+      den.aspects.cli.lspci
+      den.aspects.cli.lsusb
       den.aspects.cli.tealdeer
       den.aspects.cli.trash
       den.aspects.cli.utils

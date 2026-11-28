@@ -53,9 +53,10 @@ where something includes them. An aspect's name doesn't have to match its path (
 [macOS defaults](macos.md#macos-defaults) under `darwin.*`, whose group name already says so. There are three places to
 include one:
 
-- `base` (`modules/den/base.nix`), for every host and user: the shells, macOS defaults, `attic.client`, `cli.fastfetch`, `cli.imagemagick`,
+- `base` (`modules/den/base.nix`), for every host and user: the shells, macOS defaults, `attic.client`, `cli.fastfetch`, `cli.imagemagick`, `cli.lspci`, `cli.lsusb`,
   `cli.tealdeer`, `cli.trash`, `cli.utils`, `cli.yubikey`, `cli.zoxide`, `git` (with `git.tools`), `mail`, `nix-tools`, `ntp.client`, `python`, `sudo`, `tzdata`, `tui.atuin`, `tui.neovim`,
-  `tui.yazi` and `tui.zellij`. Linux users also get `rex-server`. NixOS hosts also get `cli.fwupd`, `nixosKernel` and `systemdBoot` (systemd-boot, so the UEFI system
+  `tui.yazi` and `tui.zellij`. `cli.lsusb` installs usbutils (from Homebrew on macOS); `cli.lspci` installs pciutils on NixOS and aliases `lspci` to
+  `system_profiler SPPCIDataType` on macOS, where pciutils can't read the PCI bus. Linux users also get `rex-server`. NixOS hosts also get `cli.fwupd`, `nixosKernel` and `systemdBoot` (systemd-boot, so the UEFI system
   partition must be mounted at `/boot`).
 - The host's aspect, for apps on that machine. This is where most desktop apps are included:
 
