@@ -31,7 +31,7 @@ modules/
 │   ├── languages/             one aspect per programming language
 │   ├── shells/                zsh, fish, bash, Starship, and the aliases and functions they share
 │   └── ...                    everything else (browsers/, TeX/, audio/, 1password/, zed/, ...)
-├── hosts/                     one directory per host, plus templates/ (new-host templates) and virtual/ (test VMs)
+├── hosts/                     one directory per host, plus templates/ (new-host templates), virtual/ (test VMs) and minixos/ (nixos-anywhere install target)
 └── users/                     one directory per user, plus _user_template/
 ```
 
@@ -53,9 +53,10 @@ where something includes them. An aspect's name doesn't have to match its path (
 [macOS defaults](macos.md#macos-defaults) under `darwin.*`, whose group name already says so. There are three places to
 include one:
 
-- `base` (`modules/den/base.nix`), for every host and user: the shells, macOS defaults, `attic.client`, `cli.fastfetch`, `cli.imagemagick`,
+- `base` (`modules/den/base.nix`), for every host and user: the shells, macOS defaults, `attic.client`, `cli.fastfetch`, `cli.imagemagick`, `cli.lspci`, `cli.lsusb`,
   `cli.tealdeer`, `cli.trash`, `cli.utils`, `cli.yubikey`, `cli.zoxide`, `git` (with `git.tools`), `mail`, `nix-tools`, `ntp.client`, `python`, `sudo`, `tzdata`, `tui.atuin`, `tui.neovim`,
-  `tui.yazi` and `tui.zellij`. Linux users also get `rex-server`. NixOS hosts also get `cli.fwupd`, `nixosKernel` and `systemdBoot` (systemd-boot, so the UEFI system
+  `tui.yazi` and `tui.zellij`. `cli.lsusb` installs usbutils (from Homebrew on macOS); `cli.lspci` installs pciutils on NixOS and aliases `lspci` to
+  `system_profiler SPPCIDataType` on macOS, where pciutils can't read the PCI bus. Linux users also get `rex-server`. NixOS hosts also get `cli.fwupd`, `nixosKernel` and `systemdBoot` (systemd-boot, so the UEFI system
   partition must be mounted at `/boot`).
 - The host's aspect, for apps on that machine. This is where most desktop apps are included:
 

@@ -33,7 +33,7 @@ tenabrae (the Raspberry Pi Zero 2 W) is too small to evaluate the flake, so `dep
 [tenabrae](tenabrae.md#deploying-a-change).
 
 To deploy the whole fleet at once, run `update-all-magnanix` (`modules/users/alberth/scripts/update-all-magnanix`).
-It deploys every real host: fortuna, magnus, muninn and tenabrae (the test VMs are left out; pass host names to deploy
+It deploys every real host: fortuna, magnus, muninn and tenabrae (the test VMs and minixos are left out; pass host names to deploy
 only those). muninn goes first, on its own, and the rest follow in parallel once it's done: they get their time
 (NTP), their binary cache (Attic) and some of their builds from muninn, and a client whose timesyncd finds muninn
 restarting falls back to a public server and stays there (see [NTP](ntp.md)). A failed muninn doesn't stop the rest;
