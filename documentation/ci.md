@@ -27,7 +27,7 @@ zen-browser presets, and that derivation has to be built on the host's own syste
 It builds and pushes to the cache:
 
 - **aarch64-darwin:** `magnus` and `darwintron`
-- **x86_64-linux:** `muninn`, `fortuna` and `nixostron-x86_64`
+- **x86_64-linux:** `muninn`, `fortuna`, `mjolnir` and `nixostron-x86_64`
 - **aarch64-linux:** `nixostron-aarch64` and `tenabrae`
 
 A manual run with **tenabrae-sd-image** ticked also builds tenabrae's flashable SD image and pushes it to the

@@ -23,6 +23,7 @@ Documentation is best-effort, and believed to be correct -- however, I write doc
 | `nixostron-x86_64`  | `x86_64-linux`   | NixOS      | `ephemeral` | [disposable VM](documentation/testing-vms.md#testing-changes-on-nixostron) under QEMU on muninn                 |
 | `muninn`            | `x86_64-linux`   | NixOS      | `alberth`   | headless server: SSH (keys only), UEFI, Attic cache, SMTP relay, NTP server; runs the nixostron VM              |
 | `fortuna`           | `x86_64-linux`   | NixOS      | `alberth`   | AMD desktop: Hyprland with Noctalia, LUKS + btrfs via disko, SSH (keys only); second drive reserved for Windows |
+| `mjolnir`           | `x86_64-linux`   | NixOS      | `alberth`, `nixos` | [headless server](documentation/mjolnir.md): authentik behind nginx (auth.home.matos.cc), ext4 via disko, Tailscale, SSH (keys only) |
 | `tenabrae`          | `aarch64-linux`  | NixOS      | `alberth`   | [Raspberry Pi Zero 2 W](documentation/tenabrae.md): Pi-hole with Quad9 over DoT, Wi-Fi, Tailscale, SSH (keys only) |
 | `minixos-x86_64` / `minixos-aarch64` | `x86_64-linux` / `aarch64-linux` | NixOS | `alberth` | [nixos-anywhere install target](documentation/minixos.md): btrfs, SSH (keys only); replaced by a real host config |
 
@@ -72,6 +73,7 @@ deploy-magnanix                             # pull main in ~/Developer/magnanix 
 | [Thunderbird](documentation/thunderbird.md)                       | alberth's Fastmail mail, calendars and contacts, YubiKey OpenPGP, maildir, add-ons                                     |
 | [TLS certificates](documentation/tls-certificates.md)             | Let's Encrypt through certbot and LuaDNS                                                                               |
 | [tenabrae](documentation/tenabrae.md)                             | the Pi-hole on a Raspberry Pi Zero 2 W: SD image install, deploying, secrets                                           |
+| [mjolnir](documentation/mjolnir.md)                               | the authentik server: nginx and TLS, the `nixos` user, secrets, installing                                             |
 | [minixos](documentation/minixos.md) | installing NixOS on an existing Linux machine over SSH with nixos-anywhere, then making it a magnanix host |
 | [Test VMs](documentation/testing-vms.md)                          | darwintron and nixostron: testing a branch before it lands                                                             |
 | [Continuous Integration](documentation/ci.md)                     | the build workflow, runners, cache access                                                                              |

@@ -12,7 +12,7 @@
 #   reached, or drops out mid-build, the jobs build locally instead (`--fallback`)
 #   and skip the push.
 #     - aarch64-darwin: magnus, darwintron (macos-26)
-#     - x86_64-linux: muninn, fortuna, nixostron-x86_64 (ubuntu-latest)
+#     - x86_64-linux: muninn, fortuna, mjolnir, nixostron-x86_64 (ubuntu-latest)
 #     - aarch64-linux: nixostron-aarch64, tenabrae (ubuntu-24.04-arm)
 # - tenabrae's SD image (manual run with `tenabrae-sd-image` ticked): builds
 #   the flashable image on ubuntu-24.04-arm and pushes it to Attic, so magnus
@@ -295,6 +295,14 @@ jobs:
         run: |
           nix build .#nixosConfigurations.fortuna.config.system.build.toplevel \
             --out-link result-fortuna \
+            --accept-flake-config \
+            --max-jobs auto \
+            --fallback
+
+      - name: Build mjolnir
+        run: |
+          nix build .#nixosConfigurations.mjolnir.config.system.build.toplevel \
+            --out-link result-mjolnir \
             --accept-flake-config \
             --max-jobs auto \
             --fallback
