@@ -31,7 +31,7 @@ modules/
 │   ├── languages/             one aspect per programming language
 │   ├── shells/                zsh, fish, bash, Starship, and the aliases and functions they share
 │   └── ...                    everything else (browsers/, TeX/, audio/, 1password/, zed/, ...)
-├── hosts/                     one directory per host, plus templates/ (new-host templates) and virtual/ (test VMs)
+├── hosts/                     one directory per host, plus templates/ (new-host templates), virtual/ (test VMs) and minixos/ (nixos-anywhere install target)
 └── users/                     one directory per user, plus _user_template/
 ```
 

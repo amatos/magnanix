@@ -11,3 +11,6 @@ result-*
 
 # Python bytecode caches (from running script tests)
 __pycache__/
+
+# nixos-anywhere --generate-hardware-config output for minixos: one machine only
+modules/hosts/minixos/facter.json
