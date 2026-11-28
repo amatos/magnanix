@@ -31,6 +31,9 @@
     host_magnus = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAHK1L1McBEr1LQ2jM4wov51Lav8sCDs/dZOAaG/hWqV";
     host_muninn = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDnw8CzTXukohE1iQu3LBAJlpAxJWGCLfOpRcWWK8Frg";
     host_fortuna = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHFsOjzSAXwa4AZFoumRkmXhY3k4+ni9Mj9rKoJ6brW+";
+    # TODO: replace with mjolnir's real host key (generate it off-host, keep the
+    # private half in 1Password), then `secrets rekey`. Not a valid recipient.
+    host_mjolnir = "TODO-mjolnir-ssh-ed25519-host-key";
     host_tenabrae = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFPmFkHVLcDzfbP0dVWUVB4CfiuWldbBdTWLEsxdacmn";
     host_darwintron = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDrro8f7wv2amSPigdSOWgNvznzO6dgjut0FYLn1marj";
     host_nixostron = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHlrOivwijJm1MRXBiSaiSpZasjcAF/ZRVSteuUsrFvV";
@@ -51,12 +54,16 @@
       "host_muninn"
       "host_fortuna"
       "host_tenabrae"
+      "host_mjolnir"
     ];
+    # The `nixos` admin account's login password (only on mjolnir).
+    "common/nixos_password" = [ "host_mjolnir" ];
     # Only the hosts that include `certbot`.
     "common/certbot_luadns" = [
       "host_magnus"
       "host_muninn"
       "host_fortuna"
+      "host_mjolnir"
     ];
     # The hosts that include `nix-access-tokens`.
     "common/github_secrets_repo_access_token" = [
@@ -64,6 +71,7 @@
       "host_muninn"
       "host_fortuna"
       "host_tenabrae"
+      "host_mjolnir"
     ];
 
     # One host each
@@ -72,6 +80,7 @@
     "hosts/muninn/attic_push_token" = [ "host_muninn" ];
     "hosts/muninn/atticd_env" = [ "host_muninn" ];
     "hosts/muninn/fastmail_smtp_password" = [ "host_muninn" ];
+    "hosts/mjolnir/authentik_env" = [ "host_mjolnir" ];
     "hosts/tenabrae/pihole_env" = [ "host_tenabrae" ];
     "hosts/tenabrae/wireless_env" = [ "host_tenabrae" ];
     "hosts/darwintron/canary" = [ "host_darwintron" ];

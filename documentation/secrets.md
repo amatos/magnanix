@@ -112,7 +112,7 @@ instead.
 ## GitHub token for Nix
 
 `common/github_secrets_repo_access_token` is a fine-grained GitHub token with read-only *Contents* access to the
-private `amatos/secrets` repo. The `nix-access-tokens` aspect (on magnus, muninn, fortuna and tenabrae) renders it
+private `amatos/secrets` repo. The `nix-access-tokens` aspect (on magnus, muninn, fortuna, tenabrae and mjolnir) renders it
 as `access-tokens = github.com=<token>` in a template readable by root and the admin group (`wheel`, or `admin`
 on macOS), which the Nix config `!include`s. It lets those hosts fetch the private repo and lifts GitHub's rate
 limit for anonymous requests. Nix skips the `!include` when the file is missing or unreadable, so other users

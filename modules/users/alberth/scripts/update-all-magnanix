@@ -31,7 +31,7 @@ set -uo pipefail
 # (darwintron, nixostron) and CI's ephemeral machines. Add a new host when it's
 # added to the flake; update-all-magnanix.bats checks the list against
 # modules/hosts.
-default_hosts=(fortuna magnus muninn tenabrae)
+default_hosts=(fortuna magnus mjolnir muninn tenabrae)
 
 # Hosts switched before the rest, which wait for them to finish.
 first_hosts=(muninn)
