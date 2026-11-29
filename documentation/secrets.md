@@ -39,6 +39,9 @@ secrets rekey             # re-encrypt everything after changing recipients in t
 `secrets` is a wrapper around the nix-secrets CLI. It reads the recipients from the flake's `secretsAdmin`
 output (built from the registry), writes to `~/Developer/secrets` (override with `NIX_SECRETS_STORAGE_PATH`), and
 decrypts with the plugged-in YubiKeys (`yubikey-identities`; the preferred one alone when it's there).
+The nix-secrets CLI itself isn't on the dev shell's `PATH`; only the wrapper is. It selects the output with
+`--output-name secretsAdmin`: since v0.7, `--module-system` only takes `nixos`, `nix-darwin` or `home-manager`,
+and the two flags can't be combined.
 
 Changes take effect once they're pushed and locked:
 

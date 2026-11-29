@@ -285,7 +285,7 @@ in
                 trap 'rm -f "$identities"' EXIT
                 yubikey-identities >"$identities" 2>/dev/null || true
 
-                nix-secrets --module-system secretsAdmin --flake "$repo#${system}" \
+                nix-secrets --output-name secretsAdmin --flake "$repo#${system}" \
                   --identity "$identities" "$@"
               '';
             })
