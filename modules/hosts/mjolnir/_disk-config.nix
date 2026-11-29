@@ -12,8 +12,12 @@
 #   the installer), never /dev/sda or /dev/nvme0n1. Disko wipes every disk it
 #   declares, so only declare the system drive.
 let
-  # TODO: set to the system drive's /dev/disk/by-id path before installing.
-  device = "/dev/disk/by-id/CHANGE_ME";
+  device = "/dev/disk/by-id/nvme-ADATA_LEGEND_700_2N4629A88S2W";
+
+  btrfsOptions = [
+    "compress=zstd"
+    "noatime"
+  ];
 in
 {
   disko.devices.disk.main = {
@@ -35,9 +39,26 @@ in
         root = {
           size = "100%";
           content = {
-            type = "filesystem";
-            format = "ext4";
-            mountpoint = "/";
+            type = "btrfs";
+            extraArgs = [ "-f" ];
+            subvolumes = {
+              "/root" = {
+                mountpoint = "/";
+                mountOptions = btrfsOptions;
+              };
+              "/home" = {
+                mountpoint = "/home";
+                mountOptions = btrfsOptions;
+              };
+              "/nix" = {
+                mountpoint = "/nix";
+                mountOptions = btrfsOptions;
+              };
+              "/swap" = {
+                mountpoint = "/.swapvol";
+                swap.swapfile.size = "4G";
+              };
+            };
           };
         };
       };
