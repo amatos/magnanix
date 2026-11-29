@@ -390,7 +390,7 @@ are added, but no host enables nix-secrets.
    - Dev shell, from the spike: `inputs.nix-secrets.packages.${system}.nix-secrets` with `age-plugin-yubikey` in
      its `extraPackages`, the `yubikey-identities` helper, and a `secrets` wrapper that:
      - writes `yubikey-identities` to a `mktemp` file and removes it on exit,
-     - runs `nix-secrets --module-system secretsAdmin --flake "$repo#<system>" --identity "$tmp" "$@"`,
+     - runs `nix-secrets --output-name secretsAdmin --flake "$repo#<system>" --identity "$tmp" "$@"`,
      - defaults `NIX_SECRETS_STORAGE_PATH` to `~/Developer/secrets` (overridable; the spike used
        `./secrets-spike`).
    - `SOPS_AGE_KEY_CMD = "yubikey-identities"`, so sops picks the same YubiKey.
