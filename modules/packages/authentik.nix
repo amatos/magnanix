@@ -19,7 +19,9 @@
 # - nginx: forceSSL on `local.authentik.host`, with the certificate certbot
 #   copies to /etc/letsencrypt-certs/<host>/ (nginx joins `cert-readers` to read
 #   it). Ports 80 and 443 are open. nginx fails to start until certbot has
-#   issued that certificate; it is restarted after every renewal run.
+#   issued that certificate. On a new host it gives up (start limit) before
+#   then, so certbot-issue and certbot-renew clear nginx's failed state and
+#   reload or (re)start it when they finish.
 # - authentik's own listeners (9000/9443) stay closed in the firewall; nginx
 #   reaches them over loopback.
 # - Initial setup: browse to https://<host>/if/flow/initial-setup/ to set the
@@ -85,9 +87,15 @@
                 restartTriggers = [ (config.local.nix-secrets.restartTrigger secret) ];
               })
               # The deploy hook only copies renewed certificates; reload nginx so
-              # it serves them.
+              # it serves them. On a new host nginx starts before the first
+              # certificate exists, fails and hits its start limit, which
+              # try-reload-or-restart leaves alone: clear the failure (`-`: not
+              # failed is fine) and reload a running nginx or start a stopped one.
               // lib.genAttrs [ "certbot-renew" "certbot-issue" ] (_: {
-                serviceConfig.ExecStartPost = "${pkgs.systemd}/bin/systemctl try-reload-or-restart nginx.service";
+                serviceConfig.ExecStartPost = [
+                  "-${pkgs.systemd}/bin/systemctl reset-failed nginx.service"
+                  "${pkgs.systemd}/bin/systemctl reload-or-restart nginx.service"
+                ];
               });
 
             # TLS from certbot's copy instead of the module's ACME.

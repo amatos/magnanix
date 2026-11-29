@@ -21,8 +21,9 @@ PostgreSQL database on the host.
 - **nginx** answers on `local.authentik.host` (`auth.home.matos.cc`), redirects HTTP to HTTPS, and proxies to
   authentik over loopback. authentik's own ports (9000/9443) stay closed in the firewall.
 - **Certificate:** nginx reads certbot's copy in `/etc/letsencrypt-certs/auth.home.matos.cc/`, so it joins the
-  `cert-readers` group. The certbot issue and renew services reload nginx when they finish. nginx can't start
-  until the first certificate is issued.
+  `cert-readers` group. nginx can't start until the first certificate is issued, so on a new host it fails and
+  hits its start limit first. The certbot issue and renew services clear that failure and reload (or start)
+  nginx when they finish, so it comes up on its own once the certificate exists.
 - **DNS:** `auth.home.matos.cc` needs a LAN DNS record pointing at mjolnir. certbot uses DNS-01, so it doesn't
   need that record to issue the certificate.
 - **nixpkgs:** authentik-nix is the one input that doesn't follow our nixpkgs (`autoFollow = false`, also for
