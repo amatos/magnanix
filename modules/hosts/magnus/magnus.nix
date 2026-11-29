@@ -10,8 +10,8 @@
 # - alberth is the primary user and signs commits with their GPG key here
 #   (git.signing), because the key (on a YubiKey) is usable here.
 # - Requests certificates for magnus.home.matos.cc and magnus.ts.matos.cc.
-# - Sends Linux builds (x86_64 and aarch64) to fortuna, then muninn, with
-#   Determinate's Native Linux Builder as a last resort (remote-build.client). See
+# - Sends Linux builds (x86_64 and aarch64) to fortuna, then muninn
+#   (remote-build.client). Determinate's Native Linux Builder is disabled. See
 #   documentation/remote-builders.md.
 {
   den,
@@ -103,7 +103,7 @@ in
       den.aspects.macos.zavala
       den.aspects.nix-access-tokens
       den.aspects.openssh
-      # Linux builds go to fortuna, then muninn, then the Native Linux Builder
+      # Linux builds go to fortuna, then muninn
       den.aspects.remote-build.client
       den.aspects.steam
       den.aspects.tailscale
