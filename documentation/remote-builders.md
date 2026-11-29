@@ -5,8 +5,8 @@ magnus (aarch64-darwin) can't build Linux derivations itself, so it sends them t
 - **x86_64-linux** builds natively there.
 - **aarch64-linux** builds under QEMU emulation on those x86_64 machines.
 
-If neither builder answers, Determinate's Native Linux Builder on magnus is the last resort. It can't build
-NixOS systems (see below).
+If neither builder answers, Linux builds on magnus fail. Determinate's Native Linux Builder is disabled (see
+below).
 
 With this in place, `nix build .#nixosConfigurations.<host>.config.system.build.toplevel` works on magnus for any
 NixOS host, including `tenabrae`, which never builds anything itself. For tenabrae,
@@ -21,33 +21,42 @@ The configuration is in `modules/packages/remote-build.nix`:
   - sets `determinateNix.buildMachines` and `distributedBuilds`, which together write `/etc/nix/machines`;
   - sets `builders-use-substitutes`, so builders download dependencies from the caches themselves instead of
     through magnus;
-  - keeps the Native Linux Builder enabled, at 4 GiB and 1 CPU per build VM.
+  - disables Determinate's Native Linux Builder (`determinateNixd.builder.state = "disabled"`).
 
-| Builder                       | Systems                            | Order                      |
-| ----------------------------- | ---------------------------------- | -------------------------- |
-| `fortuna`                     | x86_64-linux, aarch64-linux (QEMU) | first (speed 4, 8 jobs)    |
-| `muninn`                      | x86_64-linux, aarch64-linux (QEMU) | fallback (speed 1, 4 jobs) |
-| magnus (Native Linux Builder) | aarch64-linux, x86_64-linux        | last resort                |
-
-When a reachable remote builder supports a derivation's system, Nix sends the build there rather than building
-locally. Builds only fall back to magnus when fortuna and muninn are both unreachable.
+| Builder   | Systems                            | Order                      |
+| --------- | ---------------------------------- | -------------------------- |
+| `fortuna` | x86_64-linux, aarch64-linux (QEMU) | first (speed 4, 8 jobs)    |
+| `muninn`  | x86_64-linux, aarch64-linux (QEMU) | fallback (speed 1, 4 jobs) |
 
 Emulated aarch64 is several times slower than native. That's fine when the heavy parts come from cache.nixos.org
 or Attic, as with tenabrae. It's slow if something large misses the cache.
 
-## Native Linux Builder
+## Native Linux Builder (disabled)
 
-**It can't build NixOS systems.** Its VM reads magnus's `/nix/store`, which is case-insensitive APFS. Some Linux
-store paths contain names that differ only by case, such as ncurses' `terminfo/L` and `terminfo/l`, or netfilter's
-`xt_DSCP` and `xt_dscp`. To store both on magnus, Nix renames one of them (`l~nix~case~hack~1`), and the VM sees the
-renamed copy. tenabrae's initrd failed this way, looking for `terminfo/l/linux`. Small derivations work.
+Determinate's Native Linux Builder is turned off on magnus. Don't re-enable it as a fallback.
 
-- **Login:** it needs magnus logged in to FlakeHub (`sudo determinate-nixd login`). A free account is enough.
-  Check with `determinate-nixd status`.
-- **Registration:** it registers as an external builder; `nix config show external-builders` lists its systems.
-- **Resources:** each build VM gets 1 CPU (Determinate advises against more) and `nativeBuilderMemory` (4 GiB).
-  Several builds at once mean several VMs, so a large aarch64 build uses a noticeable share of magnus while it
-  runs.
+**It corrupts Linux store paths.** Its VM reads magnus's `/nix/store`, which is case-insensitive APFS. Some Linux
+store paths contain names that differ only by case, such as ncurses' `terminfo/L` and `terminfo/l`, systemd's
+`SD_BUS_ERROR_MAP.3.gz` and `sd_bus_error_map.3.gz`, or netfilter's `xt_DSCP` and `xt_dscp`. To store both on
+magnus, Nix renames one of them (`l~nix~case~hack~1`), and the VM sees the renamed copy. tenabrae's initrd failed
+this way, looking for `terminfo/l/linux`.
+
+**It got builds even with fortuna up.** It counts as a local builder, and derivations marked `preferLocalBuild`
+(`buildEnv`, `runCommandLocal`, the `write*` helpers) build locally whenever they can. Every NixOS system has many
+of these. mjolnir's `man-paths` was built there, with symlinks pointing at the renamed `~nix~case~hack~1` names.
+On mjolnir those names don't exist, so `mandb.service` failed and the switch was rolled back.
+
+### Cleaning up a path it built
+
+The output path is fixed by the derivation, so Nix keeps reusing a broken copy wherever it's valid. To check a
+path, look for links into renamed names:
+
+```sh
+find /nix/store/<hash>-man-paths -lname '*~nix~case~hack~*'
+```
+
+Delete the path with `sudo nix-store --delete <path>` on magnus, on each host that has it, and from Attic if it
+was pushed. A host has to be off the generation that references it first. Then redeploy.
 
 ## Attic
 

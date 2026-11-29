@@ -6,8 +6,7 @@
 #            `nix build .#nixosConfigurations.<linux host>...` works on the Mac:
 #            - x86_64-linux on fortuna (first choice), then muninn
 #            - aarch64-linux on the same two, under QEMU emulation
-#            - either, as a last resort, on magnus itself in Determinate's
-#              Native Linux Builder (a short-lived VM per build)
+#            Determinate's Native Linux Builder on magnus is turned off.
 #
 # Notes:
 # - Transport: magnus's nix-daemon connects over SSH (ssh-ng) as `nix-ssh`, a
@@ -23,18 +22,14 @@
 # - aarch64-linux on the x86_64 builders runs under QEMU user emulation
 #   (binfmt): several times slower than native, so it suits configs whose heavy
 #   parts come from a cache (tenabrae), not compiling big packages.
-# - Native Linux Builder: needs magnus logged in to FlakeHub (a free account,
-#   `sudo determinate-nixd login`). It registers itself as an external builder
-#   for aarch64-linux (native) and x86_64-linux (Rosetta). Nix prefers a
-#   reachable remote builder over building locally, so it only gets builds when
-#   neither fortuna nor muninn answers.
-# - It can't build NixOS systems: its VM reads magnus's case-insensitive
-#   /nix/store, where Nix renames Linux files that differ only by case
-#   (`l~nix~case~hack~1`), so e.g. an initrd that needs ncurses'
-#   terminfo/l/linux fails. Small derivations work.
-# - Each build VM gets 1 CPU (Determinate's advice) and `nativeBuilderMemory`;
-#   several builds at once means several VMs, so it's kept below the 8 GiB
-#   default to leave magnus usable.
+# - Determinate's Native Linux Builder is disabled, not left as a fallback. Its
+#   VM reads magnus's case-insensitive /nix/store, where Nix renames Linux
+#   files that differ only by case (`sd_bus_error_map.3.gz~nix~case~hack~1`).
+#   It also counts as a local builder, so every `preferLocalBuild` derivation
+#   (buildEnv, runCommandLocal, writeText, ...) went to it even when fortuna
+#   was up. mjolnir's man-paths was built there with symlinks to the renamed
+#   names, and mandb.service failed the switch.
+#   With it off, Linux builds fail on magnus when neither builder answers.
 # - Builders fetch dependencies from the caches themselves
 #   (builders-use-substitutes) rather than through magnus. What they build is
 #   pushed to Attic by their own attic.push watcher.
@@ -45,9 +40,6 @@ let
   clientKeys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKLYdwZLvOBZLI8qD2s/JGhAjC4mMd5r0MEEtqnaJqvq root@magnus nix builder"
   ];
-
-  # Memory for each Native Linux Builder VM: 4 GiB.
-  nativeBuilderMemory = 4 * 1024 * 1024 * 1024;
 
   # Remote x86_64-linux builders, fastest first. Reached by their LAN names. publicHostKey is the
   # base64 of the host's /etc/ssh/ssh_host_ed25519_key.pub line
@@ -102,15 +94,12 @@ in
       };
   };
 
-  # A Mac that sends its Linux builds to the builders above, and keeps the
-  # Native Linux Builder for when neither answers.
+  # A Mac that sends its Linux builds to the builders above. The Native Linux
+  # Builder is disabled explicitly (see Notes).
   den.aspects.remote-build.client = {
     darwin = {
       determinateNix = {
-        determinateNixd.builder = {
-          state = "enabled";
-          memoryBytes = nativeBuilderMemory;
-        };
+        determinateNixd.builder.state = "disabled";
 
         distributedBuilds = true;
         buildMachines = map (b: {
