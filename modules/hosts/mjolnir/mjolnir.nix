@@ -54,9 +54,9 @@ in
       # The leading `_` keeps import-tree from loading these as flake modules.
       imports = [
         ./_disk-config.nix
-        ./_hardware-configuration.nix
       ];
 
+      hardware.facter.reportPath = ./facter.json;
       system.stateVersion = "26.05";
 
       local.authentik.host = authentikHost;
