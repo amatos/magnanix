@@ -144,13 +144,19 @@ deploy() {
 # Background jobs ignore SIGINT in a script, so Ctrl-C has to be passed on:
 # stop each job and everything it started (ssh, deploy-magnanix, nh), then report.
 # shellcheck disable=SC2329 # called from on_signal
+#
+# Top down: list a process's children, stop it, then its children. Stopping the
+# children first would let the parent react to their exit (a `wait` returning)
+# and run on before its own TERM arrived. Listing first means orphaned
+# children are still found once the parent is gone.
 kill_tree() {
-  local child
+  local child children
   # ps rather than pgrep: nixpkgs has no pgrep on macOS.
-  for child in $(ps -A -o pid= -o ppid= | awk -v p="$1" '$2 == p { print $1 }'); do
+  children=$(ps -A -o pid= -o ppid= | awk -v p="$1" '$2 == p { print $1 }')
+  kill -TERM "$1" 2>/dev/null
+  for child in $children; do
     kill_tree "$child"
   done
-  kill -TERM "$1" 2>/dev/null
 }
 
 interrupted=0
