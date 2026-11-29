@@ -3,8 +3,8 @@
 # Purpose:   Defines what the flake exports: the darwin/NixOS configurations Den
 #            builds, one `nh` wrapper per host, the flake-file generators
 #            (write-flake), checks, the dev shell (apply-configuration,
-#            darwintron-vm, nixostron-vm, test-scripts, nixos-anywhere, sops
-#            tools) and the nixfmt formatter wrapper.
+#            darwintron-vm, nixostron-vm, test-scripts, nixos-anywhere,
+#            unifi-he-tunnel, sops tools) and the nixfmt formatter wrapper.
 {
   config,
   inputs,
@@ -248,6 +248,26 @@ in
 
             # Lints and tests the shell and Python scripts: `test-scripts`
             (mkTestScripts pkgs)
+
+            # Deploys the Hurricane Electric IPv6 tunnel updater (pkgs/unifi-he-tunnel/)
+            # to the UniFi router over SSH, with its credentials decrypted from the
+            # locked `secrets` input: `unifi-he-tunnel [deploy|status]`. See
+            # documentation/unifi-he-tunnel.md.
+            (pkgs.writeShellApplication {
+              name = "unifi-he-tunnel";
+              runtimeInputs = [
+                pkgs.age
+                pkgs.age-plugin-yubikey
+                pkgs.gnugrep
+                pkgs.openssh
+                yubikeyIdentities
+              ];
+              text = ''
+                export HE_TUNNEL_FILES="''${HE_TUNNEL_FILES:-${../../pkgs/unifi-he-tunnel}}"
+                export HE_TUNNEL_SECRET="''${HE_TUNNEL_SECRET:-${inputs.secrets}/hosts/unifi/he_tunnel_env.enc}"
+              ''
+              + builtins.readFile ../../pkgs/unifi-he-tunnel.sh;
+            })
 
             # Installs minixos on an existing Linux machine over SSH; see
             # documentation/minixos.md.

@@ -43,7 +43,7 @@ modules/flake/     the flake's outputs: configurations, nh wrappers, checks, dev
 modules/packages/  opt-in aspects (features) that hosts, users or `base` include
 modules/hosts/     one directory per host, plus templates/ for new hosts and virtual/ for the test VMs
 modules/users/     one directory per user, plus a template for new users
-pkgs/              the test VM scripts and locally packaged software
+pkgs/              the test VM scripts, the UniFi HE tunnel files and locally packaged software
 secrets/           the old sops-encrypted secrets, unused (secrets now live in amatos/secrets)
 documentation/     everything that doesn't fit in this README
 ```
@@ -74,6 +74,7 @@ deploy-magnanix                             # pull main in ~/Developer/magnanix 
 | [TLS certificates](documentation/tls-certificates.md)             | Let's Encrypt through certbot and LuaDNS                                                                               |
 | [tenabrae](documentation/tenabrae.md)                             | the Pi-hole on a Raspberry Pi Zero 2 W: SD image install, deploying, secrets                                           |
 | [mjolnir](documentation/mjolnir.md)                               | the authentik server: nginx and TLS, the `nixos` user, secrets, installing                                             |
+| [UniFi HE tunnel](documentation/unifi-he-tunnel.md)               | the Hurricane Electric IPv6 tunnel on the UniFi router: `unifi-he-tunnel`, credentials, firewall                       |
 | [minixos](documentation/minixos.md) | installing NixOS on an existing Linux machine over SSH with nixos-anywhere, then making it a magnanix host |
 | [Test VMs](documentation/testing-vms.md)                          | darwintron and nixostron: testing a branch before it lands                                                             |
 | [Continuous Integration](documentation/ci.md)                     | the build workflow, runners, cache access                                                                              |
