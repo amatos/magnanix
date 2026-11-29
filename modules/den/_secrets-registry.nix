@@ -33,7 +33,7 @@
     host_fortuna = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHFsOjzSAXwa4AZFoumRkmXhY3k4+ni9Mj9rKoJ6brW+";
     # TODO: replace with mjolnir's real host key (generate it off-host, keep the
     # private half in 1Password), then `secrets rekey`. Not a valid recipient.
-    host_mjolnir = "TODO-mjolnir-ssh-ed25519-host-key";
+    host_mjolnir = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIVt8q5fskMCL2kTFvL6ugi0Bcp4hC94rLfJj3+wyhPu";
     host_tenabrae = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFPmFkHVLcDzfbP0dVWUVB4CfiuWldbBdTWLEsxdacmn";
     host_darwintron = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDrro8f7wv2amSPigdSOWgNvznzO6dgjut0FYLn1marj";
     host_nixostron = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHlrOivwijJm1MRXBiSaiSpZasjcAF/ZRVSteuUsrFvV";
