@@ -1,0 +1,10 @@
+[Unit]
+Description=Check and update Hurricane Electric 6in4 IPv6 Tunnel every 5 minutes
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=5min
+Unit=he-ipv6.service
+
+[Install]
+WantedBy=timers.target

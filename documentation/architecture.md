@@ -18,7 +18,8 @@ flake.lock                     pinned inputs
 .github/actions/attic-cache/   composite action that joins Tailscale and sets up the Attic cache for CI
 .sops.yaml, secrets/           the old sops-nix secrets, unused; kept until the nix-secrets cleanup
 documentation/                 this documentation, plus CICD_PLAN.md, TAILSCALE_SETUP.md and the tailnet ACL policy
-pkgs/                          the darwintron-vm / nixostron-vm scripts and locally packaged software
+pkgs/                          the darwintron-vm / nixostron-vm scripts, the UniFi HE tunnel files
+                               (unifi-he-tunnel.md) and locally packaged software
 modules/
 ├── den/                       the framework and what every host shares: base, Determinate Nix, nix-secrets, Homebrew,
 │                              Home Manager integration, disko, magnanix.repoDir and magnanix.draculaPro options,

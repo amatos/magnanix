@@ -10,7 +10,8 @@ to its own [age](https://age-encryption.org) file. The pieces live in two repos:
 
 A secret's name is its path in the storage without `.enc`: `common/<name>` for secrets shared between hosts,
 `hosts/<host>/<name>`, `users/<user>/<name>`, and `bootstrap/<vm>/<name>` for the test VMs' private keys (read
-only by the [VM scripts](testing-vms.md), never by a host).
+only by the [VM scripts](testing-vms.md), never by a host). `hosts/unifi/` is the UniFi router, which doesn't run Nix:
+its secret is decrypted on an admin's machine and copied over SSH (see [UniFi HE tunnel](unifi-he-tunnel.md)).
 
 ## Recipients
 

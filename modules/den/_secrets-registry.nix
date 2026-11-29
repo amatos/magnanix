@@ -85,6 +85,10 @@
     "hosts/tenabrae/wireless_env" = [ "host_tenabrae" ];
     "hosts/darwintron/canary" = [ "host_darwintron" ];
     "hosts/nixostron/canary" = [ "host_nixostron" ];
+    # Not a Nix host: the UniFi router's Hurricane Electric tunnel credentials
+    # (HE_USER, HE_KEY, HE_TUNNEL_ID), decrypted on the admin's machine by the
+    # dev shell's `unifi-he-tunnel deploy` and copied over SSH. Admins only.
+    "hosts/unifi/he_tunnel_env" = [ ];
 
     # Home Manager. The espanso name keeps `.yml`: Espanso resolves the symlink and
     # rejects match files without an extension.

@@ -1,0 +1,10 @@
+[Unit]
+Description=Hurricane Electric 6in4 IPv6 Tunnel Updater
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# HE_USER, HE_KEY and HE_TUNNEL_ID; written by `unifi-he-tunnel deploy`, mode 0600
+EnvironmentFile=/data/scripts/he-ipv6.env
+ExecStart=/data/scripts/he-ipv6.sh
