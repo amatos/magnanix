@@ -25,7 +25,12 @@
 
   den.aspects.tui.neovim = {
     homeManager =
-      { config, pkgs, ... }:
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
       let
         # Users who own Dracula PRO opt in with `magnanix.draculaPro` (see
         # modules/den/dracula-pro.nix); everyone else gets the free Dracula theme.
@@ -144,6 +149,17 @@
           source = pkgs.vimPlugins.lazy-nvim;
           recursive = true;
         };
+
+        # LazyVim enables Neovim's Lua module cache (vim.loader), which keeps
+        # compiled config modules in luac/ and reuses one while the source's
+        # size and mtime are unchanged. Store files all have mtime 1, and a new
+        # generation's file often has the same size (only a store hash differs),
+        # so after a switch Neovim would keep running the old config and point
+        # at plugin paths that may since have been garbage-collected. Clear the
+        # cache on every switch; Neovim rebuilds it on the next start.
+        home.activation.clearNeovimLuaCache = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          run rm -rf $VERBOSE_ARG ${lib.escapeShellArg "${config.xdg.cacheHome}/${config.programs.lazyvim.appName}/luac"}
+        '';
 
         programs.neovim = {
           viAlias = true;

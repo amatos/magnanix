@@ -9,6 +9,12 @@ Home Manager module, and sets `EDITOR=nvim`. `vi`, `vim` and `vimdiff` run Neovi
   lazyvim-nix that would otherwise make lazy.nvim clone plugins from GitHub at startup (lazy.nvim itself,
   `friendly-snippets`, `catppuccin`). Nix owns the config, so changes made through `:LazyExtras` don't persist; enable
   extras with `programs.lazyvim.extras` instead. LazyVim's version comes from the `lazyvim-nix` input in `flake.lock`.
+- **Lua cache cleared on switch:** LazyVim enables Neovim's Lua module cache (`vim.loader`), which reuses a
+  compiled module from `~/.cache/nvim/luac` while the source's size and mtime are unchanged. Every store file has
+  mtime 1, and a new generation's config file often has the same size (only a store hash differs), so Neovim would
+  keep loading the previous generation's config, including plugin paths that may since have been garbage-collected
+  (lazy.nvim then reports "Local plugin does not exist"). A Home Manager activation step deletes `luac/` on every
+  switch, and Neovim rebuilds it on the next start.
 - **Languages:** the `lang.nix`, `json`, `markdown`, `toml` and `yaml` extras. Tools that lazyvim-nix doesn't map to
   a package (such as `yaml-language-server`, `marksman` and `lua-language-server`) are listed in `extraPackages`;
   with Mason disabled, a missing language server is an error whenever a file of its type opens.
