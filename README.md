@@ -15,24 +15,29 @@ Documentation is best-effort, and believed to be correct -- however, I write doc
 
 ## Hosts
 
-| Host                | Platform         | Kind       | User        | Notes                                                                                                           |
-| ------------------- | ---------------- | ---------- | ----------- | --------------------------------------------------------------------------------------------------------------- |
-| `magnus`            | `aarch64-darwin` | nix-darwin | `alberth`   | runs the darwintron and nixostron VMs; SSH (keys only)                                                          |
-| `darwintron`        | `aarch64-darwin` | nix-darwin | `ephemeral` | [disposable Tart VM](documentation/testing-vms.md#testing-changes-on-darwintron)                                |
-| `nixostron-aarch64` | `aarch64-linux`  | NixOS      | `ephemeral` | [disposable VM](documentation/testing-vms.md#testing-changes-on-nixostron) under Tart on magnus                 |
-| `nixostron-x86_64`  | `x86_64-linux`   | NixOS      | `ephemeral` | [disposable VM](documentation/testing-vms.md#testing-changes-on-nixostron) under QEMU on muninn                 |
-| `muninn`            | `x86_64-linux`   | NixOS      | `alberth`   | headless server: SSH (keys only), UEFI, Attic cache, SMTP relay, NTP server; runs the nixostron VM              |
-| `fortuna`           | `x86_64-linux`   | NixOS      | `alberth`   | AMD desktop: Hyprland with Noctalia, LUKS + btrfs via disko, SSH (keys only); second drive reserved for Windows |
-| `mjolnir`           | `x86_64-linux`   | NixOS      | `alberth`, `nixos` | [headless server](documentation/mjolnir.md): ext4 via disko, Tailscale, SSH (keys only) |
-| `tenabrae`          | `aarch64-linux`  | NixOS      | `alberth`   | [Raspberry Pi Zero 2 W](documentation/tenabrae.md): Pi-hole with Quad9 over DoT, Wi-Fi, Tailscale, SSH (keys only) |
-| `minixos-x86_64` / `minixos-aarch64` | `x86_64-linux` / `aarch64-linux` | NixOS | `alberth` | [nixos-anywhere install target](documentation/minixos.md): btrfs, SSH (keys only); replaced by a real host config |
+| Host                       | Platform         | Kind       | Channel  | User               | Notes                                                                                                              |
+| -------------------------- | ---------------- | ---------- | -------- | ------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `magnus`                   | `aarch64-darwin` | nix-darwin | unstable | `alberth`          | runs the darwintron and nixostron VMs; SSH (keys only)                                                             |
+| `darwintron`               | `aarch64-darwin` | nix-darwin | unstable | `ephemeral`        | [disposable Tart VM](documentation/testing-vms.md#testing-changes-on-darwintron)                                   |
+| `nixostron-aarch64`        | `aarch64-linux`  | NixOS      | unstable | `ephemeral`        | [disposable VM](documentation/testing-vms.md#testing-changes-on-nixostron) under Tart on magnus                    |
+| `nixostron-x86_64`         | `x86_64-linux`   | NixOS      | unstable | `ephemeral`        | [disposable VM](documentation/testing-vms.md#testing-changes-on-nixostron) under QEMU on muninn                    |
+| `nixostron-stable-aarch64` | `aarch64-linux`  | NixOS      | stable   | `ephemeral`        | nixostron-aarch64 on the stable release (`nixostron-vm test <ref> --stable`)                                       |
+| `nixostron-stable-x86_64`  | `x86_64-linux`   | NixOS      | stable   | `ephemeral`        | nixostron-x86_64 on the stable release (`nixostron-vm test <ref> --stable`)                                        |
+| `muninn`                   | `x86_64-linux`   | NixOS      | stable   | `alberth`          | headless server: SSH (keys only), UEFI, Attic cache, SMTP relay, NTP server; runs the nixostron VM                 |
+| `fortuna`                  | `x86_64-linux`   | NixOS      | unstable | `alberth`          | AMD desktop: Hyprland with Noctalia, LUKS + btrfs via disko, SSH (keys only); second drive reserved for Windows    |
+| `mjolnir`                  | `x86_64-linux`   | NixOS      | stable   | `alberth`, `nixos` | [headless server](documentation/mjolnir.md): ext4 via disko, Tailscale, SSH (keys only)                            |
+| `tenabrae`                 | `aarch64-linux`  | NixOS      | stable   | `alberth`          | [Raspberry Pi Zero 2 W](documentation/tenabrae.md): Pi-hole with Quad9 over DoT, Wi-Fi, Tailscale, SSH (keys only) |
+| `minixos-x86_64` / `minixos-aarch64` | `x86_64-linux` / `aarch64-linux` | NixOS      | unstable | `alberth`          | [nixos-anywhere install target](documentation/minixos.md): btrfs, SSH (keys only); replaced by a real host config  |
 
 A host's name must match `scutil --get LocalHostName` (macOS) or `hostname` (NixOS), so that `darwin-rebuild` /
 `nixos-rebuild` can find it. `base` sets the OS hostname from `den.hosts.<system>.<host>.hostName`, which defaults
-to the host's name. The two `nixostron-*` hosts are the exception: one per architecture, both with
-`hostName = "nixostron"` and both configured by `den.aspects.nixostron`. A macOS host also sets its display name in
+to the host's name. The four `nixostron-*` hosts are the exception: one per architecture and channel, all with
+`hostName = "nixostron"` and all configured by `den.aspects.nixostron`. A macOS host also sets its display name in
 its `darwin` block, as `magnus` does with `networking.computerName = "Magnus"`. OS options like `networking` only
 work inside a `darwin` or `nixos` block; at the top level of a host file they are flake-parts options and fail.
+
+**Channel:** desktops and the default test VMs track nixpkgs unstable; servers track the stable NixOS release
+(`channel = "stable"` on the host; see [Channel versions](documentation/architecture.md#channel-versions)).
 
 ## Layout
 

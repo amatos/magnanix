@@ -6,21 +6,35 @@
 # Notes:
 # - Read with `import ./_versions.nix`. The input declarations themselves
 #   (follows, autoFollow, comments) stay next to the aspect that uses them.
-# - nixpkgs, home-manager and nix-darwin must be on matching releases. To go
-#   stable, switch all three at once, e.g. "nixos-26.05", "release-26.05" and
-#   "nix-darwin-26.05".
+# - Two channels: hosts track unstable (nixpkgs, home-manager, nix-darwin)
+#   unless they set `channel = "stable"` (see ./channels.nix), which uses
+#   nixpkgs-stable and home-manager-stable instead.
+# - Each channel's inputs must be on matching releases. When a new NixOS
+#   release is out, move nixpkgs-stable and home-manager-stable together, e.g.
+#   "nixos-27.05" and "release-27.05" (support for the old one ends about a
+#   month after the new one is released).
 # - After changing a value, run `nix run .#write-flake`.
 # - This is not the place for stateVersion: that is set per host and user
 #   at install time and should not change on upgrades.
 {
-  # github:NixOS/nixpkgs (stable: "nixos-YY.MM" or "nixpkgs-YY.MM-darwin")
+  # Unstable channel: desktops (magnus, fortuna) and the default test VMs.
+
+  # github:NixOS/nixpkgs
   nixpkgs = "nixpkgs-unstable";
 
-  # github:nix-community/home-manager (stable: "release-YY.MM")
+  # github:nix-community/home-manager
   home-manager = "master";
 
-  # github:nix-darwin/nix-darwin (stable: "nix-darwin-YY.MM")
+  # github:nix-darwin/nix-darwin (magnus only, so it has no stable twin)
   nix-darwin = "master";
+
+  # Stable channel: servers (mjolnir, muninn, tenabrae) and nixostron-stable-*.
+
+  # github:NixOS/nixpkgs ("nixos-YY.MM": only advances once NixOS's tests pass)
+  nixpkgs-stable = "nixos-26.11";
+
+  # github:nix-community/home-manager ("release-YY.MM", matching nixpkgs-stable)
+  home-manager-stable = "release-26.11";
 
   # github:DeterminateSystems/determinate, which also sets the Nix version
   # (pin a release with a tag, e.g. "v3.24.2")
