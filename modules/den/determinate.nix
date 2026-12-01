@@ -27,19 +27,46 @@ in
 {
   # Determinate Nix: the upstream module, plus this flake's own settings.
   den.aspects.determinate = {
-    darwin = {
-      imports = [ inputs.determinate.darwinModules.default ];
+    darwin =
+      { lib, ... }:
+      {
+        imports = [ inputs.determinate.darwinModules.default ];
 
-      determinateNix = {
-        # Enable Determinate to handle the Nix configuration (nix-darwin's own Nix
-        # management is switched off). This is the module's default, but being
-        # explicit keeps it that way if the default ever changes.
-        enable = true;
+        determinateNix = {
+          # Enable Determinate to handle the Nix configuration (nix-darwin's own Nix
+          # management is switched off). This is the module's default, but being
+          # explicit keeps it that way if the default ever changes.
+          enable = true;
 
-        # Custom Determinate Nix settings, written to /etc/nix/nix.custom.conf
-        customSettings = sharedSettings;
+          # Custom Determinate Nix settings, written to /etc/nix/nix.custom.conf
+          customSettings = sharedSettings;
+        };
+
+        # Restart Determinate Nixd when /etc/determinate/config.json changes. The
+        # upstream module only rewrites the file; nixd reads it, and regenerates
+        # /etc/nix/nix.conf from it, only when it starts. Without this, turning the
+        # Native Linux Builder off (remote-build.nix) left `external-builders` in
+        # nix.conf until nixd restarted, so preferLocalBuild Linux derivations kept
+        # going to the disabled builder and failed.
+        #
+        # mkAfter: run after Home Manager's activation, which still needs the daemon.
+        # The restart interrupts builds running through the daemon at that moment
+        # (update-all-magnanix builds tenabrae on magnus while magnus switches), but
+        # it only happens when config.json changes. The first activation with this
+        # only records the current config.
+        system.activationScripts.postActivation.text = lib.mkAfter ''
+          determinate_config="$(readlink -f /etc/determinate/config.json || true)"
+          determinate_stamp=/var/db/magnanix/determinate-config
+          if [ -n "$determinate_config" ]; then
+            if [ -f "$determinate_stamp" ] && [ "$(cat "$determinate_stamp")" != "$determinate_config" ]; then
+              echo "restarting Determinate Nixd (/etc/determinate/config.json changed)..." >&2
+              launchctl kickstart -k system/systems.determinate.nix-daemon || true
+            fi
+            mkdir -p "$(dirname "$determinate_stamp")"
+            printf '%s\n' "$determinate_config" >"$determinate_stamp"
+          fi
+        '';
       };
-    };
 
     nixos = {
       imports = [ inputs.determinate.nixosModules.default ];
