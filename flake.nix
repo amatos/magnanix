@@ -62,7 +62,7 @@
       url = "github:zhaofengli/nix-homebrew";
     };
     nix-secrets = {
-      url = "github:unnamed-systems/nix-secrets/v0.7.2";
+      url = "github:unnamed-systems/nix-secrets/v0.8.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixpkgs = {
