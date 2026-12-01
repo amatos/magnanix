@@ -28,7 +28,7 @@
   # github:nix-darwin/nix-darwin (magnus only, so it has no stable twin)
   nix-darwin = "master";
 
-  # Stable channel: servers (mjolnir, muninn, tenabrae) and nixostron-stable-*.
+  # Stable channel: servers (mjolnir, muninn, tenabrae), nixostron-stable-* and minixos-*.
 
   # github:NixOS/nixpkgs ("nixos-YY.MM": only advances once NixOS's tests pass)
   nixpkgs-stable = "nixos-26.11";

@@ -55,7 +55,8 @@ target machine.
 
    - Use `minixos-aarch64` and the `aarch64-linux` kexec tarball for ARM targets.
    - Leave out `--extra-files` if you skipped step 2. sshd then generates its own host key.
-   - `--kexec` pins an installer close to our nixpkgs. The default (older) installer's udevd can race disko's
+   - `--kexec` pins an installer close to minixos's nixpkgs (the stable release, like the servers; switch the URL
+     to `nixos-26.11` once nix-community/nixos-images publishes it). The default (older) installer's udevd can race disko's
      newer `udevadm settle` (see the note in `pkgs/nixostron-vm.sh`).
    - The closure is built locally, which on magnus means on the [remote builders](remote-builders.md). Add
      `--build-on remote` to have the target build it instead.

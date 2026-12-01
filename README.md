@@ -27,7 +27,7 @@ Documentation is best-effort, and believed to be correct -- however, I write doc
 | `fortuna`                  | `x86_64-linux`   | NixOS      | unstable | `alberth`          | AMD desktop: Hyprland with Noctalia, LUKS + btrfs via disko, SSH (keys only); second drive reserved for Windows    |
 | `mjolnir`                  | `x86_64-linux`   | NixOS      | stable   | `alberth`, `nixos` | [headless server](documentation/mjolnir.md): ext4 via disko, Tailscale, SSH (keys only)                            |
 | `tenabrae`                 | `aarch64-linux`  | NixOS      | stable   | `alberth`          | [Raspberry Pi Zero 2 W](documentation/tenabrae.md): Pi-hole with Quad9 over DoT, Wi-Fi, Tailscale, SSH (keys only) |
-| `minixos-x86_64` / `minixos-aarch64` | `x86_64-linux` / `aarch64-linux` | NixOS      | unstable | `alberth`          | [nixos-anywhere install target](documentation/minixos.md): btrfs, SSH (keys only); replaced by a real host config  |
+| `minixos-x86_64` / `minixos-aarch64` | `x86_64-linux` / `aarch64-linux` | NixOS      | stable   | `alberth`          | [nixos-anywhere install target](documentation/minixos.md): btrfs, SSH (keys only); replaced by a real host config  |
 
 A host's name must match `scutil --get LocalHostName` (macOS) or `hostname` (NixOS), so that `darwin-rebuild` /
 `nixos-rebuild` can find it. `base` sets the OS hostname from `den.hosts.<system>.<host>.hostName`, which defaults
