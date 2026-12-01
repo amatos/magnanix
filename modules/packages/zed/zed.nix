@@ -130,7 +130,8 @@
 
           # ── Terminal ─────────────────────────────────────────────────────
           terminal = {
-            font_family = "JetBrainsMono Nerd Font";
+            # ioskeley-mono.term-nf, installed by den.aspects.fonts.
+            font_family = "IoskeleyMonoTerm Nerd Font Mono";
             font_size = 13;
             copy_on_select = true;
             shell = {

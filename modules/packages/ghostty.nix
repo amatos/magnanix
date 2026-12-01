@@ -9,7 +9,9 @@
 # - Theme: built-in Dracula. Users with magnanix.draculaPro get Dracula PRO's
 #   colors layered on through an optional include (`?` prefix), so a missing
 #   checkout falls back to Dracula instead of an error.
-# - Font size 14 (default 13).
+# - Font: Ioskeley Mono Term Nerd Font (ioskeley-mono.term-nf, from
+#   den.aspects.fonts), size 14 (default 13). Ghostty falls back to its
+#   built-in font if it isn't installed.
 # - copy-on-select = "clipboard": selections also go to the system clipboard,
 #   so Cmd-V and other apps can paste them.
 # - middle-click-action = "clipboard-paste": middle-click pastes the system
@@ -90,6 +92,8 @@
             # after this config, and their colors override the theme's.
             config-file = lib.mkIf draculaPro.enable "?${draculaProThemes}/pro";
 
+            # ioskeley-mono.term-nf, installed by den.aspects.fonts.
+            font-family = "IoskeleyMonoTerm Nerd Font Mono";
             # Ghostty's default is 13.
             font-size = 14;
 

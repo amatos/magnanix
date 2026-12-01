@@ -23,15 +23,16 @@ load by its absolute path.
 
 ## Changes from Ghostty's defaults
 
-| Setting                            | Value                       | Why                                                                                     |
-| ---------------------------------- | --------------------------- | --------------------------------------------------------------------------------------- |
-| `theme`                            | `Dracula`                   | Ghostty's built-in Dracula; Dracula PRO is layered on top when available (see below)    |
-| `font-size`                        | `14`                        | the default is 13                                                                       |
-| `copy-on-select`                   | `clipboard`                 | selecting text also copies it to the system clipboard, so Cmd-V and other apps paste it |
-| `middle-click-action`              | `clipboard-paste`           | middle-click pastes the system clipboard; the default does nothing on macOS             |
-| `window-inherit-working-directory` | `false`                     | new windows start in `working-directory`, not the previous window's directory           |
-| `working-directory`                | `home`                      | new windows start in the home directory however Ghostty was launched (see below)        |
-| `shell-integration-features`       | `sudo,ssh-env,ssh-terminfo` | keeps Ghostty's terminfo under sudo and on remote hosts over SSH                        |
+| Setting                            | Value                             | Why                                                                                      |
+| ---------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------- |
+| `theme`                            | `Dracula`                         | Ghostty's built-in Dracula; Dracula PRO is layered on top when available (see below)     |
+| `font-family`                      | `IoskeleyMonoTerm Nerd Font Mono` | `ioskeley-mono.term-nf` from the `fonts` aspect; Ghostty's built-in font if it's missing |
+| `font-size`                        | `14`                              | the default is 13                                                                        |
+| `copy-on-select`                   | `clipboard`                       | selecting text also copies it to the system clipboard, so Cmd-V and other apps paste it  |
+| `middle-click-action`              | `clipboard-paste`                 | middle-click pastes the system clipboard; the default does nothing on macOS              |
+| `window-inherit-working-directory` | `false`                           | new windows start in `working-directory`, not the previous window's directory            |
+| `working-directory`                | `home`                            | new windows start in the home directory however Ghostty was launched (see below)         |
+| `shell-integration-features`       | `sudo,ssh-env,ssh-terminfo`       | keeps Ghostty's terminfo under sudo and on remote hosts over SSH                         |
 
 ## Copy and paste with the mouse
 
