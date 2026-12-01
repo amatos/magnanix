@@ -160,11 +160,12 @@ Hosts track one of two channels:
 
 | Channel    | Hosts                                                   | nixpkgs            | Home Manager   |
 | ---------- | ------------------------------------------------------- | ------------------ | -------------- |
-| `unstable` | magnus, fortuna, darwintron, nixostron-\*, minixos-\* | `nixpkgs-unstable` | `master`       |
-| `stable`   | mjolnir, muninn, tenabrae, nixostron-stable-\*          | `nixos-26.11`      | `release-26.11` |
+| `unstable` | magnus, fortuna, darwintron, nixostron-\*              | `nixpkgs-unstable` | `master`       |
+| `stable`   | mjolnir, muninn, tenabrae, nixostron-stable-\*, minixos-\* | `nixos-26.11`      | `release-26.11` |
 
 Desktops get new packages within days; servers only get the stable release's security and bug fixes, and move
-to a new release every six months. A host opts in with `channel = "stable"` in its `den.hosts` entry.
+to a new release every six months. A host opts in with `channel = "stable"` in its `den.hosts` entry. minixos isn't a Den host, so it calls
+`nixpkgs-stable`'s `nixosSystem` directly.
 `modules/den/channels.nix` defines that option: a stable host is built with `nixpkgs-stable`'s `nixosSystem` (Den's
 `instantiate`) and gets `home-manager-stable`'s NixOS module (Den's per-host `home-manager.module`). Only NixOS hosts
 can be stable; magnus is the only darwin host, so there is no stable nix-darwin input.
