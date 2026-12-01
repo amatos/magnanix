@@ -5,6 +5,8 @@
 #            on the router; SSH (keys only) and Tailscale.
 #
 # Notes:
+# - Tracks the stable NixOS release (`channel = "stable"`; see
+#   modules/den/channels.nix).
 # - Boots from an SD image built from this config (sdImage below): Pi firmware
 #   -> U-Boot -> extlinux, root on ext4 labelled NIXOS_SD, grown to fill the
 #   card on first boot. No UEFI, so base's systemd-boot is replaced.
@@ -30,6 +32,8 @@ in
   den.hosts.aarch64-linux.tenabrae = {
     users.alberth = { };
     inherit hostName;
+    # Server: tracks the stable release (modules/den/channels.nix)
+    channel = "stable";
   };
 
   den.aspects.tenabrae = {

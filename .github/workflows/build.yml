@@ -12,8 +12,10 @@
 #   reached, or drops out mid-build, the jobs build locally instead (`--fallback`)
 #   and skip the push.
 #     - aarch64-darwin: magnus, darwintron (macos-26)
-#     - x86_64-linux: muninn, fortuna, mjolnir, nixostron-x86_64 (ubuntu-latest)
-#     - aarch64-linux: nixostron-aarch64, tenabrae (ubuntu-24.04-arm)
+#     - x86_64-linux: muninn, fortuna, mjolnir, nixostron-x86_64,
+#       nixostron-stable-x86_64 (ubuntu-latest)
+#     - aarch64-linux: nixostron-aarch64, nixostron-stable-aarch64, tenabrae
+#       (ubuntu-24.04-arm)
 # - tenabrae's SD image (manual run with `tenabrae-sd-image` ticked): builds
 #   the flashable image on ubuntu-24.04-arm and pushes it to Attic, so magnus
 #   can fetch it without an aarch64-linux builder. See documentation/tenabrae.md.
@@ -315,6 +317,14 @@ jobs:
             --max-jobs auto \
             --fallback
 
+      - name: Build nixostron-stable-x86_64
+        run: |
+          nix build .#nixosConfigurations.nixostron-stable-x86_64.config.system.build.toplevel \
+            --out-link result-nixostron-stable-x86_64 \
+            --accept-flake-config \
+            --max-jobs auto \
+            --fallback
+
       - name: Push to Attic cache
         if: always() && steps.attic.outcome == 'success'
         run: attic push magnanix result-* || true
@@ -351,6 +361,14 @@ jobs:
         run: |
           nix build .#nixosConfigurations.nixostron-aarch64.config.system.build.toplevel \
             --out-link result-nixostron-aarch64 \
+            --accept-flake-config \
+            --max-jobs auto \
+            --fallback
+
+      - name: Build nixostron-stable-aarch64
+        run: |
+          nix build .#nixosConfigurations.nixostron-stable-aarch64.config.system.build.toplevel \
+            --out-link result-nixostron-stable-aarch64 \
             --accept-flake-config \
             --max-jobs auto \
             --fallback

@@ -44,6 +44,10 @@
       url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    home-manager-stable = {
+      url = "github:nix-community/home-manager/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs-stable";
+    };
     import-tree = {
       url = "github:denful/import-tree";
     };
@@ -64,6 +68,9 @@
     };
     nixpkgs = {
       url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    };
+    nixpkgs-stable = {
+      url = "github:NixOS/nixpkgs/nixos-26.11";
     };
     rex = {
       url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz";

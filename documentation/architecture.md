@@ -23,7 +23,7 @@ pkgs/                          the darwintron-vm / nixostron-vm scripts, the Uni
 modules/
 ├── den/                       the framework and what every host shares: base, Determinate Nix, nix-secrets, Homebrew,
 │                              Home Manager integration, disko, magnanix.repoDir and magnanix.draculaPro options,
-│                              and _versions.nix (the branch each core input tracks)
+│                              _versions.nix (the branch each core input tracks) and channels.nix (stable hosts)
 ├── flake/outputs.nix          the flake's outputs: configurations, nh wrappers, checks, dev shell, formatter
 ├── packages/                  opt-in aspects that hosts, users or `base` include, one feature per file
 │   ├── appstore/              Mac App Store apps, one aspect per app or group of apps
@@ -156,20 +156,40 @@ and that `nix run .#write-flake` leaves `flake.nix` and `flake.lock` unchanged. 
 
 ## Channel versions
 
-The branch or tag of the four core inputs is set in one place, `modules/den/_versions.nix`, so they can be moved
-between unstable and stable together:
+Hosts track one of two channels:
 
-| Input          | Declared in                    | Current            | Stable form           |
-| -------------- | ------------------------------ | ------------------ | --------------------- |
-| `nixpkgs`      | `modules/den/flake-file.nix`   | `nixpkgs-unstable` | `nixos-YY.MM`         |
-| `home-manager` | `modules/den/home-manager.nix` | `master`           | `release-YY.MM`       |
-| `nix-darwin`   | `modules/den/nix-darwin.nix`   | `master`           | `nix-darwin-YY.MM`    |
-| `determinate`  | `modules/den/determinate.nix`  | `main`             | a tag, e.g. `v3.24.2` |
+| Channel    | Hosts                                                   | nixpkgs            | Home Manager   |
+| ---------- | ------------------------------------------------------- | ------------------ | -------------- |
+| `unstable` | magnus, fortuna, darwintron, nixostron-\*, minixos-\* | `nixpkgs-unstable` | `master`       |
+| `stable`   | mjolnir, muninn, tenabrae, nixostron-stable-\*          | `nixos-26.11`      | `release-26.11` |
+
+Desktops get new packages within days; servers only get the stable release's security and bug fixes, and move
+to a new release every six months. A host opts in with `channel = "stable"` in its `den.hosts` entry.
+`modules/den/channels.nix` defines that option: a stable host is built with `nixpkgs-stable`'s `nixosSystem` (Den's
+`instantiate`) and gets `home-manager-stable`'s NixOS module (Den's per-host `home-manager.module`). Only NixOS hosts
+can be stable; magnus is the only darwin host, so there is no stable nix-darwin input.
+
+Aspects shared by both channels (`base`, openssh, certbot, tailscale, ...) must evaluate on both: an option that only
+exists on unstable breaks the servers. CI evaluates every host, and `nixostron-vm test <ref> --stable` boots one
+(see [Testing VMs](testing-vms.md#testing-changes-on-nixostron)). Other inputs (sops-nix, disko, nix-secrets, rex,
+lazyvim-nix, determinate) follow the unstable `nixpkgs` on every host; their modules use the host's own packages.
+
+The branch or tag of each core input is set in one place, `modules/den/_versions.nix`:
+
+| Input                 | Declared in                    | Current            | Stable form           |
+| --------------------- | ------------------------------ | ------------------ | --------------------- |
+| `nixpkgs`             | `modules/den/flake-file.nix`   | `nixpkgs-unstable` | n/a (unstable)        |
+| `home-manager`        | `modules/den/home-manager.nix` | `master`           | n/a (unstable)        |
+| `nix-darwin`          | `modules/den/nix-darwin.nix`   | `master`           | n/a (unstable)        |
+| `nixpkgs-stable`      | `modules/den/channels.nix`     | `nixos-26.11`      | `nixos-YY.MM`         |
+| `home-manager-stable` | `modules/den/channels.nix`     | `release-26.11`    | `release-YY.MM`       |
+| `determinate`         | `modules/den/determinate.nix`  | `main`             | a tag, e.g. `v3.24.2` |
 
 The input declarations (and their `follows` settings) stay in the files listed; they only read the ref with
-`import ./_versions.nix`. The file starts with `_`, so import-tree does not load it as a module. nixpkgs,
-home-manager and nix-darwin must be on matching releases, so change all three at once, then run
-`nix run .#write-flake`. The Nix version itself comes from the `determinate` input.
+`import ./_versions.nix`. The file starts with `_`, so import-tree does not load it as a module. Each channel's
+inputs must be on matching releases: when a new NixOS release is out (May and November), move `nixpkgs-stable` and
+`home-manager-stable` together, then run `nix run .#write-flake`. The old release gets fixes for about a month
+after that. The Nix version itself comes from the `determinate` input.
 
 All inputs are fetched from GitHub, except `rex`, which comes from Rex's own package host. Determinate's own
 nested inputs (`nix`, its nixpkgs mirror, `flake-parts`, `git-hooks-nix`) still come from FlakeHub, because

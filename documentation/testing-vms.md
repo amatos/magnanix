@@ -36,8 +36,10 @@ hardware can't be tested in the VM.
 
 `nixostron` is a disposable, headless NixOS VM, built for whichever architecture the machine running it has:
 `nixostron-aarch64` under Tart on `magnus`, and `nixostron-x86_64` under QEMU on `muninn` (or any x86_64 NixOS host
-with KVM). Both hosts share `den.aspects.nixostron` in `modules/hosts/virtual/nixostron.nix`; to test something, add its
-aspect there on a branch. Its disk is described with [disko](https://github.com/nix-community/disko) (GPT, a 1 GiB
+with KVM). Each has a stable twin, `nixostron-stable-aarch64` and `nixostron-stable-x86_64`, on the stable release the
+servers track (see [Channel versions](architecture.md#channel-versions)); pass `--stable` to `nixostron-vm test` to
+use it. All four hosts share `den.aspects.nixostron` in `modules/hosts/virtual/nixostron.nix`; to test something, add
+its aspect there on a branch. Its disk is described with [disko](https://github.com/nix-community/disko) (GPT, a 1 GiB
 ESP at `/boot`, ext4 root on `/dev/vda`). The only way in is SSH as `ephemeral` with the access key.
 
 Run these inside `nix develop`. Only committed code is tested.
@@ -58,7 +60,11 @@ nixostron-vm baseline             # after main moves: the seed with main install
 nixostron-vm test my-branch       # switch a clone to my-branch, check, reboot, roll back, delete
 nixostron-vm test my-branch --fresh    # install my-branch onto a seed clone with nixos-anywhere
 nixostron-vm test my-branch --keep     # keep the VM afterwards; then `ssh` and `destroy`
+nixostron-vm test my-branch --stable   # test nixostron-stable-aarch64 (add --fresh for a clean install)
 ```
+
+The baseline is installed from `main` on unstable, so `--stable` alone switches a clone of it back to the stable
+release. That's what a server would never do, so use `--stable --fresh` when the result matters.
 
 On `muninn` (and later `fortuna`), each test is a fresh build, so there is no seed, baseline or rollback:
 
@@ -66,6 +72,7 @@ On `muninn` (and later `fortuna`), each test is a fresh build, so there is no se
 nixostron-vm test my-branch           # nixos-rebuild build-vm, boot, check, reboot, check, delete
 nixostron-vm test my-branch --disko   # the same on disko's vmWithDisko, which boots the real disk layout
 nixostron-vm test my-branch --keep    # keep the VM afterwards (SSH on localhost:2222); then `ssh` and `destroy`
+nixostron-vm test my-branch --stable  # test nixostron-stable-x86_64, the way the servers get my-branch
 ```
 
 A failed test keeps its VM for inspection. Each test checks that the system reaches `running` with no failed units,

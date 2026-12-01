@@ -27,8 +27,8 @@ zen-browser presets, and that derivation has to be built on the host's own syste
 It builds and pushes to the cache:
 
 - **aarch64-darwin:** `magnus` and `darwintron`
-- **x86_64-linux:** `muninn`, `fortuna`, `mjolnir` and `nixostron-x86_64`
-- **aarch64-linux:** `nixostron-aarch64` and `tenabrae`
+- **x86_64-linux:** `muninn`, `fortuna`, `mjolnir`, `nixostron-x86_64` and `nixostron-stable-x86_64`
+- **aarch64-linux:** `nixostron-aarch64`, `nixostron-stable-aarch64` and `tenabrae`
 
 A manual run with **tenabrae-sd-image** ticked also builds tenabrae's flashable SD image and pushes it to the
 cache. It's off by default, because the image holds the whole closure. See [tenabrae](tenabrae.md).
@@ -86,7 +86,7 @@ All runners are GitHub-hosted (no self-hosted infrastructure):
 |---|---|---|
 | aarch64-darwin | `macos-26`            | evaluating and building darwin hosts |
 | x86_64-linux   | `ubuntu-latest`       | evaluate tier checks; building x86_64 NixOS hosts |
-| aarch64-linux  | `ubuntu-24.04-arm`    | building `nixostron-aarch64` |
+| aarch64-linux  | `ubuntu-24.04-arm`    | building aarch64 NixOS hosts |
 
 Hosted runners are free for public repositories. On a private one, macOS minutes count 10x against the free
 allowance, which is why ordinary PRs only evaluate.

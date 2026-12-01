@@ -5,6 +5,8 @@
 #            certbot, Tailscale, and SSH (keys only) as the only way in.
 #
 # Notes:
+# - Tracks the stable NixOS release (`channel = "stable"`; see
+#   modules/den/channels.nix).
 # - The relay's ports (25, 465) and NTP (UDP 123) are opened only on the LAN
 #   NIC and tailscale0.
 # - Requests certificates for muninn.home.matos.cc and muninn.ts.matos.cc (the
@@ -24,6 +26,8 @@ in
   den.hosts.x86_64-linux.muninn = {
     users.alberth = { };
     inherit hostName;
+    # Server: tracks the stable release (modules/den/channels.nix)
+    channel = "stable";
   };
 
   # Configuration specific to muninn

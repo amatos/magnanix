@@ -5,16 +5,20 @@
 #   nixostron-vm seed                  build nixostron-seed (stock Ubuntu with the access key)
 #   nixostron-vm baseline [ref]        build nixostron-baseline (seed + nixos-anywhere ref,
 #                                      default main)
-#   nixostron-vm test <ref> [--fresh] [--keep]
+#   nixostron-vm test <ref> [--fresh] [--stable] [--keep]
 #                                      switch a throwaway clone of the baseline to ref.
 #                                      --fresh installs ref onto a seed clone with
 #                                      nixos-anywhere instead; --keep keeps it on success
 #
 # On an x86_64 NixOS host with KVM, e.g. muninn (QEMU, nixostron-x86_64):
 #
-#   nixostron-vm test <ref> [--disko] [--keep]
+#   nixostron-vm test <ref> [--disko] [--stable] [--keep]
 #                                      boot ref with `nixos-rebuild build-vm`. --disko boots
 #                                      disko's vmWithDisko instead, on the real disk layout
+#
+# --stable tests nixostron-stable-<arch>, on the stable release the servers track,
+# instead of nixostron-<arch> on unstable. The Tart baseline is unstable, so on magnus
+# `--stable` switches it back to the stable release; add --fresh for a clean install.
 #
 # On both:
 #
@@ -538,6 +542,7 @@ run_test() {
   local ref="" fresh="" disko="" keep="" arg
   for arg in "$@"; do
     case "$arg" in
+      --stable) host="nixostron-stable-${host##*-}" ;;
       --fresh)
         require_tart --fresh
         fresh=1
@@ -551,9 +556,10 @@ run_test() {
       *) ref="$arg" ;;
     esac
   done
-  [ -n "$ref" ] || die "usage: nixostron-vm test <ref> [--fresh | --disko] [--keep]"
+  [ -n "$ref" ] || die "usage: nixostron-vm test <ref> [--fresh | --disko] [--stable] [--keep]"
   git rev-parse --verify --quiet "$ref^{commit}" >/dev/null || die "unknown ref $ref"
   mkdir -p "$state_dir"
+  log "testing $host"
   if [ "$backend" = "tart" ]; then
     tart_test "$ref" "$fresh" "$keep"
   else
@@ -588,5 +594,5 @@ case "${1:-}" in
       rm -rf "$disk_dir"
     fi
     ;;
-  *) die "usage: nixostron-vm seed | baseline [ref] | test <ref> [--fresh | --disko] [--keep] | ssh | destroy" ;;
+  *) die "usage: nixostron-vm seed | baseline [ref] | test <ref> [--fresh | --disko] [--stable] [--keep] | ssh | destroy" ;;
 esac

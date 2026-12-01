@@ -1,10 +1,11 @@
-# Hosts:     nixostron-x86_64 and nixostron-aarch64 (both den.aspects.nixostron,
-#            both with hostName "nixostron")
+# Hosts:     nixostron-x86_64 and nixostron-aarch64 on unstable, and
+#            nixostron-stable-x86_64 and nixostron-stable-aarch64 on the stable
+#            release (all den.aspects.nixostron, all with hostName "nixostron")
 # Platform:  x86_64-linux / aarch64-linux (NixOS), a disposable headless VM
 # Purpose:   Test bed for trying a change on NixOS before it lands. Add the
 #            aspect under test to its includes on a branch, then run
-#            `nixostron-vm test <branch>` from the dev shell. See
-#            documentation/testing-vms.md.
+#            `nixostron-vm test <branch>` from the dev shell (add `--stable` to
+#            test it the way the servers get it). See documentation/testing-vms.md.
 #
 # Notes:
 # - Disk via disko: GPT, 1 GiB ESP at /boot, ext4 root on /dev/vda (virtio-blk
@@ -51,17 +52,27 @@ let
   };
 in
 {
-  # One Den host per architecture, both named nixostron on the network and both
-  # configured by den.aspects.nixostron: x86_64 runs under QEMU on muninn and
-  # fortuna, aarch64 under Tart on magnus. Den sets nixpkgs.hostPlatform from the
+  # One Den host per architecture and channel, all named nixostron on the network
+  # and all configured by den.aspects.nixostron: x86_64 runs under QEMU on muninn
+  # and fortuna, aarch64 under Tart on magnus. nixostron-<arch> tracks unstable
+  # like the desktops; nixostron-stable-<arch> tracks the stable release like the
+  # servers (modules/den/channels.nix). Den sets nixpkgs.hostPlatform from the
   # system key. See documentation/testing-vms.md.
-  den.hosts = lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (system: {
-    "nixostron-${lib.head (lib.splitString "-" system)}" = {
-      users.${user} = { };
-      inherit hostName;
-      aspect = den.aspects.nixostron;
-    };
-  });
+  den.hosts = lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (
+    system:
+    let
+      arch = lib.head (lib.splitString "-" system);
+      host = channel: {
+        users.${user} = { };
+        inherit hostName channel;
+        aspect = den.aspects.nixostron;
+      };
+    in
+    {
+      "nixostron-${arch}" = host "unstable";
+      "nixostron-stable-${arch}" = host "stable";
+    }
+  );
 
   # Configuration shared by both nixostron hosts: a disposable, headless VM.
   den.aspects.nixostron = {

@@ -4,6 +4,8 @@
 #            yet. See documentation/mjolnir.md.
 #
 # Notes:
+# - Tracks the stable NixOS release (`channel = "stable"`; see
+#   modules/den/channels.nix).
 # - Disk: GPT, 1 GiB ESP, ext4 root via disko (_disk-config.nix). Set the
 #   drive's by-id path there before installing.
 # - Users: alberth (primary) and nixos (admin; see modules/users/nixos).
@@ -31,6 +33,8 @@ in
     users.alberth = { };
     users.nixos = { };
     inherit hostName;
+    # Server: tracks the stable release (modules/den/channels.nix)
+    channel = "stable";
   };
 
   den.aspects.mjolnir = {
