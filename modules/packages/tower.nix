@@ -26,8 +26,9 @@
 #   light mode keeps whatever is chosen in Tower's settings. Quit Tower before
 #   switching, or it may overwrite the settings with the values it already has
 #   in memory.
-# - The font is JetBrains Mono Nerd Font Mono, from den.aspects.fonts. Tower
-#   falls back to its default font if that isn't installed.
+# - The font is Ioskeley Mono Term Nerd Font Mono (ioskeley-mono.term-nf), from
+#   den.aspects.fonts. Tower falls back to its default font if that isn't
+#   installed.
 let
   themesDir = "Library/Application Support/com.fournova.Tower3/Themes";
 
@@ -72,7 +73,8 @@ let
         in
         "${s 0 8}-${s 8 4}-${s 12 4}-${s 16 4}-${s 20 12}";
       font = {
-        name = "JetBrainsMonoNFM-Regular";
+        # PostScript name of ioskeley-mono.term-nf's Regular face.
+        name = "IoskeleyMonoTermNFM";
         size = 12;
       };
 
