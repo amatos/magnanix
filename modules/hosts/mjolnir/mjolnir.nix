@@ -1,17 +1,14 @@
 # Host:      mjolnir (den.aspects.mjolnir)
 # Platform:  x86_64-linux (NixOS), physical machine
-# Purpose:   Headless server running authentik (identity provider) behind
-#            nginx at auth.home.matos.cc, with Tailscale and SSH (keys only).
-#            See documentation/mjolnir.md.
+# Purpose:   Headless server with Tailscale and SSH (keys only); no services
+#            yet. See documentation/mjolnir.md.
 #
 # Notes:
 # - Disk: GPT, 1 GiB ESP, ext4 root via disko (_disk-config.nix). Set the
 #   drive's by-id path there before installing.
 # - Users: alberth (primary) and nixos (admin; see modules/users/nixos).
-# - Secrets: the host key is `host_mjolnir` in the secrets registry; authentik
-#   needs `hosts/mjolnir/authentik_env` (see modules/packages/authentik.nix).
-# - Requests certificates for mjolnir.home.matos.cc, mjolnir.ts.matos.cc and
-#   auth.home.matos.cc. auth.home.matos.cc needs a LAN DNS record pointing here.
+# - Secrets: the host key is `host_mjolnir` in the secrets registry.
+# - Requests certificates for mjolnir.home.matos.cc and mjolnir.ts.matos.cc.
 #
 # Installing by hand (from the NixOS installer, booted in UEFI mode; for
 # nixos-anywhere, see documentation/mjolnir.md):
@@ -26,7 +23,6 @@
 let
   hostName = "mjolnir";
   certbotOwners = "alberth@matos.cc";
-  authentikHost = "auth.home.matos.cc";
 in
 {
   # Den sets nixpkgs.hostPlatform from this key; it matches the x86_64-linux in
@@ -39,7 +35,6 @@ in
 
   den.aspects.mjolnir = {
     includes = [
-      den.aspects.authentik
       den.aspects.certbot
       den.aspects.disko
       den.aspects.nix-access-tokens
@@ -59,14 +54,11 @@ in
       hardware.facter.reportPath = ./facter.json;
       system.stateVersion = "26.05";
 
-      local.authentik.host = authentikHost;
-
       local.certbot = {
         email = "${certbotOwners}";
         fqdns = [
           "${hostName}.home.matos.cc"
           "${hostName}.ts.matos.cc"
-          authentikHost
         ];
       };
     };

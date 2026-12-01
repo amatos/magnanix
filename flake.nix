@@ -15,9 +15,6 @@
       inputs;
 
   inputs = {
-    authentik-nix = {
-      url = "github:nix-community/authentik-nix";
-    };
     delta = {
       url = "github:zed-industries/delta-nix";
       inputs.nixpkgs.follows = "nixpkgs";

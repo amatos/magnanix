@@ -80,7 +80,6 @@
     "hosts/muninn/attic_push_token" = [ "host_muninn" ];
     "hosts/muninn/atticd_env" = [ "host_muninn" ];
     "hosts/muninn/fastmail_smtp_password" = [ "host_muninn" ];
-    "hosts/mjolnir/authentik_env" = [ "host_mjolnir" ];
     "hosts/tenabrae/pihole_env" = [ "host_tenabrae" ];
     "hosts/tenabrae/wireless_env" = [ "host_tenabrae" ];
     "hosts/darwintron/canary" = [ "host_darwintron" ];
