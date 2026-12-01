@@ -171,10 +171,9 @@ The input declarations (and their `follows` settings) stay in the files listed; 
 home-manager and nix-darwin must be on matching releases, so change all three at once, then run
 `nix run .#write-flake`. The Nix version itself comes from the `determinate` input.
 
-All inputs are fetched from GitHub, except `rex`, which comes from Rex's own package host. `authentik-nix` is the one
-input that doesn't follow our nixpkgs (see [mjolnir](mjolnir.md#authentik)). Determinate's own nested inputs (`nix`, its nixpkgs mirror, `flake-parts`,
-`git-hooks-nix`) still come from FlakeHub, because Determinate's flake declares them that way and `nix` has to
-match the Determinate release.
+All inputs are fetched from GitHub, except `rex`, which comes from Rex's own package host. Determinate's own
+nested inputs (`nix`, its nixpkgs mirror, `flake-parts`, `git-hooks-nix`) still come from FlakeHub, because
+Determinate's flake declares them that way and `nix` has to match the Determinate release.
 
 `stateVersion` is deliberately not in `_versions.nix`: it is set per host and per user at install time and does
 not change when the channels do.
