@@ -9,20 +9,20 @@
 # - `game-session start [--desktop] [WIDTHxHEIGHT[@RATE]]` starts the
 #   game-session user service: Sway with a virtual output (1920x1080@60 by
 #   default), Sunshine capturing it and Steam in Big Picture mode.
-#   `game-session stop` ends all three. It's Sway rather than Hyprland, so it
+#   `game-session stop` ends all three. It's Sway rather than KWin, so it
 #   can't collide with the normal desktop session.
 # - `--desktop` starts the regular Steam client instead, and leaves windows
 #   tiled rather than fullscreen, so companion tools (Elite Dangerous's
 #   EDMarketConnector and the like) can run next to the game. It adds Super
 #   keybindings, a bar, Ghostty (Super+Return) and fuzzel (Super+D).
-# - Steam is single-instance: quit it in the Hyprland session first, or the
+# - Steam is single-instance: quit it in the Plasma session first, or the
 #   game session's `steam` just forwards to that one. `start` refuses if it's
 #   running.
 # - Sway reads input through libinput with LIBSEAT_BACKEND=noop (no logind
 #   seat exists over SSH), so the user joins `input` (read all input devices)
 #   and `uinput` (create Sunshine's virtual ones). That also means a keyboard
 #   or mouse at the host's desk reaches the game session, and Sunshine's
-#   virtual devices reach Hyprland if it's logged in.
+#   virtual devices reach Plasma if it's logged in.
 # - The user lingers, so their systemd manager (and the session, and PipeWire)
 #   keeps running after the SSH connection closes.
 # - Sunshine's ports, the web UI (47990) included, are open on tailscale0
