@@ -1,7 +1,8 @@
 # Host:      fortuna (den.aspects.fortuna)
 # Platform:  x86_64-linux (NixOS)
-# Purpose:   AMD (CPU and GPU) desktop running Hyprland with the Noctalia shell,
-#            on LUKS + btrfs laid out by disko (_disk-config.nix).
+# Purpose:   AMD (CPU and GPU) desktop running KDE Plasma 6 (Wayland), mostly
+#            for Steam games, on LUKS + btrfs laid out by disko
+#            (_disk-config.nix).
 #
 # Notes:
 # - It has a second NVMe drive reserved for Windows 11. Never put NixOS data on
@@ -9,7 +10,7 @@
 # - Audio defaults to the GPU's HDMI output (WirePlumber priority rule).
 # - magnus's first-choice remote builder (x86_64-linux, and aarch64-linux under
 #   QEMU); pushes its builds to Attic. See documentation/remote-builders.md.
-# - NetworkManager handles networking (Noctalia's Wi-Fi widget uses it).
+# - NetworkManager handles networking (Plasma's network widget uses it).
 # - Requests certificates for fortuna.home.matos.cc and fortuna.ts.matos.cc
 #   (for Syncthing and the like later; Sunshine keeps its own self-signed one,
 #   since Moonlight pins the certificate it paired with).
@@ -23,7 +24,7 @@ in
   # _hardware-configuration.nix.
   den.hosts.x86_64-linux.fortuna.users.alberth = { };
 
-  # Configuration specific to fortuna: an AMD (CPU and GPU) desktop running Hyprland.
+  # Configuration specific to fortuna: an AMD (CPU and GPU) desktop running KDE Plasma.
   #
   # Fortuna has two NVMe drives. NixOS owns one (see _disk-config.nix); the other
   # is kept empty for a possible Windows 11 install. To keep that possible:
@@ -60,8 +61,8 @@ in
       den.aspects.game-streaming
       den.aspects.ghostty
       den.aspects.nix-access-tokens
-      den.aspects.noctalia
       den.aspects.openssh
+      den.aspects.plasma
       # magnus's first-choice Linux builder (x86_64, and aarch64 under QEMU)
       den.aspects.remote-build.server
       den.aspects.steam

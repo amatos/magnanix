@@ -49,8 +49,8 @@ EDMarketConnector. Switch between Big Picture and desktop mode by stopping the s
 On magnus, Moonlight has to send Cmd as Super: turn on **Capture system keyboard shortcuts** in its settings and
 stream in fullscreen, or macOS keeps the shortcuts for itself.
 
-Steam runs only one instance per user. If it's running in the Hyprland desktop session, `start` refuses until you
-quit it there.
+Steam runs only one instance per user. If it's running at fortuna's own screen (in Plasma or the Steam session),
+`start` refuses until you quit it there.
 
 ## First-time setup
 
@@ -88,7 +88,7 @@ Start with `game-session logs`.
 - **Sunshine reports no display or no encoder:** its log lines in the journal say whether wlr capture or VAAPI failed.
 - **Moonlight can't connect:** run `tailscale ping fortuna` from magnus. The streaming ports are open only on
   `tailscale0`, so fortuna's LAN address won't work.
-- **`start` says Steam is already running:** quit Steam in the Hyprland session first.
+- **`start` says Steam is already running:** quit Steam at fortuna's screen first (in Plasma, or log out of the Steam session).
 
 ## Testing
 
@@ -108,7 +108,7 @@ Moonlight. CI doesn't run it.
 
 ## Caveats
 
-- A keyboard or mouse plugged into fortuna also reaches the game session, and while the Hyprland session is logged in,
-  Sunshine's virtual input reaches Hyprland too.
+- A keyboard or mouse plugged into fortuna also reaches the game session, and while the Plasma session is logged in,
+  Sunshine's virtual input reaches Plasma too.
 - Membership of `input` lets anything running as alberth read every input device on fortuna.
 - NixOS's own `sunshine.service` is installed but not started; the game session runs Sunshine itself.

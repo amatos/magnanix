@@ -28,7 +28,8 @@ modules/
 ├── packages/                  opt-in aspects that hosts, users or `base` include, one feature per file
 │   ├── appstore/              Mac App Store apps, one aspect per app or group of apps
 │   ├── darwin/                macOS System Settings, one aspect per settings area
-│   ├── hyprland/              Hyprland and its interchangeable desktop shells
+│   ├── hyprland/              Hyprland and its interchangeable desktop shells (plasma.nix and niri.nix are the
+│   │                          other desktops)
 │   ├── languages/             one aspect per programming language
 │   ├── shells/                zsh, fish, bash, Starship, and the aliases and functions they share
 │   └── ...                    everything else (browsers/, TeX/, audio/, 1password/, zed/, ...)
