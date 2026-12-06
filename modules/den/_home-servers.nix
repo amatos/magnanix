@@ -49,8 +49,7 @@ in
     name = "huginn";
     lanAddress = "10.0.6.156";
     relayLanName = "smtp2.home.matos.cc";
-    # Set once the cache exists on huginn (documentation/binary-cache.md).
-    atticPublicKey = null;
+    atticPublicKey = "magnanix:Y4YNtfmN9j5kaGzS7zUAlz7/Lcc6CyG+hG6r4kOqUBY=";
     pushTokenName = "attic_push_token_huginn";
     # ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIVt8q5fskMCL2kTFvL6ugi0Bcp4hC94rLfJj3+wyhPu
     publicHostKey = "c3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSUlWdDhxNWZza01DTDJrVEZ2TDZ1Z2kwQmNwNGhDOTRyTGZKajMrd3loUHU=";
