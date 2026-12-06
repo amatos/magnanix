@@ -27,7 +27,7 @@ zen-browser presets, and that derivation has to be built on the host's own syste
 It builds and pushes to the cache:
 
 - **aarch64-darwin:** `magnus` and `darwintron`
-- **x86_64-linux:** `muninn`, `fortuna`, `mjolnir`, `nixostron-x86_64` and `nixostron-stable-x86_64`
+- **x86_64-linux:** `muninn`, `fortuna`, `huginn`, `nixostron-x86_64` and `nixostron-stable-x86_64`
 - **aarch64-linux:** `nixostron-aarch64`, `nixostron-stable-aarch64` and `tenabrae`
 
 A manual run with **tenabrae-sd-image** ticked also builds tenabrae's flashable SD image and pushes it to the
@@ -37,15 +37,16 @@ Each build job sets up the cache with the shared [`attic-cache`](../.github/acti
 action:
 
 1. Joins the Tailscale network via **Workload Identity Federation** (ephemeral GitHub OIDC token)
-2. Checks that muninn's Attic server answers on port 8080
-3. Authenticates to the Attic cache with a scoped CI token
+2. Picks the first home server whose Attic server answers on port 8080: muninn, or huginn when muninn doesn't
+   and the `ATTIC_TOKEN_HUGINN` secret is set
+3. Authenticates to that cache with its scoped CI token
 4. Configures Nix to use the cache as a substituter
 
 then builds its hosts and runs `attic push` on the results, even when a later build fails.
 
-The cache is optional. If muninn can't be reached when the job starts, the action fails with a warning, the job
+The cache is optional. If neither server can be reached when the job starts, the action fails with a warning, the job
 carries on without the cache (substituting from cache.nixos.org and building the rest on the runner) and skips the
-push. If muninn goes away mid-build, as it does while `muninn` itself is being switched, every
+push. If the server goes away mid-build, as it does while it is itself being switched, every
 `nix build` runs with `--fallback`, so Nix builds the paths it can no longer download instead of failing. Either way
 the job is slower but still passes.
 
@@ -94,15 +95,17 @@ allowance, which is why ordinary PRs only evaluate.
 ## Cache security
 
 - **Ephemeral tokens:** GitHub's OIDC token is valid only ~5 minutes per workflow run and cannot be reused.
-- **Scoped network access:** Tailscale ACL restricts `tag:ci` to `muninn.ts.matos.cc:8080` only.
+- **Scoped network access:** Tailscale ACL restricts `tag:ci` to `muninn.ts.matos.cc:8080` and
+  `huginn.ts.matos.cc:8080` only.
 - **Scoped Attic token:** CI token can only pull and push to the `magnanix` cache, with 1-year TTL.
 
 ## Setup & troubleshooting
 
 See [TAILSCALE_SETUP.md](TAILSCALE_SETUP.md) for detailed instructions on enabling GitHub Actions to access the cache. The setup requires:
 - A Tailscale OIDC credential (subject wildcard: `repo:amatos:367718/magnanix@1435869087:*`)
-- Three GitHub Action secrets: `TS_OAUTH_CLIENT_ID`, `TS_AUDIENCE`, `ATTIC_TOKEN`
-- An ACL rule allowing `tag:ci → muninn:8080` (kept in [`documentation/tailscale-policy/acl.hujson`](tailscale-policy/acl.hujson))
+- Three GitHub Action secrets: `TS_OAUTH_CLIENT_ID`, `TS_AUDIENCE`, `ATTIC_TOKEN` (muninn's cache), and
+  optionally `ATTIC_TOKEN_HUGINN` (huginn's cache, the fallback)
+- An ACL rule allowing `tag:ci → muninn:8080, huginn:8080` (kept in [`documentation/tailscale-policy/acl.hujson`](tailscale-policy/acl.hujson))
 
 Don't add a top-level directory named `tailscale/`. On macOS runners, `tailscale/github-action` builds Tailscale from
 source by cloning it into `./tailscale` inside the checkout, and the darwin job fails with "destination path
@@ -111,4 +114,4 @@ source by cloning it into `./tailscale` inside the checkout, and the darwin job 
 On macOS, the `attic-cache` action also resets the runner's DNS right after joining the tailnet. There, Tailscale's
 action points system DNS at MagicDNS (`100.100.100.100`), which fails to resolve public names on hosted runners
 ([tailscale/github-action#315](https://github.com/tailscale/github-action/issues/315)). That's safe because
-`muninn.ts.matos.cc` is in public DNS, so CI doesn't need MagicDNS to find it.
+`muninn.ts.matos.cc` and `huginn.ts.matos.cc` are in public DNS, so CI doesn't need MagicDNS to find them.

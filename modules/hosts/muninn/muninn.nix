@@ -1,19 +1,20 @@
 # Host:      muninn (den.aspects.muninn)
 # Platform:  x86_64-linux (NixOS)
-# Purpose:   Headless home server: the Attic binary cache server, the SMTP smart
-#            relay to Fastmail for the LAN and tailnet, the NTP server for both,
-#            certbot, Tailscale, and SSH (keys only) as the only way in.
+# Purpose:   Headless home server, the primary (huginn is the secondary; see
+#            modules/den/_home-servers.nix): the Attic binary cache server, the
+#            SMTP smart relay to Fastmail for the LAN and tailnet, the NTP server
+#            for both, certbot, Tailscale, and SSH (keys only) as the only way in.
 #
 # Notes:
 # - Tracks the stable NixOS release (`channel = "stable"`; see
 #   modules/den/channels.nix).
 # - The relay's ports (25, 465) and NTP (UDP 123) are opened only on the LAN
 #   NIC and tailscale0.
-# - Requests certificates for muninn.home.matos.cc and muninn.ts.matos.cc (the
-#   relay adds smtp.home / smtp.ts).
+# - Requests certificates for muninn.home.matos.cc and muninn.ts.matos.cc; the
+#   relay serves muninn.home's.
 # - Also pushes its own builds to the cache (attic.push).
 # - magnus's fallback remote builder (x86_64-linux, and aarch64-linux under
-#   QEMU) when fortuna is off. See
+#   QEMU) when fortuna is off, alongside huginn. See
 #   documentation/remote-builders.md.
 { den, ... }:
 let

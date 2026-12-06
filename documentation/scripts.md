@@ -17,7 +17,7 @@ script, put it in the directory, add a `home.file` entry for it in `scripts.nix`
 | `extract.sh`          | extracts an archive, or mounts a disk image, based on its extension              |
 | `fixdate.py`          | resets bogus Finder "Date Added" times on APFS (macOS)                           |
 | `switch-yubikey`      | points gpg's key stubs at the YubiKey that is plugged in now                     |
-| `update-all-magnanix` | runs `deploy-magnanix` on every host: muninn first, then the rest in parallel    |
+| `update-all-magnanix` | runs `deploy-magnanix` on every host: muninn, then huginn, then the rest in parallel |
 | `velja-open.sh`       | `open "$@"`, for the Velja browser picker (macOS)                                |
 | `yubi-disable`        | turns off the OpenPGP USB interface of YubiKey 32146072, which lives in magnus   |
 | `yubi-enable`         | turns that interface back on and has gpg relearn the card                        |
@@ -98,9 +98,10 @@ comment at the top of the script describes how the keys were copied to both Yubi
 
 ## update-all-magnanix
 
-Deploys the whole fleet, muninn first and then the rest in parallel: it runs `deploy-magnanix` on fortuna, magnus and
-muninn, and builds tenabrae
-(which can't evaluate the flake itself) on the machine it runs on, pushes it to Attic, and switches it over SSH. Every real host
+Deploys the whole fleet, muninn and then huginn first (one at a time, so one of the two is always up), then the
+rest in parallel: it runs `deploy-magnanix` on fortuna, huginn, magnus and muninn, and builds tenabrae
+(which can't evaluate the flake itself) on the machine it runs on, pushes it to both Attic caches (succeeding if
+either push does), and switches it over SSH. Every real host
 belongs in its `default_hosts`, which is every host in `modules/hosts` except the test VMs (darwintron, nixostron),
 minixos and CI's ephemeral machines; its tests check this. See [Applying and updating](applying.md) for how it reaches each
 host and how it reports failures.

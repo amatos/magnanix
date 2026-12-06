@@ -4,11 +4,12 @@
 //   tailscale acl set documentation/tailscale-policy/acl.hujson
 {
   "acls": [
-    // Allow CI runners (tag:ci) to reach muninn's Attic cache
+    // Allow CI runners (tag:ci) to reach the home servers' Attic caches:
+    // muninn's, and huginn's as its fallback
     {
       "action": "accept",
       "src": ["tag:ci"],
-      "dst": ["muninn.ts.matos.cc:8080"]
+      "dst": ["muninn.ts.matos.cc:8080", "huginn.ts.matos.cc:8080"]
     },
 
     // Default: allow all traffic between all devices
@@ -23,5 +24,6 @@
   "hosts": {
     // MagicDNS hostnames (Tailscale auto-assigns these)
     // muninn.ts.matos.cc -> muninn's Tailscale IP
+    // huginn.ts.matos.cc -> huginn's Tailscale IP
   }
 }

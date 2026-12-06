@@ -8,21 +8,20 @@
 #   bar app on macOS.
 # - The App Store app doesn't put a CLI on PATH, but its binary acts as one when
 #   run from a terminal, so a `tailscale` wrapper execs it.
-# - Hosts with this aspect reach the mail relay, the Attic cache and the NTP
-#   server by their Tailscale names (smtp.ts / muninn.ts) instead of the LAN
-#   ones, so they keep working away from home. NTP's is only a default: a host
-#   that needs an address (tenabrae) overrides it.
+# - Hosts with this aspect reach the home servers' mail relays, Attic caches
+#   and NTP servers by their Tailscale names (muninn.ts, huginn.ts) instead of
+#   the LAN ones, so they keep working away from home. NTP's is only a
+#   default: a host that needs addresses (tenabrae) overrides it.
 { lib, ... }:
 let
-  relayHost = "smtp.ts.matos.cc";
-  atticHost = "muninn.ts.matos.cc";
-  ntpHost = "muninn.ts.matos.cc";
+  servers = import ../den/_home-servers.nix;
+  tailscaleHosts = map (s: s.tailscaleHost) servers;
 in
 {
   den.aspects.tailscale = {
-    os.local.mail.relayHost = relayHost;
-    os.local.attic.serverHost = atticHost;
-    os.local.ntp.serverHost = lib.mkDefault ntpHost;
+    os.local.mail.relayHosts = tailscaleHosts;
+    os.local.attic.via = "tailscale";
+    os.local.ntp.serverHosts = lib.mkDefault tailscaleHosts;
 
     nixos.services.tailscale.enable = true;
 

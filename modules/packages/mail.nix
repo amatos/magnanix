@@ -1,14 +1,17 @@
 # Aspects:   den.aspects.mail        (included by base, so every host)
-#            den.aspects.mail.relay  (opt-in; the LAN's SMTP smart relay)
+#            den.aspects.mail.relay  (opt-in; the LAN's SMTP smart relays)
 # Platforms: mail: nixos, darwin; relay: nixos
 # Purpose:   Outgoing mail (cron output, `sendmail`, `mail`) with Postfix, sent
-#            through the network's smart relay, which passes it on to Fastmail.
+#            through the network's smart relays, which pass it on to Fastmail.
 #
 # Every host (mail):
-# - Sends everything to `local.mail.relayHost` on port 25, without
-#   authentication, using STARTTLS when the relay offers it. The relay is
-#   smtp.home.matos.cc by default; the `tailscale` aspect switches it to
-#   smtp.ts.matos.cc. Both are CNAMEs managed outside this flake.
+# - Sends everything to the first of `local.mail.relayHosts` on port 25,
+#   without authentication, using STARTTLS when the relay offers it, and to the
+#   next one (`smtp_fallback_relay`) when it can't be reached. The relays are
+#   muninn and then huginn (modules/den/_home-servers.nix): by default their
+#   LAN names, smtp.home.matos.cc and smtp2.home.matos.cc (UniFi CNAMEs,
+#   managed outside this flake); the `tailscale` aspect switches them to
+#   muninn.ts.matos.cc and huginn.ts.matos.cc.
 # - Rewrites every sender address (envelope and From header) to `address`, and
 #   forwards local mail for root/postmaster there instead of an unread mailbox.
 # - NixOS runs its own send-only Postfix (no smtpd listening). macOS keeps
@@ -25,8 +28,10 @@
 #   and NAS boxes send as anything).
 # - Sends to smtp.fastmail.com:465, verifying its certificate, logging in with
 #   the app password, the nix-secrets secret `hosts/<host>/fastmail_smtp_password`.
-# - Needs the `certbot` aspect: it requests the smtp.* certificates and serves
-#   smtp.home.matos.cc's on both ports. Until it's issued, port 25 works
+# - Has no fallback relay of its own: if Fastmail can't be reached, mail waits
+#   in its queue rather than bouncing between the two relays.
+# - Needs the `certbot` aspect with <host>.home.matos.cc among its FQDNs: it
+#   serves that certificate on both ports. Until it's issued, port 25 works
 #   without TLS and port 465 fails.
 #
 # Test: printf 'Subject: test\n\ntest\n' | sendmail root; then `mailq` should be
@@ -35,11 +40,7 @@ let
   address = "alberth@matos.cc";
   relayPort = 25;
 
-  # The relay's names, which clients use and its certificates are issued for.
-  relayNames = [
-    "smtp.home.matos.cc"
-    "smtp.ts.matos.cc"
-  ];
+  servers = import ../den/_home-servers.nix;
 
   # Fastmail's submission server, with implicit TLS, and the account the relay
   # logs in as. Its app password is `fastmail_smtp_password` in the relay host's
@@ -59,6 +60,11 @@ let
   # Shared by both platforms. The brackets stop Postfix looking up MX records
   # for the relay's name.
   relayhostFor = host: "[${host}]:${toString relayPort}";
+  # Postfix's relayhost and smtp_fallback_relay for a list of relays, in order.
+  relayhostsFor = hosts: {
+    relayhost = relayhostFor (builtins.head hosts);
+    fallback = map relayhostFor (builtins.tail hosts);
+  };
   senderCanonical = "static:${address}";
 in
 {
@@ -66,15 +72,18 @@ in
     os =
       { lib, ... }:
       {
-        options.local.mail.relayHost = lib.mkOption {
-          type = lib.types.str;
-          default = "smtp.home.matos.cc";
-          description = "SMTP smart relay that all outgoing mail is sent to (port 25, no authentication).";
+        options.local.mail.relayHosts = lib.mkOption {
+          type = lib.types.nonEmptyListOf lib.types.str;
+          default = map (s: s.relayLanName) servers;
+          description = "SMTP smart relays that all outgoing mail is sent to (port 25, no authentication): the first, then the rest as fallbacks.";
         };
       };
 
     nixos =
       { config, lib, ... }:
+      let
+        relays = relayhostsFor config.local.mail.relayHosts;
+      in
       {
         services.postfix = {
           enable = true;
@@ -83,7 +92,8 @@ in
           # Send-only: no smtpd on port 25. Local mail is submitted with sendmail.
           enableSmtp = lib.mkDefault false;
           settings.main = {
-            relayhost = lib.mkDefault [ (relayhostFor config.local.mail.relayHost) ];
+            relayhost = lib.mkDefault [ relays.relayhost ];
+            smtp_fallback_relay = lib.mkDefault relays.fallback;
             sender_canonical_maps = [ senderCanonical ];
             # The module's default, stated because the relay doesn't require TLS.
             smtp_tls_security_level = lib.mkDefault "may";
@@ -94,10 +104,12 @@ in
     darwin =
       { config, lib, ... }:
       let
+        relays = relayhostsFor config.local.mail.relayHosts;
         # `inline:` needs no aliases file or `newaliases`. It comes before Apple's
         # /etc/aliases, so its root entry wins.
         settings = {
-          relayhost = relayhostFor config.local.mail.relayHost;
+          inherit (relays) relayhost;
+          smtp_fallback_relay = lib.concatStringsSep ", " relays.fallback;
           sender_canonical_maps = senderCanonical;
           smtp_tls_security_level = "may";
           alias_maps = "inline:{ root=${address} }, hash:/etc/aliases";
@@ -123,9 +135,10 @@ in
       { config, lib, ... }:
       let
         cfg = config.local.mail.relay;
-        # One certificate is served for both names. Clients don't verify it
-        # (smtp_tls_security_level = may), so either name's certificate will do.
-        certDir = "/etc/letsencrypt-certs/${builtins.head relayNames}";
+        # The host's own LAN certificate, for every name clients use (smtp.home,
+        # smtp2.home, the .ts names). Clients don't verify it
+        # (smtp_tls_security_level = may), so any of its names will do.
+        certDir = "/etc/letsencrypt-certs/${config.networking.hostName}.home.matos.cc";
         passwordSecret = "hosts/${config.networking.hostName}/fastmail_smtp_password";
         saslTemplate = config.security.nix-secrets.templates.postfix-sasl-passwords;
         saslPasswords = saslTemplate.path;
@@ -141,8 +154,6 @@ in
         };
 
         config = {
-          local.certbot.fqdns = relayNames;
-
           security.nix-secrets.secrets.${passwordSecret}.enable = true;
           # Postfix's SASL password table. Only root can read it; the smtp client
           # opens it before dropping privileges. `texthash` reads the file as is,
@@ -178,6 +189,8 @@ in
               ];
 
               relayhost = [ fastmail ];
+              # Not the other relay: see Notes.
+              smtp_fallback_relay = [ ];
               smtp_tls_wrappermode = true;
               # Encrypt, and check the certificate is valid for smtp.fastmail.com.
               smtp_tls_security_level = "secure";

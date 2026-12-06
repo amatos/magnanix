@@ -4,7 +4,8 @@
 # Opens a pull request for review before merging.
 #
 # Uses Tailscale OIDC to authenticate with muninn's Attic cache on
-# muninn.ts.matos.cc:8080. Requires Tailscale ACL to permit tag:ci -> muninn:8080.
+# muninn.ts.matos.cc:8080, or huginn's on huginn.ts.matos.cc:8080 when muninn is
+# down. Requires Tailscale ACL to permit tag:ci -> muninn:8080 and huginn:8080.
 #
 # Note: Pull requests opened with the default GITHUB_TOKEN don't trigger other
 # workflows. Add a fine-grained token with Contents and Pull requests
@@ -48,13 +49,14 @@ jobs:
             access-tokens = github.com=${{ secrets.SECRETS_REPO_TOKEN }}
 
       # The cache only speeds up `write-flake`; the update works without it.
-      - name: Use muninn's Attic cache
+      - name: Use a home server's Attic cache
         continue-on-error: true
         uses: ./.github/actions/attic-cache
         with:
           ts-oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           ts-audience: ${{ secrets.TS_AUDIENCE }}
           attic-token: ${{ secrets.ATTIC_TOKEN }}
+          attic-token-huginn: ${{ secrets.ATTIC_TOKEN_HUGINN }}
 
       # nix-secrets is pinned to a release tag (modules/den/_versions.nix), which
       # `nix flake update` never moves. Stable tags only (vX.Y.Z), so release

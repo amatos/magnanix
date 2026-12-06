@@ -8,11 +8,11 @@
 #   is built and no secrets are needed, so it takes a minute or two.
 # - Build (pushes to main, the weekly update-flake-lock PR, a PR labelled
 #   `ci:build`, or a manual run): builds every host's system closure and pushes
-#   the results to muninn's Attic cache via Tailscale OIDC. If muninn can't be
-#   reached, or drops out mid-build, the jobs build locally instead (`--fallback`)
+#   the results to muninn's Attic cache (huginn's if muninn is down) via
+#   Tailscale OIDC. If neither can be reached, or the cache drops out mid-build, the jobs build locally instead (`--fallback`)
 #   and skip the push.
 #     - aarch64-darwin: magnus, darwintron (macos-26)
-#     - x86_64-linux: muninn, fortuna, mjolnir, nixostron-x86_64,
+#     - x86_64-linux: muninn, fortuna, huginn, nixostron-x86_64,
 #       nixostron-stable-x86_64 (ubuntu-latest)
 #     - aarch64-linux: nixostron-aarch64, nixostron-stable-aarch64, tenabrae
 #       (ubuntu-24.04-arm)
@@ -227,8 +227,8 @@ jobs:
           extra-conf: |
             access-tokens = github.com=${{ secrets.SECRETS_REPO_TOKEN }}
 
-      # Optional: if muninn is unreachable the job builds without the cache.
-      - name: Use muninn's Attic cache
+      # Optional: if neither muninn nor huginn is reachable the job builds without a cache.
+      - name: Use a home server's Attic cache
         id: attic
         continue-on-error: true
         uses: ./.github/actions/attic-cache
@@ -236,6 +236,7 @@ jobs:
           ts-oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           ts-audience: ${{ secrets.TS_AUDIENCE }}
           attic-token: ${{ secrets.ATTIC_TOKEN }}
+          attic-token-huginn: ${{ secrets.ATTIC_TOKEN_HUGINN }}
 
       - name: Build magnus
         run: |
@@ -275,8 +276,8 @@ jobs:
           extra-conf: |
             access-tokens = github.com=${{ secrets.SECRETS_REPO_TOKEN }}
 
-      # Optional: if muninn is unreachable the job builds without the cache.
-      - name: Use muninn's Attic cache
+      # Optional: if neither muninn nor huginn is reachable the job builds without a cache.
+      - name: Use a home server's Attic cache
         id: attic
         continue-on-error: true
         uses: ./.github/actions/attic-cache
@@ -284,6 +285,7 @@ jobs:
           ts-oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           ts-audience: ${{ secrets.TS_AUDIENCE }}
           attic-token: ${{ secrets.ATTIC_TOKEN }}
+          attic-token-huginn: ${{ secrets.ATTIC_TOKEN_HUGINN }}
 
       - name: Build muninn
         run: |
@@ -301,10 +303,10 @@ jobs:
             --max-jobs auto \
             --fallback
 
-      - name: Build mjolnir
+      - name: Build huginn
         run: |
-          nix build .#nixosConfigurations.mjolnir.config.system.build.toplevel \
-            --out-link result-mjolnir \
+          nix build .#nixosConfigurations.huginn.config.system.build.toplevel \
+            --out-link result-huginn \
             --accept-flake-config \
             --max-jobs auto \
             --fallback
@@ -347,8 +349,8 @@ jobs:
           extra-conf: |
             access-tokens = github.com=${{ secrets.SECRETS_REPO_TOKEN }}
 
-      # Optional: if muninn is unreachable the job builds without the cache.
-      - name: Use muninn's Attic cache
+      # Optional: if neither muninn nor huginn is reachable the job builds without a cache.
+      - name: Use a home server's Attic cache
         id: attic
         continue-on-error: true
         uses: ./.github/actions/attic-cache
@@ -356,6 +358,7 @@ jobs:
           ts-oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           ts-audience: ${{ secrets.TS_AUDIENCE }}
           attic-token: ${{ secrets.ATTIC_TOKEN }}
+          attic-token-huginn: ${{ secrets.ATTIC_TOKEN_HUGINN }}
 
       - name: Build nixostron-aarch64
         run: |
