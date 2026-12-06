@@ -80,6 +80,21 @@ Every registry secret is declared on every configuration, disabled. Enabling one
 `secrets` input fails evaluation; to make a feature optional on that, test for the file with
 `builtins.pathExists "${inputs.secrets}/<name>.enc"` (see `modules/packages/attic.nix`).
 
+## Removing a secret
+
+nix-secrets has no command for this. Remove it from magnanix first, then from the storage:
+
+1. Stop enabling it in every aspect, delete its entry from the registry, and deploy the hosts that used it.
+   Deleting the file while a host still enables the secret would break that host's evaluation at the next
+   `nix flake update secrets`.
+2. In `~/Developer/secrets`, `git rm <name>.enc`, commit and push. magnanix picks up the deletion with the next
+   `nix flake update secrets`; nothing needs it sooner.
+
+The encrypted file stays in `amatos/secrets`' history, where the admins' YubiKeys (and the old recipients' keys)
+can still decrypt it. If the value is still valid somewhere (a password, an API key), revoke or rotate it there.
+
+## Restarting on change
+
 nix-secrets has no `restartUnits`. On NixOS, a unit that reads a secret gets
 `restartTriggers = [ (config.local.nix-secrets.restartTrigger "<name>") ]`, a hash of the encrypted file, so it
 restarts whenever the secret is edited or rekeyed.
