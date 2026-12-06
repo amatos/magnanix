@@ -39,6 +39,22 @@ Names, all outside this flake:
 `update-all-magnanix` switches muninn and then huginn, one at a time, before the other hosts, so one of the two is
 always up while the other restarts.
 
+### Checking names from the LAN
+
+The UniFi gateway intercepts every DNS query on port 53, including `dig @1.1.1.1` or a query sent straight to
+LuaDNS's servers, and answers it through its own encrypted-DNS upstreams (Cloudflare, Google and Quad9). So a
+query from the LAN shows what the gateway answers, not what's published. To see the published records, use DNS
+over HTTPS:
+
+```sh
+curl -s -H 'accept: application/dns-json' \
+  'https://cloudflare-dns.com/dns-query?name=huginn.ts.matos.cc&type=A' | jq .Answer
+```
+
+A name looked up before it existed is cached as missing, upstream of the gateway, for up to half an hour (huginn.ts took
+about that long). Flushing the gateway's dnsmasq (`killall -HUP dnsmasq`) or toggling its encrypted DNS doesn't clear
+that; wait it out. An NXDOMAIN carrying an older SOA serial than a fresh lookup's is such a cached answer.
+
 ## Secrets
 
 Edit with `secrets edit <name>` from the dev shell (see [Secrets](secrets.md#editing)):
@@ -65,6 +81,7 @@ atticd-atticadm make-token --sub alberth --validity "1y" \
   --configure-cache-retention '*' --destroy-cache '*'   # admin token; keep it in 1Password
 attic login huginn http://huginn.home.matos.cc:8080/ <admin-token>
 attic cache create magnanix --public
+attic cache configure magnanix --priority 42            # match the clients' ?priority=42
 attic cache info magnanix                               # the public key
 ```
 
