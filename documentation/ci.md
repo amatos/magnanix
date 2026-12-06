@@ -105,7 +105,7 @@ See [TAILSCALE_SETUP.md](TAILSCALE_SETUP.md) for detailed instructions on enabli
 - A Tailscale OIDC credential (subject wildcard: `repo:amatos:367718/magnanix@1435869087:*`)
 - Three GitHub Action secrets: `TS_OAUTH_CLIENT_ID`, `TS_AUDIENCE`, `ATTIC_TOKEN` (muninn's cache), and
   optionally `ATTIC_TOKEN_HUGINN` (huginn's cache, the fallback)
-- An ACL rule allowing `tag:ci → muninn:8080, huginn:8080` (kept in [`documentation/tailscale-policy/acl.hujson`](tailscale-policy/acl.hujson))
+- A grant allowing `tag:ci` to reach muninn's and huginn's Tailscale addresses on `tcp:8080` (kept in [`documentation/tailscale-policy/acl.hujson`](tailscale-policy/acl.hujson))
 
 Don't add a top-level directory named `tailscale/`. On macOS runners, `tailscale/github-action` builds Tailscale from
 source by cloning it into `./tailscale` inside the checkout, and the darwin job fails with "destination path
