@@ -1,13 +1,15 @@
-# Joins the tailnet and points Nix at muninn's Attic cache.
+# Joins the tailnet and points Nix at a home server's Attic cache: muninn's,
+# or huginn's when muninn can't be reached and a huginn token is given.
 #
 # Shared by the build jobs in build.yml and by update-flake-lock.yml. Nix must
 # already be installed. Composite actions can't read secrets, so the caller
 # passes them in as inputs.
 #
-# Fails if muninn's Attic server can't be reached. Callers use it with
-# `continue-on-error: true` so the job carries on and builds without the cache.
+# The two caches are independent (modules/den/_home-servers.nix), each with its
+# own token. Fails if neither server can be reached. Callers use it with
+# `continue-on-error: true` so the job carries on and builds without a cache.
 name: Attic cache
-description: Join Tailscale, log in to muninn's Attic cache and use it as a substituter
+description: Join Tailscale, log in to muninn's (or huginn's) Attic cache and use it as a substituter
 
 inputs:
   ts-oauth-client-id:
@@ -17,8 +19,12 @@ inputs:
     description: Tailscale workload identity audience (secrets.TS_AUDIENCE)
     required: true
   attic-token:
-    description: Attic token with pull and push access to the magnanix cache (secrets.ATTIC_TOKEN)
+    description: Attic token with pull and push access to muninn's magnanix cache (secrets.ATTIC_TOKEN)
     required: true
+  attic-token-huginn:
+    description: Attic token with pull and push access to huginn's magnanix cache (secrets.ATTIC_TOKEN_HUGINN); without it there's no fallback
+    required: false
+    default: ""
 
 runs:
   using: composite
@@ -33,7 +39,7 @@ runs:
     # On macOS the action points system DNS at MagicDNS (100.100.100.100), which
     # fails to resolve public names on hosted runners
     # (https://github.com/tailscale/github-action/issues/315). Go back to the
-    # runner's own resolver: muninn.ts.matos.cc is in public DNS, and Tailscale
+    # runner's own resolver: the servers' .ts.matos.cc names are in public DNS, and Tailscale
     # still routes its 100.x address.
     - name: Restore system DNS
       if: runner.os == 'macOS'
@@ -44,17 +50,28 @@ runs:
         sudo dscacheutil -flushcache
         sudo killall -HUP mDNSResponder
 
-    # Any HTTP response will do; only a failed connection or a timeout counts as
-    # unreachable. Stopping here leaves Nix without the substituter, so the
-    # caller's builds fall back to cache.nixos.org and building locally.
-    - name: Check muninn's Attic server is reachable
+    # The first server that answers, muninn then huginn. Any HTTP response will
+    # do; only a failed connection or a timeout counts as unreachable. Stopping
+    # here leaves Nix without the substituter, so the caller's builds fall back
+    # to cache.nixos.org and building locally.
+    - name: Pick a reachable Attic server
+      id: server
       shell: bash
+      env:
+        HUGINN_TOKEN: ${{ inputs.attic-token-huginn }}
       run: |
-        tailscale ping --c 3 muninn.ts.matos.cc || true
-        if ! curl -sS -o /dev/null --connect-timeout 10 --max-time 20 http://muninn.ts.matos.cc:8080/; then
-          echo "::warning::muninn's Attic cache is unreachable; building without it"
-          exit 1
-        fi
+        servers=(muninn)
+        [ -n "$HUGINN_TOKEN" ] && servers+=(huginn)
+        for server in "${servers[@]}"; do
+          tailscale ping --c 3 "$server.ts.matos.cc" || true
+          if curl -sS -o /dev/null --connect-timeout 10 --max-time 20 "http://$server.ts.matos.cc:8080/"; then
+            echo "name=$server" >>"$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "::warning::$server's Attic cache is unreachable"
+        done
+        echo "::warning::no Attic cache is reachable; building without one"
+        exit 1
 
     - name: Install attic-client
       shell: bash
@@ -63,8 +80,9 @@ runs:
     - name: Log in to Attic cache
       shell: bash
       env:
-        ATTIC_TOKEN: ${{ inputs.attic-token }}
-      run: attic login ci http://muninn.ts.matos.cc:8080 "$ATTIC_TOKEN" --set-default
+        SERVER: ${{ steps.server.outputs.name }}
+        ATTIC_TOKEN: ${{ steps.server.outputs.name == 'huginn' && inputs.attic-token-huginn || inputs.attic-token }}
+      run: attic login ci "http://$SERVER.ts.matos.cc:8080" "$ATTIC_TOKEN" --set-default
 
     - name: Use Attic cache for builds
       shell: bash

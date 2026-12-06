@@ -1,17 +1,20 @@
 # Mail
 
-Every host sends mail (cron output, `sendmail`, `mail`) through the network's SMTP smart relay, using
-`den.aspects.mail` (`modules/packages/mail.nix`), which `base` includes. The relay is muninn, which passes the
-mail on to Fastmail (see [The relay](#the-relay)). Other hosts only send; nothing on them listens for mail from the
+Every host sends mail (cron output, `sendmail`, `mail`) through the network's SMTP smart relays, using
+`den.aspects.mail` (`modules/packages/mail.nix`), which `base` includes. The relays are muninn and, as its
+fallback, huginn, which pass the mail on to Fastmail (see [The relay](#the-relay)). Other hosts only send; nothing on them listens for mail from the
 network. Reading mail is covered in [Thunderbird](thunderbird.md).
 
-- **Relay:** `smtp.home.matos.cc`, or `smtp.ts.matos.cc` on hosts that include `den.aspects.tailscale`. The `tailscale` aspect makes the switch by setting `local.mail.relayHost`. Mail goes to port 25
-  without authentication, using STARTTLS when the relay offers it. Both names are CNAMEs for muninn, managed
-  outside this flake.
+- **Relays:** `smtp.home.matos.cc` (muninn) as `relayhost` and `smtp2.home.matos.cc` (huginn) as
+  `smtp_fallback_relay`, used when muninn can't be reached. Both are UniFi CNAMEs, managed outside this flake. On
+  hosts that include `den.aspects.tailscale` they are `muninn.ts.matos.cc` and `huginn.ts.matos.cc` instead
+  (`ts.matos.cc` only holds the records generated from Tailscale, so it has no `smtp` names); the `tailscale`
+  aspect makes the switch by setting `local.mail.relayHosts`. Mail goes to port 25 without authentication, using
+  STARTTLS when the relay offers it.
 - **Addresses:** every sender address is rewritten to `alberth@matos.cc`, and local mail for `root` (and
   `postmaster`) is forwarded there.
 - **NixOS** runs Postfix from `services.postfix`, with no `smtpd` on port 25 (except on the relay).
-- **macOS** keeps Apple's Postfix. Each switch sets `relayhost`, `sender_canonical_maps`, `smtp_tls_security_level`
+- **macOS** keeps Apple's Postfix. Each switch sets `relayhost`, `smtp_fallback_relay`, `sender_canonical_maps`, `smtp_tls_security_level`
   and `alias_maps` in `/etc/postfix/main.cf` with `postconf -e` and leaves the rest of the file alone. A macOS update
   can reset `main.cf`; the next switch puts the keys back.
 
@@ -23,7 +26,7 @@ to the App Store. On NixOS, log in to the tailnet once with `sudo tailscale up`.
 
 ## The relay
 
-`den.aspects.mail.relay` (in `mail.nix`) turns the host's own Postfix into the relay:
+`den.aspects.mail.relay` (in `mail.nix`) turns the host's own Postfix into a relay, on muninn and huginn:
 
 - **Accepts** mail without authentication from the LAN (`10.0.4.0/22`), the tailnet (`100.64.0.0/10`,
   `fd7a:115c:a1e0::/48`) and the host itself, and relays it for no one else. It listens on port 25 (STARTTLS
@@ -33,16 +36,17 @@ to the App Store. On NixOS, log in to the tailnet once with `sudo tailscale up`.
   from devices like the printer, router and NAS, because Fastmail only accepts senders that are the account's
   identities.
 - **Sends** everything, its own mail included, to `smtp.fastmail.com:465` with implicit TLS, checking Fastmail's
-  certificate, and logs in as `alberth@matos.cc` with an app password.
-- **Uses the `smtp.home.matos.cc` certificate for TLS** on both ports. It requests that certificate through
-  `local.certbot.fqdns`, along with `smtp.ts.matos.cc`, so the host must include `certbot`. Clients connecting by
-  either name get the `smtp.home.matos.cc` certificate. The Nix hosts don't check it, but a device on port 465 that
-  verifies the name has to use `smtp.home.matos.cc`. Until certbot has issued the certificate, port 25 accepts
+  certificate, and logs in as `alberth@matos.cc` with an app password. It has no fallback relay of its own: if
+  Fastmail can't be reached, mail waits in its queue instead of bouncing between the two relays.
+- **Uses its own `<host>.home.matos.cc` certificate for TLS** on both ports, so the host must include `certbot`
+  with that name in `local.certbot.fqdns`. Clients get it whichever name they connect by. The Nix hosts don't
+  check it, but a device on port 465 that verifies the name has to use `muninn.home.matos.cc` (or
+  `huginn.home.matos.cc`). Until certbot has issued the certificate, port 25 accepts
   mail without TLS (and logs a warning), and port 465 fails.
 
-The app password is the secret `hosts/muninn/fastmail_smtp_password`, which only muninn and the YubiKeys can
-decrypt. nix-secrets writes it into Postfix's SASL password table at
+Each relay has its own app password, the secret `hosts/<host>/fastmail_smtp_password`, which only that host and the
+YubiKeys can decrypt. nix-secrets writes it into Postfix's SASL password table at
 `/run/nix-secrets/templates/postfix-sasl-passwords` (root only), and Postfix restarts when it changes. To replace
 it, create a new app password in Fastmail's settings (Privacy & Security), paste it in with
-`secrets edit hosts/muninn/fastmail_smtp_password`, push and lock it (see [Secrets](secrets.md#editing)), and
-switch muninn.
+`secrets edit hosts/<host>/fastmail_smtp_password`, push and lock it (see [Secrets](secrets.md#editing)), and
+switch the host.

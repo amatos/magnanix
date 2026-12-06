@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # update-all-magnanix: run deploy-magnanix on every host in the fleet, muninn
-# first and then the rest in parallel, and report which hosts failed.
+# and huginn first (one at a time) and then the rest in parallel, and report
+# which hosts failed.
 #
 # Usage: update-all-magnanix [host ...]
 #
@@ -15,11 +16,13 @@
 # Attic cache, and they switch over SSH, downloading it from there
 # (documentation/tenabrae.md).
 #
-# muninn is switched first, on its own, and the rest in parallel once it's
-# done: the other hosts get their time (NTP), their cache (Attic) and some of
-# their builds from it, and a client that finds it restarting falls back to
-# public servers and stays there (documentation/ntp.md). A failed muninn
-# doesn't stop the rest.
+# The home servers, muninn and then huginn, are switched first, one at a time,
+# and the rest in parallel once they're done: the other hosts get their time
+# (NTP), their caches (Attic), their mail relay and some of their builds from
+# them. One at a time, so one of the two is always up for the other to fall
+# back on; a client that finds both restarting falls back to public servers
+# and stays there (documentation/ntp.md). A failed server doesn't stop the
+# rest.
 #
 # Each host's output is shown prefixed with its name and saved to a log file.
 # Exits 0 only if every host deployed; on failure it prints the end of each
@@ -31,10 +34,11 @@ set -uo pipefail
 # (darwintron, nixostron) and CI's ephemeral machines. Add a new host when it's
 # added to the flake; update-all-magnanix.bats checks the list against
 # modules/hosts.
-default_hosts=(fortuna magnus mjolnir muninn tenabrae)
+default_hosts=(fortuna huginn magnus muninn tenabrae)
 
-# Hosts switched before the rest, which wait for them to finish.
-first_hosts=(muninn)
+# Hosts switched before the rest, one at a time in this order; the rest wait
+# for them to finish.
+first_hosts=(muninn huginn)
 
 # Hosts that can't evaluate the flake: built here, pushed to the cache, then
 # switched over SSH.
@@ -45,9 +49,10 @@ flake=github:amatos/magnanix
 cache_attempts=40
 cache_wait=15
 # The push client config the attic.push aspect links here (an XDG_CONFIG_HOME),
-# and the cache to push to. The token it reads is root-only, so it takes sudo.
+# and the cache to push to on each server it lists. The tokens it reads are
+# root-only, so pushing takes sudo.
 attic_push_config=${ATTIC_PUSH_CONFIG:-/etc/attic-push}
-attic_cache=muninn:magnanix
+attic_cache=magnanix
 
 if [ $# -gt 0 ]; then
   hosts=("$@")
@@ -89,12 +94,22 @@ remote() { ssh -n -o BatchMode=yes -o ConnectTimeout=10 "$@"; }
 # token). Without it, pushing is left to the builders' `attic watch-store`.
 can_push() { [ -f "$attic_push_config/attic/config.toml" ]; }
 
-# Push a store path and its closure to the cache, as root with the push
-# config. attic by its full path: sudo's PATH may not have ~/.nix-profile.
+# Push a store path and its closure to the cache on every server in the push
+# config, as root. Succeeds if at least one push does: the host substitutes
+# from either cache, so one server being down doesn't hold up the deploy.
+# attic by its full path: sudo's PATH may not have ~/.nix-profile.
 push() {
-  local attic
+  local attic server servers pushed=0
   attic=$(command -v attic) || { echo "attic not found; can't push $1"; return 1; }
-  sudo env XDG_CONFIG_HOME="$attic_push_config" "$attic" push "$attic_cache" "$1"
+  servers=$(sed -n 's/^\[servers\.\([A-Za-z0-9_-]*\)\]$/\1/p' "$attic_push_config/attic/config.toml")
+  for server in $servers; do
+    if sudo env XDG_CONFIG_HOME="$attic_push_config" "$attic" push "$server:$attic_cache" "$1"; then
+      pushed=1
+    else
+      echo "push to $server's cache failed"
+    fi
+  done
+  [ "$pushed" -eq 1 ] || { echo "couldn't push $1 to any cache"; return 1; }
 }
 
 # Build the host's system from `main` here (or on the remote builders), push
@@ -218,28 +233,42 @@ reap() {
   done
 }
 
+# The first hosts in first_hosts' order, whatever order they were given in.
 first=()
 rest=()
+for host in "${first_hosts[@]}"; do
+  for h in "${hosts[@]}"; do
+    if [ "$h" = "$host" ]; then
+      first+=("$host")
+      break
+    fi
+  done
+done
 for host in "${hosts[@]}"; do
-  if is_first "$host"; then
-    first+=("$host")
-  else
-    rest+=("$host")
-  fi
+  is_first "$host" || rest+=("$host")
 done
 
 say "deploying ${hosts[*]} (logs in $logdir)"
 
 if [ ${#first[@]} -gt 0 ] && [ ${#rest[@]} -gt 0 ]; then
-  say "switching ${first[*]} first; the rest follow once it's done"
+  say "switching ${first[*]} first, one at a time; the rest follow once they're done"
 fi
 # ${a[@]+...}: an empty array is "unbound" to bash 3.2 under set -u.
-start ${first[@]+"${first[@]}"}
-reap 0
+# The first hosts one at a time; once interrupted, the remaining ones are skipped.
+skipped=()
+for host in ${first[@]+"${first[@]}"}; do
+  if [ "$interrupted" -eq 1 ]; then
+    skipped+=("$host")
+    continue
+  fi
+  n=${#pids[@]}
+  start "$host"
+  reap "$n"
+done
 
 # Interrupted while the first hosts ran: don't start the rest.
 if [ "$interrupted" -eq 1 ]; then
-  for host in ${rest[@]+"${rest[@]}"}; do
+  for host in ${skipped[@]+"${skipped[@]}"} ${rest[@]+"${rest[@]}"}; do
     printf '%s\t%s\n' "$host" skipped >>"$logdir/status"
     failed+=("$host")
   done

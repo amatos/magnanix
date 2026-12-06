@@ -31,9 +31,8 @@
     host_magnus = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAHK1L1McBEr1LQ2jM4wov51Lav8sCDs/dZOAaG/hWqV";
     host_muninn = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDnw8CzTXukohE1iQu3LBAJlpAxJWGCLfOpRcWWK8Frg";
     host_fortuna = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHFsOjzSAXwa4AZFoumRkmXhY3k4+ni9Mj9rKoJ6brW+";
-    # TODO: replace with mjolnir's real host key (generate it off-host, keep the
-    # private half in 1Password), then `secrets rekey`. Not a valid recipient.
-    host_mjolnir = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIVt8q5fskMCL2kTFvL6ugi0Bcp4hC94rLfJj3+wyhPu";
+    # Formerly mjolnir's: the machine was renamed with its key.
+    host_huginn = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIVt8q5fskMCL2kTFvL6ugi0Bcp4hC94rLfJj3+wyhPu";
     host_tenabrae = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFPmFkHVLcDzfbP0dVWUVB4CfiuWldbBdTWLEsxdacmn";
     host_darwintron = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDrro8f7wv2amSPigdSOWgNvznzO6dgjut0FYLn1marj";
     host_nixostron = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHlrOivwijJm1MRXBiSaiSpZasjcAF/ZRVSteuUsrFvV";
@@ -54,16 +53,14 @@
       "host_muninn"
       "host_fortuna"
       "host_tenabrae"
-      "host_mjolnir"
+      "host_huginn"
     ];
-    # The `nixos` admin account's login password (only on mjolnir).
-    "common/nixos_password" = [ "host_mjolnir" ];
     # Only the hosts that include `certbot`.
     "common/certbot_luadns" = [
       "host_magnus"
       "host_muninn"
       "host_fortuna"
-      "host_mjolnir"
+      "host_huginn"
     ];
     # The hosts that include `nix-access-tokens`.
     "common/github_secrets_repo_access_token" = [
@@ -71,7 +68,7 @@
       "host_muninn"
       "host_fortuna"
       "host_tenabrae"
-      "host_mjolnir"
+      "host_huginn"
     ];
 
     # One host each
@@ -80,6 +77,17 @@
     "hosts/muninn/attic_push_token" = [ "host_muninn" ];
     "hosts/muninn/atticd_env" = [ "host_muninn" ];
     "hosts/muninn/fastmail_smtp_password" = [ "host_muninn" ];
+    # huginn, muninn's secondary: its own atticd key and Fastmail app password,
+    # and its push token for muninn's cache.
+    "hosts/huginn/attic_push_token" = [ "host_huginn" ];
+    "hosts/huginn/atticd_env" = [ "host_huginn" ];
+    "hosts/huginn/fastmail_smtp_password" = [ "host_huginn" ];
+    # Push tokens for huginn's cache (`attic_push_token` is muninn's), one per
+    # host with `attic.push` (modules/den/_home-servers.nix).
+    "hosts/magnus/attic_push_token_huginn" = [ "host_magnus" ];
+    "hosts/fortuna/attic_push_token_huginn" = [ "host_fortuna" ];
+    "hosts/muninn/attic_push_token_huginn" = [ "host_muninn" ];
+    "hosts/huginn/attic_push_token_huginn" = [ "host_huginn" ];
     "hosts/tenabrae/pihole_env" = [ "host_tenabrae" ];
     "hosts/tenabrae/wireless_env" = [ "host_tenabrae" ];
     "hosts/darwintron/canary" = [ "host_darwintron" ];
@@ -88,6 +96,10 @@
     # (HE_USER, HE_KEY, HE_TUNNEL_ID), decrypted on the admin's machine by the
     # dev shell's `unifi-he-tunnel deploy` and copied over SSH. Admins only.
     "hosts/unifi/he_tunnel_env" = [ ];
+    # The UniFi Network API key (Integrations > API Key `magnanix`), sent as the
+    # X-API-KEY header to https://10.0.4.1/proxy/network/ for DHCP reservations
+    # and local DNS records. Decrypted on the admin's machine. Admins only.
+    "hosts/unifi/api_key" = [ ];
 
     # Home Manager. The espanso name keeps `.yml`: Espanso resolves the symlink and
     # rejects match files without an extension.

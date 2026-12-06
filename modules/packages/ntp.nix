@@ -1,30 +1,32 @@
 # Aspects:   den.aspects.ntp.client (included by base, so every host)
 #            den.aspects.ntp.server (opt-in; the LAN and tailnet's time server)
 # Platforms: client: nixos, darwin; server: nixos
-# Purpose:   Network time from the network's own NTP server, muninn.
-#            - client: syncs the clock from `local.ntp.serverHost`
-#              (muninn.home.matos.cc by default; the `tailscale` aspect switches
-#              it to muninn.ts.matos.cc), falling back to public servers when it
-#              can't be reached (muninn down, away without Tailscale).
+# Purpose:   Network time from the network's own NTP servers, muninn and then
+#            huginn (modules/den/_home-servers.nix).
+#            - client: syncs the clock from `local.ntp.serverHosts` (the
+#              servers' .home.matos.cc names by default; the `tailscale` aspect
+#              switches them to their .ts.matos.cc names), falling back to
+#              public servers when neither can be reached (both down, away
+#              without Tailscale).
 #            - server: runs chrony, syncing from public servers and answering
 #              NTP requests from the LAN and the tailnet on UDP 123.
 #
 # Notes:
 # - NixOS clients use systemd-timesyncd with `networking.timeServers`: the LAN
-#   server first, then `local.ntp.upstreamServers`. timesyncd talks to one
+#   servers first, then `local.ntp.upstreamServers`. timesyncd talks to one
 #   server at a time and moves down the list when one stops answering.
 # - macOS clients: nix-darwin has no time server option, so activation writes
 #   /etc/ntp.conf (what System Settings > General > Date & Time edits) with the
-#   LAN server first and time.apple.com after it, then restarts timed.
+#   LAN servers first and time.apple.com after them, then restarts timed.
 # - The server's port is opened only on the interfaces in
 #   local.ntp.server.interfaces, and chrony answers only `ntpClients`.
 # - A host whose name lookups depend on the clock (tenabrae) sets
-#   `local.ntp.serverHost` to muninn's address instead of its name.
+#   `local.ntp.serverHosts` to the servers' addresses instead of their names.
 #
 # Test: `chronyc tracking` and `chronyc clients` on the server; on a NixOS
 # client, `timedatectl timesync-status`; from a Mac, `sntp muninn.home.matos.cc`.
 let
-  lanHost = "muninn.home.matos.cc";
+  servers = import ../den/_home-servers.nix;
   port = 123;
 
   # Clients the server answers: the LAN and the tailnet.
@@ -42,10 +44,10 @@ in
     os =
       { lib, ... }:
       {
-        options.local.ntp.serverHost = lib.mkOption {
-          type = lib.types.str;
-          default = lanHost;
-          description = "The network's NTP server (muninn), tried before any public server.";
+        options.local.ntp.serverHosts = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          default = map (s: s.lanHost) servers;
+          description = "The network's NTP servers (muninn, then huginn), tried in order before any public server.";
         };
       };
 
@@ -60,22 +62,18 @@ in
             "2.nixos.pool.ntp.org"
             "3.nixos.pool.ntp.org"
           ];
-          description = "Public NTP servers: the fallback after `local.ntp.serverHost` on clients, and what the LAN server itself syncs from.";
+          description = "Public NTP servers: the fallback after `local.ntp.serverHosts` on clients, and what the LAN server itself syncs from.";
         };
 
-        config.networking.timeServers = [
-          config.local.ntp.serverHost
-        ]
-        ++ config.local.ntp.upstreamServers;
+        config.networking.timeServers = config.local.ntp.serverHosts ++ config.local.ntp.upstreamServers;
       };
 
     darwin =
       { config, lib, ... }:
       let
-        ntpConf = lib.concatMapStrings (server: "server ${server}\n") [
-          config.local.ntp.serverHost
-          appleTimeServer
-        ];
+        ntpConf = lib.concatMapStrings (server: "server ${server}\n") (
+          config.local.ntp.serverHosts ++ [ appleTimeServer ]
+        );
       in
       {
         # Rewrite the file only when it changes, so timed isn't restarted on every

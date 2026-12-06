@@ -1,11 +1,11 @@
 # Remote builders
 
-magnus (aarch64-darwin) can't build Linux derivations itself, so it sends them to fortuna, or if fortuna is not available, to muninn:
+magnus (aarch64-darwin) can't build Linux derivations itself, so it sends them to fortuna, or if fortuna is not available, to muninn and huginn:
 
 - **x86_64-linux** builds natively there.
 - **aarch64-linux** builds under QEMU emulation on those x86_64 machines.
 
-If neither builder answers, Linux builds on magnus fail. Determinate's Native Linux Builder is disabled (see
+If no builder answers, Linux builds on magnus fail. Determinate's Native Linux Builder is disabled (see
 below).
 
 With this in place, `nix build .#nixosConfigurations.<host>.config.system.build.toplevel` works on magnus for any
@@ -14,7 +14,7 @@ NixOS host, including `tenabrae`, which never builds anything itself. For tenabr
 
 The configuration is in `modules/packages/remote-build.nix`:
 
-- **`den.aspects.remote-build.server`** (fortuna, muninn) sets up `nix.sshServe` with `ssh-ng`. That creates
+- **`den.aspects.remote-build.server`** (fortuna, muninn, huginn) sets up `nix.sshServe` with `ssh-ng`. That creates
   `nix-ssh`, a trusted Nix user whose only command is `nix-daemon --stdio`, and lets only magnus's builder key log
   in as it. It also registers QEMU (`boot.binfmt.emulatedSystems`) on x86_64.
 - **`den.aspects.remote-build.client`** (magnus):
@@ -27,6 +27,10 @@ The configuration is in `modules/packages/remote-build.nix`:
 | --------- | ---------------------------------- | -------------------------- |
 | `fortuna` | x86_64-linux, aarch64-linux (QEMU) | first (speed 4, 8 jobs)    |
 | `muninn`  | x86_64-linux, aarch64-linux (QEMU) | fallback (speed 1, 4 jobs) |
+| `huginn`  | x86_64-linux, aarch64-linux (QEMU) | fallback (speed 1, 4 jobs) |
+
+muninn and huginn have the same speed, so Nix spreads builds between them when fortuna is busy or away. Their
+entries come from `modules/den/_home-servers.nix`.
 
 Emulated aarch64 is several times slower than native. That's fine when the heavy parts come from cache.nixos.org
 or Attic, as with tenabrae. It's slow if something large misses the cache.
@@ -43,8 +47,8 @@ this way, looking for `terminfo/l/linux`.
 
 **It got builds even with fortuna up.** It counts as a local builder, and derivations marked `preferLocalBuild`
 (`buildEnv`, `runCommandLocal`, the `write*` helpers) build locally whenever they can. Every NixOS system has many
-of these. mjolnir's `man-paths` was built there, with symlinks pointing at the renamed `~nix~case~hack~1` names.
-On mjolnir those names don't exist, so `mandb.service` failed and the switch was rolled back.
+of these. mjolnir's (now huginn's) `man-paths` was built there, with symlinks pointing at the renamed `~nix~case~hack~1` names.
+On mjolnir those names didn't exist, so `mandb.service` failed and the switch was rolled back.
 
 ### Cleaning up a path it built
 

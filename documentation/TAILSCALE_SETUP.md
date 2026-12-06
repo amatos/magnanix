@@ -47,7 +47,8 @@ Once created, you'll see the **Client ID**. Copy it — you'll need it for Step 
 |---|---|
 | `TS_OAUTH_CLIENT_ID` | Client ID from Step 1B |
 | `TS_AUDIENCE` | `https://api.tailscale.com` |
-| `ATTIC_TOKEN` | Generate in Step 3 |
+| `ATTIC_TOKEN` | Generate in Step 3 (on muninn) |
+| `ATTIC_TOKEN_HUGINN` | Optional: generate in Step 3 on huginn, for the fallback cache |
 
 ### Step 3: Generate Attic Token on muninn
 
@@ -66,7 +67,8 @@ Once created, you'll see the **Client ID**. Copy it — you'll need it for Step 
    sudo atticd-atticadm make-token --sub ci-github --pull-only --validity "1y"
    ```
 
-3. Copy the token output and paste it as the `ATTIC_TOKEN` secret in Step 2
+3. Copy the token output and paste it as the `ATTIC_TOKEN` secret in Step 2. Repeat on huginn for
+   `ATTIC_TOKEN_HUGINN` (huginn's cache has its own tokens)
 
 ### Step 4: Apply Tailscale ACL
 
@@ -108,7 +110,7 @@ Tailscale action exchanges OIDC token for Tailscale device credentials
   ↓
 Runner joins Tailscale as tag:ci ephemeral node
   ↓
-Tailscale ACL permits only access to muninn:8080
+Tailscale ACL permits only access to muninn:8080 and huginn:8080
   ↓
 Runner authenticates to Attic cache
   ↓
@@ -148,7 +150,7 @@ Workflow completes, ephemeral node logs out
 - Different token for each run; can't be reused
 
 ✅ **Scoped access**
-- ACL restricts `tag:ci` to muninn:8080 only
+- ACL restricts `tag:ci` to muninn:8080 and huginn:8080 only
 - CI can't reach other machines or services
 
 ✅ **Scoped Attic token**

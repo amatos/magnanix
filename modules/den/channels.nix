@@ -14,7 +14,7 @@
 # - Branches are set in ./_versions.nix. nixpkgs-stable and home-manager-stable
 #   must be on the same release; move them together every six months.
 # - Desktops (magnus, fortuna) and the default test VMs stay on unstable;
-#   servers (mjolnir, muninn, tenabrae) and nixostron-stable-* are stable.
+#   servers (huginn, muninn, tenabrae) and nixostron-stable-* are stable.
 #   minixos isn't a Den host; it uses nixpkgs-stable directly (minixos.nix).
 # - Aspects shared by both channels must evaluate on both: an option that only
 #   exists on unstable breaks the stable hosts. CI evaluates every host, and

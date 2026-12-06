@@ -80,7 +80,7 @@ include one:
 - The host's `provides.<user>`, for what one user gets on some hosts but not others. `alberth`'s heavier sets
   are opted into this way: `alberth.dev` (language toolchains and `gh`) on magnus and fortuna,
   `alberth.macDesktop` (Dock and Mac apps) on magnus and `alberth.mail` on magnus and fortuna. muninn,
-  mjolnir and tenabrae, being headless, take none of them:
+  huginn and tenabrae, being headless, take none of them:
 
   ```nix
   den.aspects.<host>.provides.alberth.includes = [ den.aspects.alberth.dev ];
@@ -162,7 +162,7 @@ Hosts track one of two channels:
 | Channel    | Hosts                                                   | nixpkgs            | Home Manager   |
 | ---------- | ------------------------------------------------------- | ------------------ | -------------- |
 | `unstable` | magnus, fortuna, darwintron, nixostron-\*              | `nixpkgs-unstable` | `master`       |
-| `stable`   | mjolnir, muninn, tenabrae, nixostron-stable-\*, minixos-\* | `nixos-26.11`      | `release-26.11` |
+| `stable`   | huginn, muninn, tenabrae,  nixostron-stable-\*, minixos-\* | `nixos-26.11`      | `release-26.11` |
 
 Desktops get new packages within days; servers only get the stable release's security and bug fixes, and move
 to a new release every six months. A host opts in with `channel = "stable"` in its `den.hosts` entry. minixos isn't a Den host, so it calls

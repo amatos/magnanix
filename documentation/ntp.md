@@ -1,26 +1,27 @@
 # NTP
 
-Every host sets its clock from the network's own NTP server, muninn, using `den.aspects.ntp.client`
-(`modules/packages/ntp.nix`), which `base` includes. muninn runs the server, `den.aspects.ntp.server`, and gets its
+Every host sets its clock from the network's own NTP servers, muninn and then huginn, using `den.aspects.ntp.client`
+(`modules/packages/ntp.nix`), which `base` includes. Both run the server, `den.aspects.ntp.server`, and get their
 own time from the public NixOS pool (see [The server](#the-server)). The router (`10.0.4.1`) doesn't answer NTP
 requests, so nothing uses it.
 
-- **Server:** `muninn.home.matos.cc`, or `muninn.ts.matos.cc` on hosts that include `den.aspects.tailscale`. The
-  `tailscale` aspect makes the switch by setting `local.ntp.serverHost`, only as a default, so a host can set its
-  own.
-- **Fallback:** when muninn can't be reached (muninn down, or away from home without Tailscale), clients fall back
-  to public servers.
-- **NixOS** uses systemd-timesyncd. `networking.timeServers` lists `local.ntp.serverHost` first, then
+- **Servers:** `muninn.home.matos.cc` then `huginn.home.matos.cc`, or their `.ts.matos.cc` names on hosts that
+  include `den.aspects.tailscale`. The `tailscale` aspect makes the switch by setting `local.ntp.serverHosts`, only
+  as a default, so a host can set its own. The list comes from `modules/den/_home-servers.nix`.
+- **Fallback:** when muninn can't be reached, clients move on to huginn; when neither can (both down, or away from
+  home without Tailscale), to public servers.
+- **NixOS** uses systemd-timesyncd. `networking.timeServers` lists `local.ntp.serverHosts` first, then
   `local.ntp.upstreamServers` (the NixOS pool by default). timesyncd uses one server at a time and moves down the
   list when one stops answering. It doesn't move back up, so a client that restarts timesyncd while muninn is
-  switching stays on the pool until timesyncd restarts again; `update-all-magnanix` switches muninn before the
-  other hosts for this reason.
+  switching stays on huginn (or the pool) until timesyncd restarts again; `update-all-magnanix` switches muninn and
+  then huginn, one at a time, before the other hosts for this reason.
 - **macOS:** nix-darwin has no time server option, so each switch writes `/etc/ntp.conf` (the file System Settings >
-  General > Date & Time edits) with muninn first and `time.apple.com` second, and restarts `timed` when the file
+  General > Date & Time edits) with muninn first, huginn second and `time.apple.com` last, and restarts `timed` when the file
   changes.
-- **tenabrae** sets `local.ntp.serverHost` to muninn's address, `10.0.4.129`, because its own name lookups go
-  through its Pi-hole, whose DNS-over-TLS needs the clock to be right first. The router reserves that address for
-  muninn; if it changes, change tenabrae too. tenabrae's fallbacks start with time.cloudflare.com, also by
+- **tenabrae** sets `local.ntp.serverHosts` to the servers' addresses, `10.0.4.129` and `10.0.6.156` (their
+  `lanAddress` in `_home-servers.nix`), because its own name lookups go through its Pi-hole, whose DNS-over-TLS
+  needs the clock to be right first. The router reserves those addresses (UniFi DHCP reservations); if one changes,
+  change `_home-servers.nix` too. tenabrae's fallbacks start with time.cloudflare.com, also by
   address. See [tenabrae](tenabrae.md#clock-and-dot).
 
 To check a client: `timedatectl timesync-status` on NixOS, `sntp muninn.home.matos.cc` on macOS.

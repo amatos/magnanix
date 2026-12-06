@@ -1,7 +1,7 @@
-# Host:      mjolnir, disk layout (imported by mjolnir.nix; leading `_` keeps
+# Host:      huginn, disk layout (imported by huginn.nix; leading `_` keeps
 #            import-tree from loading it as a flake module)
 # Platform:  NixOS (disko)
-# Purpose:   Mjolnir's system drive, partitioned by disko at install time:
+# Purpose:   huginn's system drive, partitioned by disko at install time:
 #
 #   ESP   1 GiB   vfat, /boot (systemd-boot)
 #   root  rest    ext4, /

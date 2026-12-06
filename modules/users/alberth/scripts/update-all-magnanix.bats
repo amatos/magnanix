@@ -48,6 +48,10 @@ setup() {
         # MUNINN_BEHAVE: behave like a host of that name instead.
         if [ -n "${MUNINN_BEHAVE:-}" ]; then exec behave "$MUNINN_BEHAVE"; fi
         echo "building muninn"; echo "switched muninn" ;;
+      huginn)
+        # HUGINN_BEHAVE: behave like a host of that name instead.
+        if [ -n "${HUGINN_BEHAVE:-}" ]; then exec behave "$HUGINN_BEHAVE"; fi
+        echo "building huginn"; echo "switched huginn" ;;
       twosleeps*)
         # Finishes as soon as its first child does, while the second still runs.
         echo "$$" >"$TEST_TMP/slow.pid"
@@ -82,7 +86,10 @@ setup() {
     [ "${SUDO_STATUS:-0}" -ne 0 ] && exit "$SUDO_STATUS"
     [ "$1" = -v ] || exec "$@"'
   stub env 'echo "env $*" >>"$CALLS"; exec "$REAL_ENV" "$@"'
-  stub attic 'echo "attic $* (XDG_CONFIG_HOME=$XDG_CONFIG_HOME)" >>"$CALLS"; exit "${ATTIC_STATUS:-0}"'
+  # ATTIC_FAIL: a server whose pushes fail (ATTIC_STATUS fails them all).
+  stub attic 'echo "attic $* (XDG_CONFIG_HOME=$XDG_CONFIG_HOME)" >>"$CALLS"
+    case "$2" in "${ATTIC_FAIL:-}":*) exit 1 ;; esac
+    exit "${ATTIC_STATUS:-0}"'
   stub hostname 'echo TestLocal'
 }
 
@@ -92,9 +99,16 @@ stub() {
   chmod +x "$stubs/$1"
 }
 
+# with_push_config [SERVER...]: a push config listing SERVERs (default: muninn
+# and huginn), like the one attic.push links to /etc/attic-push.
 with_push_config() {
+  local server
+  [ $# -gt 0 ] || set -- muninn huginn
   mkdir -p "$ATTIC_PUSH_CONFIG/attic"
-  touch "$ATTIC_PUSH_CONFIG/attic/config.toml"
+  : >"$ATTIC_PUSH_CONFIG/attic/config.toml"
+  for server in "$@"; do
+    printf '[servers.%s]\nendpoint = "http://%s:8080/"\n\n' "$server" "$server" >>"$ATTIC_PUSH_CONFIG/attic/config.toml"
+  done
 }
 
 # line_of PATTERN: the number of the first line of $CALLS matching PATTERN.
@@ -266,10 +280,27 @@ logdirs() { find "$TMPDIR" -maxdepth 1 -name 'update-all-magnanix.*'; }
   run bash "$SCRIPT" tenabrae
   [ "$status" -eq 0 ]
   grep -qx "attic push muninn:magnanix /nix/store/0000-nixos-system-tenabrae (XDG_CONFIG_HOME=$ATTIC_PUSH_CONFIG)" "$CALLS"
+  grep -qx "attic push huginn:magnanix /nix/store/0000-nixos-system-tenabrae (XDG_CONFIG_HOME=$ATTIC_PUSH_CONFIG)" "$CALLS"
   # sudo -v up front, then build, push, and only then ssh.
   [ "$(line_of "^sudo -v$")" -lt "$(line_of "^nix build ")" ]
   [ "$(line_of "^nix build ")" -lt "$(line_of "^attic push ")" ]
   [ "$(line_of "^attic push ")" -lt "$(line_of "^ssh ")" ]
+}
+
+@test "switches tenabrae when only one cache's push fails" {
+  with_push_config
+  ATTIC_FAIL=huginn run bash "$SCRIPT" tenabrae
+  [ "$status" -eq 0 ]
+  [[ $output == *"[tenabrae] push to huginn's cache failed"* ]]
+  grep -q "^ssh " "$CALLS"
+}
+
+@test "pushes only to the servers in the push config" {
+  with_push_config muninn
+  run bash "$SCRIPT" tenabrae
+  [ "$status" -eq 0 ]
+  grep -q "^attic push muninn:magnanix " "$CALLS"
+  ! grep -q "^attic push huginn:" "$CALLS"
 }
 
 @test "doesn't switch tenabrae when the push fails" {
@@ -296,6 +327,23 @@ logdirs() { find "$TMPDIR" -maxdepth 1 -name 'update-all-magnanix.*'; }
   [ "$(line_of "^done muninn$")" -lt "$(line_of " ok-b deploy-magnanix$")" ]
   # muninn is listed first in the summary.
   [[ $output =~ summary.*muninn.*ok-a.*ok-b ]]
+}
+
+@test "switches muninn, then huginn, then the other hosts" {
+  run bash "$SCRIPT" ok-a huginn muninn
+  [ "$status" -eq 0 ]
+  [[ $output == *"switching muninn huginn first, one at a time"* ]]
+  [ "$(line_of "^done muninn$")" -lt "$(line_of " huginn deploy-magnanix$")" ]
+  [ "$(line_of "^done huginn$")" -lt "$(line_of " ok-a deploy-magnanix$")" ]
+  [[ $output =~ summary.*muninn.*huginn.*ok-a ]]
+}
+
+@test "still switches huginn when muninn fails" {
+  MUNINN_BEHAVE=fail-muninn run bash "$SCRIPT" muninn huginn ok-a
+  [ "$status" -eq 1 ]
+  [[ $output =~ muninn\ +failed:\ exit\ status\ 1 ]]
+  [[ $output =~ huginn\ +ok ]]
+  [[ $output =~ ok-a\ +ok ]]
 }
 
 @test "still deploys the other hosts when muninn fails" {
@@ -330,4 +378,23 @@ logdirs() { find "$TMPDIR" -maxdepth 1 -name 'update-all-magnanix.*'; }
   [[ $output =~ muninn\ +failed:\ interrupted ]]
   [[ $output =~ ok-b\ +not\ deployed:\ interrupted\ before\ it\ started ]]
   ! grep -q " ok-b " "$CALLS"
+}
+
+@test "interrupted during muninn, doesn't start huginn" {
+  MUNINN_BEHAVE=slow-muninn bash "$SCRIPT" muninn huginn >"$TEST_TMP/out" 2>&1 &
+  pid=$!
+  for _ in $(seq 50); do
+    [ -s "$TEST_TMP/sleep.pid" ] && break
+    sleep 0.1
+  done
+  [ -s "$TEST_TMP/sleep.pid" ]
+
+  kill -TERM "$pid"
+  status=0
+  wait "$pid" || status=$?
+  output=$(cat "$TEST_TMP/out")
+
+  [ "$status" -eq 130 ]
+  [[ $output =~ huginn\ +not\ deployed:\ interrupted\ before\ it\ started ]]
+  ! grep -q " huginn " "$CALLS"
 }

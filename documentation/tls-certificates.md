@@ -11,8 +11,8 @@ local.certbot = {
 };
 ```
 
-magnus, muninn and fortuna use it, each requesting `<host>.home.matos.cc` and `<host>.ts.matos.cc`. The SMTP relay
-host also gets `smtp.home.matos.cc` and `smtp.ts.matos.cc` (see [Mail](mail.md)). Fortuna's are for services added
+magnus, muninn, huginn and fortuna use it, each requesting `<host>.home.matos.cc` and `<host>.ts.matos.cc`. The SMTP
+relays serve their `<host>.home.matos.cc` certificate (see [Mail](mail.md)). Fortuna's are for services added
 later (Syncthing and the like); Sunshine keeps its own self-signed certificate, because Moonlight pins the certificate
 it paired with and would need re-pairing after every renewal.
 
