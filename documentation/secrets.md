@@ -29,7 +29,8 @@ hosts or users that actually use the secret.
 
 ## Editing
 
-From a magnanix checkout, inside `nix develop`, with a YubiKey plugged in:
+From a magnanix checkout (or the `amatos/secrets` clone, see below), inside `nix develop`, with a YubiKey
+plugged in:
 
 ```sh
 secrets edit <name>       # create or change a secret, in $EDITOR
@@ -43,6 +44,12 @@ decrypts with the plugged-in YubiKeys (`yubikey-identities`; the preferred one a
 The nix-secrets CLI itself isn't on the dev shell's `PATH`; only the wrapper is. It selects the output with
 `--output-name secretsAdmin`: since v0.7, `--module-system` only takes `nixos`, `nix-darwin` or `home-manager`,
 and the two flags can't be combined.
+
+`amatos/secrets` has its own dev shell with the same `secrets` command (plus `age`, `age-plugin-yubikey`,
+`yubikey-identities`, `ssh-to-age` and `openssl`), so you can also edit from the secrets clone: run `nix develop`
+there. That wrapper reads the registry from the magnanix checkout at `~/Developer/magnanix` (override with
+`MAGNANIX_FLAKE`, a path or flake ref) and writes to the clone it runs in. Its nix-secrets input is pinned to the
+same version as magnanix's; bump both together.
 
 Changes take effect once they're pushed and locked:
 
