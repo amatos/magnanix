@@ -577,11 +577,11 @@
     "secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1796595109,
-        "narHash": "sha256-kq+oGYk7VXcso1uYQol2lrHMJPyVngUZW37PEfi8mbQ=",
+        "lastModified": 1796597092,
+        "narHash": "sha256-xg2z7bJv+vjAo+ncpuSzyrJWslnPdd7zBZib764ZwB8=",
         "owner": "amatos",
         "repo": "secrets",
-        "rev": "d2c39e7ecef06d91cd22886239b86c074d6dea1f",
+        "rev": "02430ba584d449c2e258b8422bb7056a8ad8e2e7",
         "type": "github"
       },
       "original": {
