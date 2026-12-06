@@ -1,29 +1,35 @@
-// Tailscale ACL policy for magnanix
-// Apply by copying the contents to Tailscale Admin Console: Settings > ACLs
-// Or if your Tailscale OAuth client has Policy scope, deploy with:
-//   tailscale acl set documentation/tailscale-policy/acl.hujson
+// Tailscale ACL policy for magnanix.
+//
+// Apply by pasting the whole file into the Tailscale admin console
+// (Access controls > JSON editor) and saving. The tailscale CLI can't edit the
+// policy.
+//
+// Grants take Tailscale IP addresses (or tags, groups, hosts) as destinations,
+// not MagicDNS names, and the ports go in "ip". If a server's Tailscale address
+// changes (`tailscale ip <host>`, IPv4 and IPv6), update it here and reapply.
 {
-  "acls": [
-    // Allow CI runners (tag:ci) to reach the home servers' Attic caches:
-    // muninn's, and huginn's as its fallback
+  "grants": [
+    // CI runners (tag:ci) reach the home servers' Attic caches on port 8080:
+    // muninn's, and huginn's as its fallback (modules/den/_home-servers.nix).
     {
-      "action": "accept",
       "src": ["tag:ci"],
-      "dst": ["muninn.ts.matos.cc:8080", "huginn.ts.matos.cc:8080"]
+      "dst": [
+        // muninn
+        "100.127.128.17",
+        "fd7a:115c:a1e0::8532:8012",
+        // huginn
+        "100.78.223.96",
+        "fd7a:115c:a1e0::dc32:df61",
+      ],
+      "ip": ["tcp:8080"],
     },
 
-    // Default: allow all traffic between all devices
-    // Restrict this as needed for your security posture
+    // Default: allow all traffic between all devices.
+    // Restrict this as needed for your security posture.
     {
-      "action": "accept",
       "src": ["*"],
-      "dst": ["*:*"]
-    }
+      "dst": ["*"],
+      "ip": ["*"],
+    },
   ],
-
-  "hosts": {
-    // MagicDNS hostnames (Tailscale auto-assigns these)
-    // muninn.ts.matos.cc -> muninn's Tailscale IP
-    // huginn.ts.matos.cc -> huginn's Tailscale IP
-  }
 }

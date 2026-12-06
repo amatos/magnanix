@@ -72,11 +72,18 @@ Once created, you'll see the **Client ID**. Copy it — you'll need it for Step 
 
 ### Step 4: Apply Tailscale ACL
 
-1. Go to [Tailscale Admin Console → ACLs](https://login.tailscale.com/admin/acls)
+The policy can only be edited in the admin console; the `tailscale` CLI can't change it.
+
+1. Go to [Tailscale Admin Console → Access controls](https://login.tailscale.com/admin/acls) and open the JSON
+   editor
 2. Open the `documentation/tailscale-policy/acl.hujson` file from this repo
-3. Copy the entire JSON content
-4. Paste into the admin console's ACL editor
-5. Click **Save and apply**
+3. Copy the entire content
+4. Paste it into the editor
+5. Click **Save**
+
+The CI rule is a grant: its `dst` lists muninn's and huginn's Tailscale IPv4 and IPv6 addresses (MagicDNS names aren't
+accepted there) and the port goes in `"ip": ["tcp:8080"]`. If a server's address changes (`tailscale ip <host>`),
+update the file and apply it again.
 
 ---
 

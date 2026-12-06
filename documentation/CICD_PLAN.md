@@ -527,6 +527,9 @@ Verify rule exists (should already be there from `update-flake-lock.yml`):
   ]
 ```
 
+> **Revised:** grants take Tailscale IP addresses, not names, with the port in `"ip"`. The current policy, which
+> also covers huginn, is in [`acl.hujson`](tailscale-policy/acl.hujson) and [TAILSCALE_SETUP.md](TAILSCALE_SETUP.md#step-4-apply-tailscale-acl).
+
 ---
 
 ## 9. Rollout Plan
