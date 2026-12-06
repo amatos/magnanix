@@ -190,6 +190,22 @@ client. It's the `discord` Homebrew cask, in `/Applications`, and updates itself
 > and Discord's preferences and caches to the Trash, signing you out. Messages and servers are kept on Discord's
 > servers.
 
+## Harbor
+
+`den.aspects.macos.harbor` (`modules/packages/harbor.nix`), included for alberth on magnus, installs
+[Harbor](https://github.com/thsnkhn/harbor), a native download manager for direct links, magnet links and torrents.
+It isn't in nixpkgs or homebrew-cask, so the aspect declares the developer's tap, `thsnkhn/harbor`, and installs
+the cask by its full name, `thsnkhn/harbor/harbor`. The tap has to be declared here: `cleanup = "zap"` also untaps
+anything the flake doesn't declare.
+
+Harbor needs macOS Sequoia or later and updates itself (the cask is `auto_updates`, so `brew upgrade` leaves it
+alone).
+
+> [!WARNING]
+> Removing the aspect zaps the cask (`onActivation.cleanup = "zap"`), which moves
+> `~/Library/Application Support/Harbor` and Harbor's preferences to the Trash. Files it has already downloaded are
+> kept.
+
 ## OrbStack
 
 `den.aspects.macos.orbstack` (`modules/packages/orbstack.nix`) installs OrbStack from nixpkgs

@@ -83,7 +83,7 @@ deploy-magnanix                             # pull main in ~/Developer/magnanix 
 | [minixos](documentation/minixos.md) | installing NixOS on an existing Linux machine over SSH with nixos-anywhere, then making it a magnanix host |
 | [Test VMs](documentation/testing-vms.md)                          | darwintron and nixostron: testing a branch before it lands                                                             |
 | [Continuous Integration](documentation/ci.md)                     | the build workflow, runners, cache access                                                                              |
-| [macOS](documentation/macos.md)                                   | System Settings, the Dock, mouse buttons, Creative Cloud, AlDente, Alfred, AutoMounter Helper, BetterDisplay, BetterZip, OrbStack's volume, Transmission, WhatsApp, App Store apps |
+| [macOS](documentation/macos.md)                                   | System Settings, the Dock, mouse buttons, Creative Cloud, AlDente, Alfred, AutoMounter Helper, BetterDisplay, BetterZip, Harbor, OrbStack's volume, Transmission, WhatsApp, App Store apps |
 | [Game streaming](documentation/game-streaming.md)                 | Sunshine and Steam (Big Picture or desktop) headless on fortuna, Moonlight on magnus                                   |
 | [Fonts](documentation/fonts.md)                                   | where fonts come from                                                                                                  |
 | [Shells](documentation/shells.md)                                 | zsh, fish, bash, Nushell, Starship, aliases and functions, login shell, pager                                          |
