@@ -86,6 +86,22 @@ What's Your Sign? works through a Finder extension: after the first switch, open
 extension on in System Settings > General > Login Items & Extensions if Finder's context menu doesn't show
 "Signing Info".
 
+## Default Folder X
+
+`den.aspects.macos.defaultFolderX` (`modules/packages/default-folder-x.nix`), included by `alberth.macDesktop`,
+installs St. Clair Software's Default Folder X, which adds recent and favourite folders, quick navigation and file
+info to every app's Open and Save dialogs. It isn't in nixpkgs, so it's the `default-folder-x` Homebrew cask, which
+updates itself (the cask is `auto_updates`, so `brew upgrade` leaves it alone).
+
+Only the app comes from this repo. On first launch, grant it Accessibility access in System Settings > Privacy &
+Security when it asks, and turn on its Finder extensions if you want its toolbar buttons. Its favourites and
+settings live in the app. Default Folder X is paid; enter the licence in the app.
+
+> [!WARNING]
+> Removing the aspect zaps the cask (`onActivation.cleanup = "zap"`), which moves Default Folder X's settings,
+> favourites and recent-folder history (in `~/Library/Application Support/com.stclairsoft.DefaultFolderX6` and its
+> preferences) to the Trash.
+
 ## Hazel
 
 `den.aspects.macos.hazel` (`modules/packages/hazel.nix`), included by `alberth.macDesktop`, installs Noodlesoft's
@@ -97,6 +113,38 @@ them itself, so they're kept in step between Macs with Hazel's Rule Sync instead
 Settings from the Action menu and point it at a sync file in iCloud Drive ("Set up new sync file" on the first Mac,
 "Use existing sync file" on the others, before adding rules there). Rule Sync doesn't carry whether each rule is
 turned on, so rules arriving from another Mac start turned off. Hazel is paid; enter the licence in the app.
+
+## Lingon Pro
+
+`den.aspects.macos.lingonPro` (`modules/packages/lingon-pro.nix`), included by `alberth.macDesktop`, installs Peter
+Borg's Lingon Pro, a front end for launchd that starts apps and runs scripts or commands at login, on a schedule or
+when something changes. It isn't in nixpkgs, so it's the `lingon-pro` Homebrew cask, which needs macOS Sonoma or
+later and updates itself (the cask is `auto_updates`, so `brew upgrade` leaves it alone).
+
+Only the app comes from this repo. The jobs you make with it are ordinary launchd plists that Lingon writes and
+loads itself, so they aren't declared here and aren't kept in step between Macs. A job that every Mac should have
+belongs in the flake as a `launchd` agent instead. Lingon Pro is paid; enter the licence in the app.
+
+> [!WARNING]
+> Removing the aspect zaps the cask (`onActivation.cleanup = "zap"`), which moves Lingon Pro's preferences and
+> caches to the Trash. The jobs it created stay in place and keep running; remove them in Lingon first if you don't
+> want them.
+
+## Little Snitch
+
+`den.aspects.macos.littleSnitch` (`modules/packages/little-snitch.nix`), included by `alberth.macDesktop`, installs
+Objective Development's Little Snitch, an application firewall that asks before an app makes an outgoing connection.
+It isn't in nixpkgs, so it's the `little-snitch` Homebrew cask, which needs macOS Sonoma or later and updates itself
+(the cask is `auto_updates`, so `brew upgrade` leaves it alone).
+
+Only the app comes from this repo. On first launch, allow its network extension in System Settings when macOS asks.
+Rules are kept by Little Snitch itself; to move them to another Mac, export them from the app or subscribe to rule
+groups. Little Snitch is paid; enter the licence in the app.
+
+> [!WARNING]
+> Removing the aspect zaps the cask (`onActivation.cleanup = "zap"`), which moves Little Snitch's rules, settings
+> and logs (in `/Library/Little Snitch`, `~/Library/Application Support/Little Snitch` and its preferences) to the
+> Trash. Export the rules first if you want to keep them.
 
 ## Adobe Creative Cloud
 
