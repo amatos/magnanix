@@ -206,9 +206,11 @@ Values that several hosts or aspects need, but that belong to the setup rather t
 `modules/den/_variables.nix` and read with `import` (relative to the reader, e.g. `import ../den/_variables.nix`).
 Like `_versions.nix`, it starts with `_`, so import-tree does not load it as a module.
 
-| Variable       | Used by                                                                                 |
-| -------------- | --------------------------------------------------------------------------------------- |
-| `primaryEmail` | `mail` (sender rewrite, root forward, relays' Fastmail login) and `local.certbot.email` |
+| Variable                 | Used by                                                                                 |
+| ------------------------ | --------------------------------------------------------------------------------------- |
+| `primaryEmail`           | `mail` (sender rewrite, root forward, relays' Fastmail login) and `local.certbot.email` |
+| `timeZone`               | `tzdata` (NixOS `time.timeZone`; macOS sets its own)                                    |
+| `preferredYubikeySerial` | the dev shell's `yubikey-identities` (sops), unless `YUBIKEY_PREFERRED_SERIAL` is set   |
 
 A user's own identity stays in their `meta` (above), even where it currently matches: `primaryEmail` and
 `alberth`'s `meta.email` are the same address today, but changing the primary user doesn't change who alberth is.

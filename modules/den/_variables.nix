@@ -15,4 +15,13 @@
   # Fastmail account the SMTP relays log in as, and the Let's Encrypt
   # account email of every host that requests certificates.
   primaryEmail = "alberth@matos.cc";
+
+  # NixOS hosts' system time zone (modules/packages/tzdata.nix). macOS sets
+  # its own in System Settings.
+  timeZone = "America/New_York";
+
+  # The YubiKey whose age identity sops uses when it's plugged in (it needs no
+  # PIN or touch): `yubikey-identities` in the dev shell
+  # (modules/flake/outputs.nix). YUBIKEY_PREFERRED_SERIAL overrides it.
+  preferredYubikeySerial = "13125942";
 }
