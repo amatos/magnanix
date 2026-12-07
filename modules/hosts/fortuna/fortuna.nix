@@ -59,13 +59,13 @@ in
       den.aspects.espanso
       den.aspects.fonts
       den.aspects.game-streaming
+      den.aspects.gaming
       den.aspects.ghostty
       den.aspects.nix-access-tokens
       den.aspects.openssh
       den.aspects.plasma
       # magnus's first-choice Linux builder (x86_64, and aarch64 under QEMU)
       den.aspects.remote-build.server
-      den.aspects.steam
       den.aspects.tailscale
       den.aspects.whatsapp
       den.aspects.zed
