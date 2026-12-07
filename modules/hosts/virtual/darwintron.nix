@@ -30,7 +30,7 @@
         system.defaults.SoftwareUpdate.AutomaticallyInstallMacOSUpdates = lib.mkForce false;
 
         # Checked by darwintron-vm to prove system secrets decrypt.
-        security.nix-secrets.secrets."hosts/darwintron/canary".enable = true;
+        sops.secrets.canary = { };
       };
   };
 
@@ -39,6 +39,6 @@
     includes = [ den.batteries.primary-user ];
 
     # Checked by darwintron-vm to prove Home Manager secrets decrypt.
-    homeManager.security.nix-secrets.secrets."users/ephemeral/canary".enable = true;
+    homeManager.sops.secrets.canary = { };
   };
 }

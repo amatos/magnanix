@@ -44,33 +44,26 @@ Keep only match files in the repo: Espanso would also try to load any other YAML
 
 ## Secure matches
 
-`den.aspects.espanso.secure` finds every `users/<user>/espanso/<name>.yml.enc` in the locked `secrets` input
-(`amatos/secrets`, see [Secrets](secrets.md)) and has nix-secrets decrypt each one to `match/<name>.yml`;
-`users/alberth/espanso/street-address.yml` becomes `match/street-address.yml`. The names keep `.yml` because
+`den.aspects.espanso.secure` finds every `users/<user>-espanso-<name>.yaml` in the locked `secrets` input
+(`amatos/secrets`, see [Secrets](secrets.md)) and has sops-nix decrypt each one whole to `match/<name>.yml`;
+`users/alberth-espanso-street-address.yaml` becomes `match/street-address.yml`. The link keeps `.yml` because
 Espanso follows the symlink and rejects a target without an extension. alberth gets it on magnus, from
-`den.aspects.magnus.provides.alberth`. Edit a file from the dev shell, with a YubiKey plugged in:
+`den.aspects.magnus.provides.alberth`. Edit a file in the `amatos/secrets` clone's dev shell, with a YubiKey
+plugged in:
 
 ```sh
-secrets edit users/alberth/espanso/street-address.yml
+sops users/alberth-espanso-street-address.yaml
 ```
 
-To add a file, first add its name to `modules/den/_secrets-registry.nix` with the same recipients as
-`street-address.yml`. Then write it without the plaintext ever touching the disk by piping it in (`EDITOR=-`
-makes `secrets edit` read the new value from standard input):
+To add a file, run `sops users/alberth-espanso-<name>.yaml` there and write the matches; the `users/alberth-*`
+rule in `.sops.yaml` gives it the same recipients as `street-address`. Then push `amatos/secrets`, run
+`nix flake update secrets`, apply the configuration and run `espanso restart` (the symlink's target changes on
+each switch, which Espanso does not always notice). Nothing about the matches is visible in magnanix; in the
+private repo, sops leaves the YAML keys (`matches`, `trigger`, `replace`) in plain text and encrypts the values.
 
-```sh
-printf 'matches:\n  - trigger: ";;x"\n    replace: "..."\n' |
-  EDITOR=- secrets edit users/alberth/espanso/<name>.yml
-```
-
-Then push `amatos/secrets`, run `nix flake update secrets`, apply the configuration and run `espanso restart` (the
-symlink's target changes on each switch, which Espanso does not always notice). Only the file names (`<name>`)
-are visible in magnanix's public registry; the private repo holds age files, which don't show the number or size
-of the matches.
-
-The registry gives `users/alberth/espanso/*` to alberth's key on magnus, muninn and fortuna (`alberth_<host>`). To
-use `secure` on another machine, add that machine's key to those entries, run `secrets rekey`, push and lock, and
-include `den.aspects.espanso.secure` from the host's `provides.alberth`.
+`.sops.yaml` gives `users/alberth-*.yaml` to alberth's key on magnus, muninn and fortuna (`alberth_<host>`). To
+use `secure` on another machine, add that machine's key to the rule, run `sops updatekeys` on the files, push and
+lock, and include `den.aspects.espanso.secure` from the host's `provides.alberth`.
 
 ## Match file format
 

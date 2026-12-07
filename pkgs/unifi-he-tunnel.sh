@@ -5,14 +5,14 @@
 #
 # Usage: unifi-he-tunnel [deploy|status]   (default: deploy)
 #
-#   deploy  decrypt hosts/unifi/he_tunnel_env with a YubiKey, copy it, the
-#           script and the units to the router, and (re)start the timer
+#   deploy  decrypt `he_tunnel_env` from hosts/unifi.yaml with a YubiKey, copy
+#           it, the script and the units to the router, and (re)start the timer
 #   status  show the timer, the last run and the tunnel interface
 #
 # Environment:
 #   UNIFI_HOST        SSH destination (default root@unifi)
 #   HE_TUNNEL_FILES   directory with he-ipv6.sh, .service and .timer
-#   HE_TUNNEL_SECRET  the encrypted env file (<storage>/hosts/unifi/he_tunnel_env.enc)
+#   HE_TUNNEL_SECRET  the sops file holding `he_tunnel_env` (<secrets>/hosts/unifi.yaml)
 #
 # The decrypted secret only ever lives in a shell variable and on ssh's stdin;
 # it is never written to a file on this machine.
@@ -32,14 +32,11 @@ case $cmd in
     for f in he-ipv6.sh he-ipv6.service he-ipv6.timer; do
       [ -f "$files/$f" ] || die "missing $files/$f"
     done
-    [ -f "$secret" ] || die "no secret at $secret; create it with 'secrets edit hosts/unifi/he_tunnel_env', push and 'nix flake update secrets'"
+    [ -f "$secret" ] || die "no secret at $secret; add he_tunnel_env with 'sops hosts/unifi.yaml' in amatos/secrets, push and 'nix flake update secrets'"
 
-    # age skips identity files that aren't regular files, so no process
-    # substitution. They only point at a key on a YubiKey, so aren't secret.
-    identities=$(mktemp)
-    trap 'rm -f "$identities"' EXIT
-    yubikey-identities >"$identities" 2>/dev/null || true
-    env=$(age --decrypt --identity "$identities" "$secret") || die "could not decrypt $secret (is a YubiKey plugged in?)"
+    # sops asks yubikey-identities for the plugged-in YubiKeys' identities.
+    export SOPS_AGE_KEY_CMD=${SOPS_AGE_KEY_CMD:-yubikey-identities}
+    env=$(sops decrypt --extract '["he_tunnel_env"]' "$secret") || die "could not decrypt $secret (is a YubiKey plugged in?)"
     for var in HE_USER HE_KEY HE_TUNNEL_ID; do
       grep -q "^$var=." <<<"$env" || die "the secret has no $var=... line"
     done

@@ -40,7 +40,7 @@ target machine.
    ssh-keygen -t ed25519 -N "" -C "root@<host>" -f "$staging/etc/ssh/ssh_host_ed25519_key"
    ```
 
-   Keep the private half in 1Password. Add the public half to `modules/den/_secrets-registry.nix` as
+   Keep the private half in 1Password. Add its age form (`ssh-to-age`) to `.sops.yaml` in `amatos/secrets` as
    `host_<host>` later, when the real host is created.
 3. From the dev shell (`nix develop`, which provides `nixos-anywhere`), run:
 
@@ -76,8 +76,9 @@ target machine.
 3. Include `den.aspects.disko`, and declare **the same disk layout** as minixos: copy its `disko.devices`
    block with the real `/dev/disk/by-id` path. A different layout won't match the existing file systems, and the
    switch will fail to mount them.
-4. Add `host_<host>` (the staged public key, or the generated one from `ssh-keyscan -t ed25519 <address>`) to the
-   secrets registry, run `secrets rekey`, push `amatos/secrets` and run `nix flake update secrets`.
+4. Add `host_<host>` (the staged public key, or the generated one from `ssh-keyscan -t ed25519 <address>`, through
+   `ssh-to-age`) to `.sops.yaml` in `amatos/secrets`, give it a `hosts/<host>.yaml` rule and add it to the common
+   files it uses, run `sops updatekeys` on those, push `amatos/secrets` and run `nix flake update secrets`.
 5. Switch it remotely:
 
    ```sh

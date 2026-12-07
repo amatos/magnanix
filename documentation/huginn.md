@@ -57,18 +57,17 @@ that; wait it out. An NXDOMAIN carrying an older SOA serial than a fresh lookup'
 
 ## Secrets
 
-Edit with `secrets edit <name>` from the dev shell (see [Secrets](secrets.md#editing)):
+In `amatos/secrets`; edit with `sops <file>` (see [Secrets](secrets.md#editing)):
 
-| Secret                                   | Value                                                                       |
-| ---------------------------------------- | --------------------------------------------------------------------------- |
-| `hosts/huginn/atticd_env`                | `ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64=...`, huginn's own atticd token key |
-| `hosts/huginn/fastmail_smtp_password`    | a Fastmail app password of its own, so it can be revoked separately        |
-| `hosts/huginn/attic_push_token`          | huginn's push token for muninn's cache                                      |
-| `hosts/<host>/attic_push_token_huginn`   | each pushing host's token for huginn's cache                                |
+| File : secret                                   | Value                                                                       |
+| ----------------------------------------------- | --------------------------------------------------------------------------- |
+| `hosts/huginn.yaml` : `atticd_env`              | `ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64=...`, huginn's own atticd token key |
+| `hosts/huginn.yaml` : `fastmail_smtp_password`  | a Fastmail app password of its own, so it can be revoked separately        |
+| `hosts/huginn.yaml` : `attic_push_token`        | huginn's push token for muninn's cache                                      |
+| `hosts/<host>.yaml` : `attic_push_token_huginn` | each pushing host's token for huginn's cache                                |
 
-huginn also decrypts `common/alberth_password`, `common/certbot_luadns` and
-`common/github_secrets_repo_access_token`, all with its SSH host key, `host_huginn` in
-`modules/den/_secrets-registry.nix`.
+huginn also decrypts `common/alberth_password.yaml`, `common/certbot_luadns.yaml` and
+`common/github_secrets_repo_access_token.yaml`, all with its SSH host key, `host_huginn` in `.sops.yaml`.
 
 ## Bringing up huginn's cache
 
@@ -91,8 +90,8 @@ Then:
    huginn's cache out.
 2. For each pushing host (magnus, fortuna, muninn, huginn), mint a token on huginn with
    `atticd-atticadm make-token --sub <host> --validity "1y" --pull magnanix --push magnanix` and store it with
-   `secrets edit hosts/<host>/attic_push_token_huginn`. Mint huginn's token for muninn's cache on muninn and store
-   it as `hosts/huginn/attic_push_token`.
+   `sops hosts/<host>.yaml` as `attic_push_token_huginn`. Mint huginn's token for muninn's cache on muninn and
+   store it as `attic_push_token` in `hosts/huginn.yaml`.
 3. For CI, mint one more on huginn and add it to the repository's Actions secrets as `ATTIC_TOKEN_HUGINN`.
 4. Push `amatos/secrets`, `nix flake update secrets`, commit, and deploy the fleet.
 

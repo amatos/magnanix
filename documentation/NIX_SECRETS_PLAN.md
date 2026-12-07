@@ -1,6 +1,16 @@
 # Plan: replace sops-nix with nix-secrets, secrets in `amatos/secrets`
 
-## Status: 🚧 Phase 5 (soak) since 2026-11-22; Phases 0–4 done
+## Status: ↩️ Reverted, 2026-12-07
+
+Experiment successful, but will remain with the well-known sops-nix toolkit for stability and longevity.
+
+The hosts went back to sops-nix during the soak, before Phase 6, using the fallback in §8: sops files in the
+private `amatos/secrets` (with `.sops.yaml` there too) instead of nix-secrets' age files. Every value was
+re-encrypted from the nix-secrets storage and checked against it, with the registry's recipients, including the
+D6 trims. See [Secrets](secrets.md) for how it works now. The rest of this document is kept as the record of the
+migration; nothing below describes the current setup.
+
+### Before the revert: Phase 5 (soak) since 2026-11-22; Phases 0–4 done
 
 Phase 0 ran on the throwaway branch `spike/nix-secrets` (local, not merged); its results are under Phase 0 in §5,
 and the macOS workarounds it needed are D8. Phase 1 (the GitHub token, [#127](https://github.com/amatos/magnanix/pull/127))

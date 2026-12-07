@@ -80,7 +80,7 @@ it up, see "Pushing to the cache" in [Binary cache](binary-cache.md).
 
 - **Host keys:** each builder's `ssh_host_ed25519_key.pub` is pinned in `remote-build.nix`, base64-encoded as
   `publicHostKey`. Root on magnus doesn't need `known_hosts` entries for them. They are the same keys the hosts
-  decrypt their secrets with (`host_fortuna` and `host_muninn` in `modules/den/_secrets-registry.nix`).
+  decrypt their secrets with (`host_fortuna` and `host_muninn`, as age, in `.sops.yaml` in `amatos/secrets`).
 
 ## Checking it
 

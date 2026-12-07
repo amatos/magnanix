@@ -44,9 +44,9 @@ to the App Store. On NixOS, log in to the tailnet once with `sudo tailscale up`.
   `huginn.home.matos.cc`). Until certbot has issued the certificate, port 25 accepts
   mail without TLS (and logs a warning), and port 465 fails.
 
-Each relay has its own app password, the secret `hosts/<host>/fastmail_smtp_password`, which only that host and the
-YubiKeys can decrypt. nix-secrets writes it into Postfix's SASL password table at
-`/run/nix-secrets/templates/postfix-sasl-passwords` (root only), and Postfix restarts when it changes. To replace
+Each relay has its own app password, `fastmail_smtp_password` in `hosts/<host>.yaml`, which only that host and the
+YubiKeys can decrypt. sops-nix writes it into Postfix's SASL password table at
+`/run/secrets/rendered/postfix-sasl-passwords` (root only), and Postfix restarts when it changes. To replace
 it, create a new app password in Fastmail's settings (Privacy & Security), paste it in with
-`secrets edit hosts/<host>/fastmail_smtp_password`, push and lock it (see [Secrets](secrets.md#editing)), and
+`sops hosts/<host>.yaml`, push and lock it (see [Secrets](secrets.md#editing)), and
 switch the host.

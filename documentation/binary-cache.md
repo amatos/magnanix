@@ -19,10 +19,10 @@ open transfers to finish, so its stop timeout is cut from systemd's 90 s to 10 s
 otherwise keep the cache down for the full 90 s before atticd is killed anyway. Transfers cut off by the restart are
 retried (`attic watch-store`) or built locally instead (CI's `--fallback`, see [CI](ci.md)).
 
-The server signs its access tokens with the secret `hosts/<host>/atticd_env`, an environment file that
+The server signs its access tokens with `atticd_env` in `hosts/<host>.yaml`, an environment file that
 sets `ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64`. Replacing it invalidates every token issued with it. To rotate it,
 generate a key with `openssl genrsa -traditional 4096 | openssl base64 -A`, paste it in with
-`secrets edit hosts/<host>/atticd_env`, push and lock it (see [Secrets](secrets.md#editing)), and switch the
+`sops hosts/<host>.yaml`, push and lock it (see [Secrets](secrets.md#editing)), and switch the
 host, which restarts atticd.
 
 Caches and tokens are created with commands, not from the flake. After the first switch on `muninn`, run this
@@ -76,9 +76,9 @@ the `org.nixos.attic-watch-store-<server>` launchd daemons, which log to `/var/l
 
 - **Server names:** the same names the host pulls from (the Tailscale names on hosts with the `tailscale` aspect).
   On a server, the watchers start after its own `atticd.service`.
-- **Tokens:** one per server, since each atticd signs its own: `hosts/<host>/attic_push_token` for muninn's cache
-  and `hosts/<host>/attic_push_token_huginn` for huginn's (each server's `pushTokenName`), decrypted under
-  `/run/nix-secrets/secrets/hosts/<host>/` (root only). The watchers' client config is generated in the Nix store,
+- **Tokens:** one per server, since each atticd signs its own: `attic_push_token` for muninn's cache and
+  `attic_push_token_huginn` for huginn's (each server's `pushTokenName`), in `hosts/<host>.yaml` and decrypted to
+  `/run/secrets/` (root only). The watchers' client config is generated in the Nix store,
   lists every server the host has a token for, and reads the tokens from those files, so nothing runs `attic login`, and the users' own `~/.config/attic` is
   untouched.
 - **Server away:** if the server can't be reached when it starts, the watcher exits and is restarted: systemd
@@ -90,10 +90,10 @@ the `org.nixos.attic-watch-store-<server>` launchd daemons, which log to `/var/l
   muninn:magnanix <path>` (or `huginn:magnanix`). `update-all-magnanix` pushes tenabrae's build to every server in
   that file this way. `watch-store` only pushes paths
   that become valid while it runs, so a path it missed (a stalled watcher, a restart) has to be pushed like this.
-- **No token yet:** nix-secrets fails evaluation when an enabled secret has no file in the storage, so a server's
-  watcher and its secret only exist once `amatos/secrets` has the host's token for it. Until then each build
-  prints an `attic.push: no hosts/<host>/attic_push_token... ` warning for that server, and the rest of the host builds and
-  switches as usual.
+- **No token yet:** sops-nix fails the build when a declared secret is missing from its file, so a server's
+  watcher and its secret only exist once the host's `hosts/<host>.yaml` has its token for it. Until then each
+  build prints an `attic.push: no attic_push_token... ` warning for that server, and the rest of the host builds
+  and switches as usual.
 
 To set it up for a host:
 
@@ -103,13 +103,12 @@ To set it up for a host:
    atticd-atticadm make-token --sub <host> --validity "1y" --pull magnanix --push magnanix
    ```
 
-2. Add `hosts/<host>/attic_push_token` (muninn) or `hosts/<host>/attic_push_token_huginn` (huginn) to
-   `modules/den/_secrets-registry.nix` (recipient `host_<host>`) if it isn't there, and store the token (just the
-   token, no quotes or `Bearer`):
+2. Store the token (just the token, no quotes or `Bearer`) in the host's file, as `attic_push_token` for
+   muninn's cache or `attic_push_token_huginn` for huginn's. For a host with no `hosts/<host>.yaml` yet, add a
+   rule for it to `.sops.yaml` first (recipient `host_<host>`):
 
    ```sh
-   secrets edit hosts/<host>/attic_push_token          # muninn's cache
-   secrets edit hosts/<host>/attic_push_token_huginn   # huginn's cache
+   sops hosts/<host>.yaml
    ```
 
 3. Push `amatos/secrets`, run `nix flake update secrets`, commit, and switch the host. The warning goes away and

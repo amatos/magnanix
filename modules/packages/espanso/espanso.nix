@@ -8,8 +8,9 @@
 #            - personal: a private git repo checked out at
 #                        magnanix.espanso.dir (cloned on activation from
 #                        magnanix.espanso.repo) and linked as match/personal
-#            - secure:   the nix-secrets secrets users/<user>/espanso/<name>.yml,
-#                        each decrypted to match/<name>.yml (espanso.secure)
+#            - secure:   sops-encrypted users/<user>-espanso-<name>.yaml in
+#                        amatos/secrets, each decrypted whole to
+#                        match/<name>.yml (espanso.secure)
 #
 # Notes:
 # - Espanso loads every *.yml/*.yaml under match/, recursively, except names
@@ -19,10 +20,10 @@
 # - The personal clone is best-effort, like Dracula PRO's: it runs only when
 #   the directory is missing, never pulls, and only warns when credentials are
 #   unavailable (no SSH agent, or Home Manager's systemd unit on NixOS).
-# - Edit a secure file with `secrets edit users/<user>/espanso/<name>.yml`. A
-#   new file is picked up by name once it's in the registry and the `secrets`
+# - Edit a secure file with `sops users/<user>-espanso-<name>.yaml` in
+#   ~/Developer/secrets. A new file is picked up by name once the `secrets`
 #   input is updated. Only machines whose user age key is a recipient (see
-#   modules/den/_secrets-registry.nix) can include `secure`. Run
+#   .sops.yaml in amatos/secrets) can include `secure`. Run
 #   `espanso restart` after a switch that changes one: the symlink target
 #   moves, which Espanso doesn't always notice.
 # - macOS: Espanso needs Accessibility permission. The binary lives in the Nix
@@ -134,33 +135,38 @@
       )
     ];
 
-    # A user's encrypted matches: every users/<user>/espanso/<name>.yml.enc in
-    # amatos/secrets, decrypted to match/<name>.yml. Include from
+    # A user's sops-encrypted matches: every users/<user>-espanso-<name>.yaml in
+    # amatos/secrets, decrypted whole to match/<name>.yml. Include from
     # `den.aspects.<host>.provides.<user>` on hosts that also include `espanso` and
     # where the user's age key can decrypt those files.
     secure.includes = [
       (
         { user, ... }:
         let
-          dir = "users/${user.userName}/espanso";
-          # The names keep `.yml` because Espanso resolves the symlink and
-          # rejects match files without an extension.
-          names = lib.pipe "${inputs.secrets}/${dir}" [
+          secretsDir = "${inputs.secrets}/users";
+          prefix = "${user.userName}-espanso-";
+          names = lib.pipe secretsDir [
             (path: if builtins.pathExists path then builtins.readDir path else { })
-            (lib.filterAttrs (file: type: type == "regular" && lib.hasSuffix ".yml.enc" file))
+            (lib.filterAttrs (
+              file: type: type == "regular" && lib.hasPrefix prefix file && lib.hasSuffix ".yaml" file
+            ))
             lib.attrNames
-            (map (lib.removeSuffix ".enc"))
+            (map (file: lib.removeSuffix ".yaml" (lib.removePrefix prefix file)))
           ];
         in
         {
           homeManager =
             { config, ... }:
             {
-              security.nix-secrets.secrets = lib.genAttrs' names (
+              sops.secrets = lib.genAttrs' names (
                 name:
-                lib.nameValuePair "${dir}/${name}" {
-                  enable = true;
-                  path = "${config.xdg.configHome}/espanso/match/${name}";
+                # The name ends in .yml because Espanso resolves the symlink and
+                # rejects match files without an extension.
+                lib.nameValuePair "espanso-${name}.yml" {
+                  sopsFile = "${secretsDir}/${prefix}${name}.yaml";
+                  format = "yaml";
+                  key = ""; # the whole file
+                  path = "${config.xdg.configHome}/espanso/match/${name}.yml";
                 }
               );
             };

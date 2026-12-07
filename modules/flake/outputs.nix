@@ -78,40 +78,6 @@ in
       // lib.mapAttrs (_: mkApp: mkApp pkgsWithDeterminateNix) config.flake-file.apps
     );
 
-    # What the `secrets` command (nix-secrets) edits and rekeys against: a minimal
-    # configuration with every registry secret enabled, so the CLI sees every secret
-    # with the same recipients the hosts get (see modules/den/_nix-secrets-shared.nix).
-    # One per system, because the CLI builds the manifest with the local system's
-    # pkgs: nix-darwin on macOS, NixOS on Linux. Never deployed.
-    secretsAdmin = forEachSupportedSystem (
-      { system, ... }:
-      let
-        isDarwin = lib.hasSuffix "-darwin" system;
-        registry = import ../den/_secrets-registry.nix;
-      in
-      (if isDarwin then inputs.nix-darwin.lib.darwinSystem else inputs.nixpkgs.lib.nixosSystem) {
-        modules = [
-          (
-            if isDarwin then
-              inputs.nix-secrets.darwinModules.default
-            else
-              inputs.nix-secrets.nixosModules.default
-          )
-          {
-            nixpkgs.hostPlatform = system;
-            system.stateVersion = if isDarwin then 7 else "26.05";
-            security.nix-secrets = import ../den/_nix-secrets-shared.nix { inherit inputs lib; } // {
-              # The `secrets` command passes the YubiKey identities with --identity.
-              identityPaths = [ ];
-              activate.enable = false;
-            };
-          }
-          { security.nix-secrets.secrets = lib.mapAttrs (_: _: { enable = true; }) registry.secrets; }
-        ]
-        ++ lib.optional (!isDarwin) { boot.isContainer = true; };
-      }
-    );
-
     # `nix flake check` fails when flake.nix is out of date with the modules
     # Linux systems also build the nixostron host for their architecture, so
     # `nix flake check` on a Linux host catches a nixostron that no longer builds.
@@ -143,8 +109,8 @@ in
     devShells = forEachSupportedSystem (
       { system, pkgs }:
       let
-        # The age identities of the plugged-in YubiKeys, for sops (SOPS_AGE_KEY_CMD) and
-        # `secrets`. With more than one plugged in, the plugin tries them in its own
+        # The age identities of the plugged-in YubiKeys, for sops (SOPS_AGE_KEY_CMD).
+        # With more than one plugged in, the plugin tries them in its own
         # order, so when the preferred one (13125942, which needs no PIN or touch) is
         # there, only its identity is printed. Override with YUBIKEY_PREFERRED_SERIAL.
         yubikeyIdentities = pkgs.writeShellApplication {
@@ -221,6 +187,8 @@ in
               runtimeInputs = [
                 pkgs.age
                 pkgs.git
+                pkgs.sops
+                pkgs.ssh-to-age
                 pkgs.jq
                 pkgs.sshpass
               ];
@@ -237,6 +205,8 @@ in
               runtimeInputs = [
                 pkgs.age
                 pkgs.git
+                pkgs.sops
+                pkgs.ssh-to-age
                 pkgs.jq
                 pkgs.nixos-anywhere
                 pkgs.sshpass
@@ -256,15 +226,15 @@ in
             (pkgs.writeShellApplication {
               name = "unifi-he-tunnel";
               runtimeInputs = [
-                pkgs.age
                 pkgs.age-plugin-yubikey
+                pkgs.sops
                 pkgs.gnugrep
                 pkgs.openssh
                 yubikeyIdentities
               ];
               text = ''
                 export HE_TUNNEL_FILES="''${HE_TUNNEL_FILES:-${../../pkgs/unifi-he-tunnel}}"
-                export HE_TUNNEL_SECRET="''${HE_TUNNEL_SECRET:-${inputs.secrets}/hosts/unifi/he_tunnel_env.enc}"
+                export HE_TUNNEL_SECRET="''${HE_TUNNEL_SECRET:-${inputs.secrets}/hosts/unifi.yaml}"
               ''
               + builtins.readFile ../../pkgs/unifi-he-tunnel.sh;
             })
@@ -272,43 +242,6 @@ in
             # Installs minixos on an existing Linux machine over SSH; see
             # documentation/minixos.md.
             pkgs.nixos-anywhere
-
-            # nix-secrets, run against the `secretsAdmin` output so every secret is in
-            # reach with its registry recipients: `secrets edit <name>`, `secrets rekey`,
-            # `secrets decrypt <name>`. See documentation/NIX_SECRETS_PLAN.md.
-            (pkgs.writeShellApplication {
-              name = "secrets";
-              runtimeInputs = [
-                (inputs.nix-secrets.packages.${system}.nix-secrets.override {
-                  extraPackages = [
-                    pkgs.age
-                    pkgs.age-plugin-yubikey
-                  ];
-                })
-                yubikeyIdentities
-                pkgs.git
-              ];
-              text = ''
-                repo="$(git rev-parse --show-toplevel)"
-                # Where `edit` and `rekey` write: a clone of amatos/secrets (git@github.com:amatos/secrets.git).
-                export NIX_SECRETS_STORAGE_PATH="''${NIX_SECRETS_STORAGE_PATH:-$HOME/Developer/secrets}"
-                if [ ! -d "$NIX_SECRETS_STORAGE_PATH" ]; then
-                  echo "secrets: no storage at $NIX_SECRETS_STORAGE_PATH; clone amatos/secrets there or set NIX_SECRETS_STORAGE_PATH" >&2
-                  exit 1
-                fi
-
-                # The plugged-in YubiKeys' identities (the preferred one alone if it is
-                # there). nix-secrets skips identity paths that aren't regular files, so
-                # this can't be a process substitution. They only point at a key on a
-                # YubiKey, so they aren't secret; the file is removed anyway.
-                identities="$(mktemp)"
-                trap 'rm -f "$identities"' EXIT
-                yubikey-identities >"$identities" 2>/dev/null || true
-
-                nix-secrets --output-name secretsAdmin --flake "$repo#${system}" \
-                  --identity "$identities" "$@"
-              '';
-            })
 
             # Tools for creating and editing secrets
             pkgs.sops

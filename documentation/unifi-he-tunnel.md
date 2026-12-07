@@ -30,7 +30,7 @@ The script also keeps its last-seen IPv4 in `/data/scripts/he-last-ip.txt`.
 
 ## Credentials
 
-`HE_USER`, `HE_KEY` and `HE_TUNNEL_ID` are the nix-secrets secret `hosts/unifi/he_tunnel_env`, an environment file:
+`HE_USER`, `HE_KEY` and `HE_TUNNEL_ID` are `he_tunnel_env` in `hosts/unifi.yaml` in `amatos/secrets`, an environment file:
 
 ```sh
 HE_USER="..."
@@ -43,7 +43,7 @@ into a shell variable and sends it to the router over SSH, so it is never writte
 service reads it with `EnvironmentFile=`; the script refuses to run without the three variables, and passes the
 credentials to `curl` on stdin so they don't show up in `ps`. Never put them back in `he-ipv6.sh`.
 
-To change them: `secrets edit hosts/unifi/he_tunnel_env`, push `amatos/secrets`, `nix flake update secrets`, then
+To change them: `sops hosts/unifi.yaml`, push `amatos/secrets`, `nix flake update secrets`, then
 deploy again. See [Secrets](secrets.md).
 
 ## Deploying
@@ -64,11 +64,11 @@ secret.
 | Variable           | Default                                               |
 | ------------------ | ----------------------------------------------------- |
 | `UNIFI_HOST`       | `root@unifi`                                          |
-| `HE_TUNNEL_SECRET` | `<secrets input>/hosts/unifi/he_tunnel_env.enc`       |
+| `HE_TUNNEL_SECRET` | `<secrets input>/hosts/unifi.yaml`                    |
 | `HE_TUNNEL_FILES`  | `pkgs/unifi-he-tunnel` in the flake                   |
 
 To deploy a secret you haven't pushed yet, point at the clone:
-`HE_TUNNEL_SECRET=~/Developer/secrets/hosts/unifi/he_tunnel_env.enc unifi-he-tunnel deploy`.
+`HE_TUNNEL_SECRET=~/Developer/secrets/hosts/unifi.yaml unifi-he-tunnel deploy`.
 
 ## Firmware updates
 

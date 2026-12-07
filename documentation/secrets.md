@@ -1,55 +1,53 @@
 # Secrets
 
-Secrets are managed with [nix-secrets](https://github.com/unnamed-systems/nix-secrets), which encrypts each one
-to its own [age](https://age-encryption.org) file. The pieces live in two repos:
+Secrets are encrypted with [sops](https://github.com/getsops/sops) and decrypted on the hosts by
+[sops-nix](https://github.com/Mic92/sops-nix). The pieces live in two repos:
 
-- **`amatos/secrets`** (private) holds the encrypted files, `<name>.enc`. magnanix reads it as its `secrets` flake
-  input (`flake = false`). Keep a clone at `~/Developer/secrets` for editing.
-- **magnanix** holds everything else: which secrets exist and who can decrypt each one
-  ([`modules/den/_secrets-registry.nix`](../modules/den/_secrets-registry.nix)), and the aspects that use them.
+- **`amatos/secrets`** (private) holds the encrypted sops files and `.sops.yaml`, which says who can decrypt each
+  file. magnanix reads it as its `secrets` flake input (`flake = false`). Keep a clone at `~/Developer/secrets` for
+  editing.
+- **magnanix** holds the aspects that declare and use the secrets.
 
-A secret's name is its path in the storage without `.enc`: `common/<name>` for secrets shared between hosts,
-`hosts/<host>/<name>`, `users/<user>/<name>`, and `bootstrap/<vm>/<name>` for the test VMs' private keys (read
-only by the [VM scripts](testing-vms.md), never by a host). `hosts/unifi/` is the UniFi router, which doesn't run Nix:
-its secret is decrypted on an admin's machine and copied over SSH (see [UniFi HE tunnel](unifi-he-tunnel.md)).
+The files, all sops YAML with one key per secret:
+
+| File                          | Holds                                                                                         |
+| ----------------------------- | --------------------------------------------------------------------------------------------- |
+| `common/<name>.yaml`          | one secret shared between hosts, under the key `<name>`; one file each, so each goes only to the hosts that use it |
+| `hosts/<host>.yaml`           | one host's secrets; its sops-nix default file (keyed by `hostName`, so both nixostron hosts share one) |
+| `hosts/unifi.yaml`            | the UniFi router, which doesn't run Nix: decrypted on an admin's machine and copied over SSH (see [UniFi HE tunnel](unifi-he-tunnel.md)) |
+| `users/<user>.yaml`           | a user's Home Manager secrets; the Home Manager default file                                  |
+| `users/<user>-<feature>.yaml` | a user's secrets for one feature, such as `alberth-espanso-street-address.yaml` (a whole Espanso match file) |
+| `bootstrap/<vm>.yaml`         | the test VMs' private keys, read only by the [VM scripts](testing-vms.md), never by a host    |
 
 ## Recipients
 
-The registry's `aliases` name every key that can decrypt something:
+`.sops.yaml` in `amatos/secrets` names every key that can decrypt something, and gives each file its list:
 
-- `admins`: one age-plugin-yubikey recipient per YubiKey (`age-plugin-yubikey --list`). Every secret gets these.
-- `host_<host>`: the host's SSH host key, as written in `/etc/ssh/ssh_host_ed25519_key.pub` (or
-  `ssh-keyscan -t ed25519 <host>`). nix-secrets decrypts with the SSH key directly; no `ssh-to-age`.
-- `<user>_<host>`: a per-machine age key for Home Manager, `age-keygen -y ~/.config/sops-nix/key.txt`. Create
-  it on each machine with `mkdir -p -m 700 ~/.config/sops-nix && age-keygen -o ~/.config/sops-nix/key.txt`
-  before the first switch. (The directory keeps its sops-nix name for now.)
+- `yubikey<id>`: one age-plugin-yubikey recipient per YubiKey (`age-plugin-yubikey --list`). Every file gets all
+  six.
+- `host_<host>`: the host's SSH host key as age, `ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub` (or
+  `ssh-keyscan -t ed25519 <host> | ssh-to-age`). sops-nix decrypts with the SSH key itself.
+- `<user>_<host>`: a per-machine age key for Home Manager, `age-keygen -y ~/.config/sops-nix/key.txt`. Create it
+  on each machine with `mkdir -p -m 700 ~/.config/sops-nix && age-keygen -o ~/.config/sops-nix/key.txt` before
+  the first switch.
 
-Its `secrets` map each secret name to the aliases, besides `admins`, that can decrypt it. Keep each list to the
-hosts or users that actually use the secret.
+Keep each list to the hosts or users that actually use the file. The rules match paths with or without a leading
+directory, so sops finds the right one whether you name `hosts/muninn.yaml` from the clone or a longer path.
 
 ## Editing
 
-From a magnanix checkout (or the `amatos/secrets` clone, see below), inside `nix develop`, with a YubiKey
-plugged in:
+In the `amatos/secrets` clone, inside its dev shell (`nix develop`), with a YubiKey plugged in:
 
 ```sh
-secrets edit <name>       # create or change a secret, in $EDITOR
-secrets decrypt <name>    # print it
-secrets rekey             # re-encrypt everything after changing recipients in the registry
+sops hosts/muninn.yaml                                       # create or change secrets, in $EDITOR
+sops decrypt --extract '["canary"]' hosts/darwintron.yaml    # print one
+sops updatekeys hosts/muninn.yaml                            # after changing its recipients in .sops.yaml
 ```
 
-`secrets` is a wrapper around the nix-secrets CLI. It reads the recipients from the flake's `secretsAdmin`
-output (built from the registry), writes to `~/Developer/secrets` (override with `NIX_SECRETS_STORAGE_PATH`), and
-decrypts with the plugged-in YubiKeys (`yubikey-identities`; the preferred one alone when it's there).
-The nix-secrets CLI itself isn't on the dev shell's `PATH`; only the wrapper is. It selects the output with
-`--output-name secretsAdmin`: since v0.7, `--module-system` only takes `nixos`, `nix-darwin` or `home-manager`,
-and the two flags can't be combined.
-
-`amatos/secrets` has its own dev shell with the same `secrets` command (plus `age`, `age-plugin-yubikey`,
-`yubikey-identities`, `ssh-to-age` and `openssl`), so you can also edit from the secrets clone: run `nix develop`
-there. That wrapper reads the registry from the magnanix checkout at `~/Developer/magnanix` (override with
-`MAGNANIX_FLAKE`, a path or flake ref) and writes to the clone it runs in. Its nix-secrets input is pinned to the
-same version as magnanix's; bump both together.
+Run sops from the clone: it finds `.sops.yaml` by looking in the current directory and its parents. The dev shell
+sets `SOPS_AGE_KEY_CMD=yubikey-identities`, which prints the plugged-in YubiKeys' identities (the preferred one
+alone when it's there; override with `YUBIKEY_PREFERRED_SERIAL`). It also has `age`, `age-plugin-yubikey`,
+`ssh-to-age` and `openssl`. magnanix's dev shell has the same `sops` setup.
 
 Changes take effect once they're pushed and locked:
 
@@ -63,55 +61,53 @@ would read it as a git repo and skip files that aren't committed yet.
 
 ## Adding a secret
 
-1. Add it to the registry with its recipients.
-2. `secrets edit <name>`, then push `amatos/secrets` and `nix flake update secrets`.
-3. Enable it in the aspect that uses it: system secrets in `os`/`darwin`/`nixos`, user secrets in `homeManager`:
+1. Add it to the right file with `sops <file>` (for a new file, add a rule to `.sops.yaml` first), then push
+   `amatos/secrets` and `nix flake update secrets`.
+2. Declare it in the aspect that uses it: system secrets in `os`/`darwin`/`nixos`, user secrets in `homeManager`.
+   Secrets in the host's or user's own file need no `sopsFile`; others do:
 
    ```nix
-   den.aspects.my-feature.os.security.nix-secrets.secrets."hosts/muninn/my_secret".enable = true;
-   den.aspects.alberth.homeManager.security.nix-secrets.secrets."users/alberth/my_secret".enable = true;
+   den.aspects.my-feature.os.sops.secrets.my_secret = { };
+   den.aspects.my-feature.os.sops.secrets.shared_secret.sopsFile = "${inputs.secrets}/common/shared_secret.yaml";
+   den.aspects.alberth.homeManager.sops.secrets.my_user_secret = { };
    ```
 
-   Use the decrypted file at `config.security.nix-secrets.secrets.<name>.path`. To embed a secret in a larger
-   file, use a template: `security.nix-secrets.templates.<name>.content` with
-   `${config.security.nix-secrets.secrets.<secret>}` where the value goes (see `modules/packages/mail.nix`).
+   Use the decrypted file at `config.sops.secrets.<name>.path`. To embed a secret in a larger file, use a
+   template: `sops.templates.<name>.content` with `${config.sops.placeholder.<secret>}` where the value goes (see
+   `modules/packages/mail.nix`).
 
-Every registry secret is declared on every configuration, disabled. Enabling one that isn't in the locked
-`secrets` input fails evaluation; to make a feature optional on that, test for the file with
-`builtins.pathExists "${inputs.secrets}/<name>.enc"` (see `modules/packages/attic.nix`).
+A declared secret that's missing from its file fails the build (sops-nix checks every file at build time). To
+make a feature optional on that, test for the key: sops leaves key names in plain text, so
+`lib.hasInfix "\n<key>:" ("\n" + builtins.readFile sopsFile)` works (see `modules/packages/attic.nix`).
 
 ## Removing a secret
 
-nix-secrets has no command for this. Remove it from magnanix first, then from the storage:
+Remove it from magnanix first, then from the file:
 
-1. Stop enabling it in every aspect, delete its entry from the registry, and deploy the hosts that used it.
-   Deleting the file while a host still enables the secret would break that host's evaluation at the next
-   `nix flake update secrets`.
-2. In `~/Developer/secrets`, `git rm <name>.enc`, commit and push. magnanix picks up the deletion with the next
-   `nix flake update secrets`; nothing needs it sooner.
+1. Stop declaring it in every aspect, and deploy the hosts that used it. Removing the key while a host still
+   declares it would break that host's build at the next `nix flake update secrets`.
+2. In `~/Developer/secrets`, delete the key with `sops <file>` (or `git rm` the file, and its `.sops.yaml` rule,
+   if it was the only one), commit and push. magnanix picks it up with the next `nix flake update secrets`.
 
-The encrypted file stays in `amatos/secrets`' history, where the admins' YubiKeys (and the old recipients' keys)
+The old ciphertext stays in `amatos/secrets`' history, where the admins' YubiKeys (and the old recipients' keys)
 can still decrypt it. If the value is still valid somewhere (a password, an API key), revoke or rotate it there.
 
 ## Restarting on change
 
-nix-secrets has no `restartUnits`. On NixOS, a unit that reads a secret gets
-`restartTriggers = [ (config.local.nix-secrets.restartTrigger "<name>") ]`, a hash of the encrypted file, so it
-restarts whenever the secret is edited or rekeyed.
+On NixOS, give a secret or template `restartUnits = [ "<unit>.service" ]` and the unit restarts when the value
+changes (atticd, the attic watchers, postfix). nix-darwin's sops-nix has no `restartUnits`: a launchd job picks
+up a changed secret the next time it starts.
 
 ## How secrets are wired
 
-`modules/den/nix-secrets.nix` (in every host's includes) imports nix-secrets for darwin, NixOS and Home Manager,
-with the storage and the registry from `modules/den/_nix-secrets-shared.nix`:
+`modules/den/sops.nix` (in every host's includes) imports sops-nix for darwin, NixOS and Home Manager, and sets
+the default files to `hosts/<hostName>.yaml` and `users/<user>.yaml` in the `secrets` input:
 
-- **System:** decrypted with the host's SSH key (`/etc/ssh/ssh_host_ed25519_key`) to
-  `/run/nix-secrets/secrets/<name>` (`/run/nix-secrets-for-users/…` for `neededForUsers`). Only root can read them
-  unless the secret sets `owner`, `group` or `mode`. On macOS a launchd daemon does this, just after the switch.
-- **Home Manager:** decrypted with `~/.config/sops-nix/key.txt` to
-  `~/.local/share/nix-secrets/secrets/<name>`, which points into a per-session runtime directory.
-
-On macOS the aspect carries two workarounds for bugs in nix-secrets v0.5.4 (a patch to the activation tool, and
-the Home Manager launchd agent's arguments); see D8 in [NIX_SECRETS_PLAN.md](NIX_SECRETS_PLAN.md).
+- **System:** decrypted during activation with the host's SSH key (`/etc/ssh/ssh_host_ed25519_key`) to
+  `/run/secrets/<name>` (`/run/secrets-for-users/…` for `neededForUsers`), and again at boot. Only root can read
+  them unless the secret sets `owner`, `group` or `mode`. Templates land in `/run/secrets/rendered/<name>`.
+- **Home Manager:** decrypted with `~/.config/sops-nix/key.txt` to `~/.config/sops-nix/secrets/<name>`, at each
+  activation and by a user service (a launchd agent on macOS) at login.
 
 Hosts fetch the private input with the [GitHub token](#github-token-for-nix); CI with its own,
 `SECRETS_REPO_TOKEN`. The test VMs have neither: their scripts send a copy of the locked storage and pass
@@ -119,10 +115,10 @@ Hosts fetch the private input with the [GitHub token](#github-token-for-nix); CI
 
 ## alberth's password
 
-`alberth`'s login password on NixOS is `common/alberth_password`, a yescrypt hash used as
-`users.users.alberth.hashedPasswordFile`. It is declared with `neededForUsers`, so it is decrypted before the
+`alberth`'s login password on NixOS is `alberth_password` in `common/alberth_password.yaml`, a yescrypt hash used
+as `users.users.alberth.hashedPasswordFile`. It is declared with `neededForUsers`, so it is decrypted before the
 accounts are created. Generate the hash with `nix shell nixpkgs#mkpasswd -c mkpasswd -m yescrypt` and paste it in
-with `secrets edit common/alberth_password`. Any NixOS host `alberth` is on must be one of its recipients.
+with `sops common/alberth_password.yaml`. Any NixOS host `alberth` is on must be one of its recipients.
 
 The flake's password takes priority. `base` sets `users.mutableUsers = false` on every NixOS host, so each switch
 resets the password and `passwd` can't change it. Every user on a NixOS host therefore needs a password option or
@@ -137,21 +133,22 @@ instead.
 
 ## GitHub token for Nix
 
-`common/github_secrets_repo_access_token` is a fine-grained GitHub token with read-only *Contents* access to the
-private `amatos/secrets` repo. The `nix-access-tokens` aspect (on magnus, muninn, fortuna, tenabrae and huginn) renders it
-as `access-tokens = github.com=<token>` in a template readable by root and the admin group (`wheel`, or `admin`
-on macOS), which the Nix config `!include`s. It lets those hosts fetch the private repo and lifts GitHub's rate
-limit for anonymous requests. Nix skips the `!include` when the file is missing or unreadable, so other users
-(such as `nix-ssh` for remote builds) and a host that hasn't decrypted it yet still work, just without the token.
-Until sops-nix is removed, the config also `!include`s the file sops-nix rendered before the cutover. CI uses
-its own copy, the `SECRETS_REPO_TOKEN` Actions secret.
+`github_secrets_repo_access_token` in `common/github_secrets_repo_access_token.yaml` is a fine-grained GitHub
+token with read-only *Contents* access to the private `amatos/secrets` repo. The `nix-access-tokens` aspect (on
+magnus, muninn, fortuna, tenabrae and huginn) renders it as `access-tokens = github.com=<token>` in a template
+readable by root and the admin group (`wheel`, or `admin` on macOS), which the Nix config `!include`s. It lets
+those hosts fetch the private repo and lifts GitHub's rate limit for anonymous requests. Nix skips the `!include`
+when the file is missing or unreadable, so other users (such as `nix-ssh` for remote builds) and a host that
+hasn't decrypted it yet still work, just without the token. CI uses its own copy, the `SECRETS_REPO_TOKEN`
+Actions secret.
 
 To rotate it: create a new token on GitHub, replace the value with
-`secrets edit common/github_secrets_repo_access_token`, push and lock it, update `SECRETS_REPO_TOKEN`, deploy,
-then revoke the old token.
+`sops common/github_secrets_repo_access_token.yaml`, push and lock it, update `SECRETS_REPO_TOKEN`, deploy, then
+revoke the old token.
 
-## sops-nix (being removed)
+## History
 
-Until the cleanup ([NIX_SECRETS_PLAN.md](NIX_SECRETS_PLAN.md), Phase 6), `.sops.yaml`, `secrets/` and the
-sops-nix input stay in place so a rollback to a pre-cutover generation still works. Nothing reads them any more:
-don't edit them.
+From 2026-11-22 to December 2026 the hosts used [nix-secrets](https://github.com/unnamed-systems/nix-secrets)
+instead, with one age file per secret in `amatos/secrets`. The experiment worked, but the hosts went back to the
+well-known sops-nix toolkit for stability and longevity, keeping the private repo (the fallback in §8 of
+[NIX_SECRETS_PLAN.md](NIX_SECRETS_PLAN.md), which records that migration).

@@ -1,30 +1,31 @@
 # Aspect:    den.aspects.sops (added to every host via den.default.includes)
 # Platforms: nixos, darwin, home-manager
-# Purpose:   Imports sops-nix and points each host at secrets/hosts/<hostName>.yaml
-#            and each user at secrets/users/<user>.yaml, so an aspect can
-#            declare a secret without naming its file.
+# Purpose:   Imports sops-nix and points each host at hosts/<hostName>.yaml and
+#            each user at users/<user>.yaml in the private `secrets` input
+#            (amatos/secrets), so an aspect can declare a secret without naming
+#            its file.
 #
 # Notes:
-# - LEGACY: no aspect declares a sops secret any more; nix-secrets
-#   (modules/den/nix-secrets.nix) replaced it. This file, .sops.yaml and
-#   secrets/ stay until the cleanup (documentation/NIX_SECRETS_PLAN.md, Phase 6).
+# - Who can decrypt each file is set by .sops.yaml in amatos/secrets. Edit the
+#   files in a clone at ~/Developer/secrets, push, then `nix flake update
+#   secrets`; see documentation/secrets.md.
 # - Hosts decrypt with their SSH host key; users with a per-machine age key in
 #   ~/.config/sops-nix/key.txt, which must exist before the first switch.
 { den, inputs, ... }:
 {
   # sops-nix for encrypted secrets, at both system and Home Manager level.
   #
-  # Secret files (see .sops.yaml for who can decrypt each one):
-  #   secrets/common.yaml          for secrets shared between hosts; .sops.yaml lists which hosts can decrypt it
-  #   secrets/hosts/<host>.yaml    one per host, the system's default secrets file
-  #   secrets/users/<user>.yaml    one per user, the Home Manager default secrets file
+  # Secret files, in the `secrets` input (see its .sops.yaml for who can decrypt each one):
+  #   common/<name>.yaml    a secret shared between hosts, one file each
+  #   hosts/<host>.yaml     one per host, the system's default secrets file
+  #   users/<user>.yaml     one per user, the Home Manager default secrets file
   #
   # To use a secret, declare it in an aspect (`host` secrets in `os`/`darwin`/`nixos`,
   # user secrets in `homeManager`). Secrets in the per-host / per-user file need no
-  # `sopsFile`; secrets from the common file do:
+  # `sopsFile`; shared ones do:
   #
   #   den.aspects.my-feature.os.sops.secrets.my_secret = { };
-  #   den.aspects.my-feature.os.sops.secrets.shared_secret.sopsFile = ../../secrets/common.yaml;
+  #   den.aspects.my-feature.os.sops.secrets.shared_secret.sopsFile = "${inputs.secrets}/common/shared_secret.yaml";
   #   den.aspects.alberth.homeManager.sops.secrets.my_user_secret = { };
   #
   # The decrypted values appear at `config.sops.secrets.<name>.path`.
@@ -46,7 +47,7 @@
       (
         { host, ... }:
         {
-          os.sops.defaultSopsFile = ../../secrets/hosts/${host.hostName}.yaml;
+          os.sops.defaultSopsFile = "${inputs.secrets}/hosts/${host.hostName}.yaml";
         }
       )
 
@@ -60,7 +61,7 @@
             { config, ... }:
             {
               sops = {
-                defaultSopsFile = ../../secrets/users/${user.userName}.yaml;
+                defaultSopsFile = "${inputs.secrets}/users/${user.userName}.yaml";
                 age.keyFile = "${config.xdg.configHome}/sops-nix/key.txt";
               };
             };
@@ -73,6 +74,14 @@
   flake-file.inputs.sops-nix = {
     url = "github:Mic92/sops-nix";
     inputs.nixpkgs.follows = "nixpkgs";
+  };
+
+  # The encrypted secrets. Private: hosts fetch it with the token from the
+  # nix-access-tokens aspect, CI with SECRETS_REPO_TOKEN. Update it with
+  # `nix flake update secrets` after pushing amatos/secrets.
+  flake-file.inputs.secrets = {
+    url = "github:amatos/secrets";
+    flake = false;
   };
 
   den.default.includes = [ den.aspects.sops ];
