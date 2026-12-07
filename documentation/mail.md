@@ -13,13 +13,24 @@ network. Reading mail is covered in [Thunderbird](thunderbird.md).
   STARTTLS when the relay offers it.
 - **Addresses:** every sender address is rewritten to `alberth@matos.cc`, and local mail for `root` (and
   `postmaster`) is forwarded there.
-- **NixOS** runs Postfix from `services.postfix`, with no `smtpd` on port 25 (except on the relay).
+- **NixOS** runs Postfix from `services.postfix`, with no `smtpd` on port 25 (except on the relay), and installs GNU
+  mailutils for the `mail` command (s-nail is no longer in nixpkgs). macOS has its own `/usr/bin/mail`.
 - **macOS** keeps Apple's Postfix. Each switch sets `relayhost`, `smtp_fallback_relay`, `sender_canonical_maps`, `smtp_tls_security_level`
   and `alias_maps` in `/etc/postfix/main.cf` with `postconf -e` and leaves the rest of the file alone. A macOS update
   can reset `main.cf`; the next switch puts the keys back.
 
 To test it, run `printf 'Subject: test\n\ntest\n' | sendmail root` and check that the queue is empty with `mailq`.
 On NixOS, `journalctl -u postfix` shows why a message is stuck.
+
+To send from a script, pipe the body to `mail`; `root` is forwarded to `alberth@matos.cc`:
+
+```sh
+out=$(some-job 2>&1); status=$?
+printf '%s\n' "$out" | mail -s "some-job on $(hostname): exit $status" root
+```
+
+`mail` exits 0 once Postfix has queued the message, not when it's delivered: use `mailq` (or the journal) to check
+delivery.
 
 **Tailscale:** on macOS, the `tailscale` aspect installs the App Store app through `homebrew.masApps`, so you have to be signed in
 to the App Store. On NixOS, log in to the tailnet once with `sudo tailscale up`.
