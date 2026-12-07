@@ -14,11 +14,12 @@
 #   muninn.ts.matos.cc and huginn.ts.matos.cc.
 # - Rewrites every sender address (envelope and From header) to `address`, and
 #   forwards local mail for root/postmaster there instead of an unread mailbox.
-# - NixOS runs its own send-only Postfix (no smtpd listening), and installs GNU
-#   mailutils for `mail -s` (s-nail is no longer in nixpkgs). macOS keeps
-#   Apple's Postfix and its own /usr/bin/mail: activation sets only the keys below in /etc/postfix/main.cf
-#   with `postconf -e`. A macOS update can reset main.cf; the next switch puts
-#   them back.
+# - NixOS runs its own send-only Postfix (no smtpd listening, but the smtp
+#   client transport added back, since nixpkgs drops it too), and installs GNU
+#   mailutils for `mail -s` (s-nail is no longer in nixpkgs).
+# - macOS keeps Apple's Postfix and its own /usr/bin/mail: activation sets only
+#   the keys below in /etc/postfix/main.cf with `postconf -e`. A macOS update
+#   can reset main.cf; the next switch puts them back.
 #
 # The relay (mail.relay):
 # - Accepts mail from `relayClients` (localhost, LAN, tailnet) on port 25
@@ -107,6 +108,12 @@ in
             sender_canonical_maps = [ senderCanonical ];
             # The module's default, stated because the relay doesn't require TLS.
             smtp_tls_security_level = lib.mkDefault "may";
+          };
+          # nixpkgs ties the smtp client transport to enableSmtp along with the
+          # port 25 listener, so without this a send-only host has no way to reach
+          # the relay ("connect to transport private/smtp", mail deferred).
+          settings.master = lib.mkIf (!config.services.postfix.enableSmtp) {
+            smtp = { };
           };
         };
       };
