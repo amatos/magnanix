@@ -93,7 +93,6 @@ in
       den.aspects.macos.reeder
       den.aspects.macos.safariExtensions
       den.aspects.macos.simpleComic
-      den.aspects.macos.stecker
       den.aspects.macos.texStage
       den.aspects.macos.things
       den.aspects.macos.topNotch

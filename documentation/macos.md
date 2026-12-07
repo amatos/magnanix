@@ -318,6 +318,10 @@ the App Store. Each app, or group of related apps, is a `den.aspects.macos.*` as
 Safari extensions have to be turned on in Safari > Settings > Extensions after the
 first switch.
 
+> [!NOTE]
+> Removing an aspect doesn't uninstall its app: `onActivation.cleanup` only covers formulae, casks and taps, not `mas`
+> apps. Delete the app from `/Applications` (or with `mas uninstall <id>`) yourself.
+
 Groups:
 
 | Aspect                   | Apps                                                                                                                                                         |
@@ -336,7 +340,7 @@ Single apps: `acorn` (Acorn), `amphetamine` (Amphetamine), `autoMounter` (AutoMo
 (Due), `flixFixer` (Flix Fixer), `hyperduck` (Hyperduck), `hyperspace`
 (Hyperspace), `iris` (Iris), `ivory` (Ivory), `languageTool` (LanguageTool), `ledgerWallet` (Ledger Wallet), `mela`
 (Mela), `nepTunes` (NepTunes), `paste` (Paste), `pastel` (Pastel), `reeder` (Reeder), `simpleComic` (Simple
-Comic), `stecker` (Stecker), `texStage` (TexStage), `things` (Things), `transmit` (Transmit), `velja` (Velja),
+Comic), `texStage` (TexStage), `things` (Things), `transmit` (Transmit), `velja` (Velja),
 `windowsApp` (Windows App) and `zavala` (Zavala), all under `macos.`.
 
 Elsewhere: `macos._1password` (1Password for Safari, `modules/packages/1password/`) and `tailscale` (Tailscale,
