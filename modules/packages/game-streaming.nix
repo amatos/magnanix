@@ -236,7 +236,7 @@ in
           assertions = [
             {
               assertion = !cfg.steam || config.programs.steam.enable;
-              message = "game-streaming: include den.aspects.steam on this host too.";
+              message = "game-streaming: include den.aspects.gaming.steam on this host too.";
             }
           ];
 

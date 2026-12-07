@@ -48,6 +48,7 @@ in
       den.aspects.espanso
       den.aspects.fonts
       den.aspects.game-streaming
+      den.aspects.gaming
       den.aspects.ghostty
       den.aspects.macos._1password
       den.aspects.macos.acorn
@@ -105,7 +106,6 @@ in
       den.aspects.openssh
       # Linux builds go to fortuna, then muninn
       den.aspects.remote-build.client
-      den.aspects.steam
       den.aspects.tailscale
       den.aspects.tex
       den.aspects.tui.macos.tart

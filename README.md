@@ -85,6 +85,7 @@ deploy-magnanix                             # pull main in ~/Developer/magnanix 
 | [Continuous Integration](documentation/ci.md)                     | the build workflow, runners, cache access                                                                              |
 | [macOS](documentation/macos.md)                                   | System Settings, the Dock, mouse buttons, Creative Cloud, AlDente, Alfred, AutoMounter Helper, BetterDisplay, BetterZip, Default Folder X, Harbor, Lingon Pro, Little Snitch, OrbStack's volume, Transmission, WhatsApp, App Store apps |
 | [Game streaming](documentation/game-streaming.md)                 | Sunshine and Steam (Big Picture or desktop) headless on fortuna, Moonlight on magnus                                   |
+| [Gaming](documentation/gaming.md)                                 | the gaming bundle: Steam (Remote Play, Proton-GE), GameMode, MangoHud, Wine (WoW64)                                    |
 | [Fonts](documentation/fonts.md)                                   | where fonts come from                                                                                                  |
 | [Shells](documentation/shells.md)                                 | zsh, fish, bash, Nushell, Starship, aliases and functions, login shell, pager                                          |
 | [Ghostty](documentation/ghostty.md)                               | the terminal: theme, copy on select, middle-click paste, starting directory, terminfo                                  |
