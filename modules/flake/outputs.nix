@@ -13,6 +13,8 @@
   ...
 }:
 let
+  vars = import ../den/_variables.nix;
+
   # Systems the dev shell, formatter and packages are built for
   supportedSystems = [
     "aarch64-darwin"
@@ -111,8 +113,9 @@ in
       let
         # The age identities of the plugged-in YubiKeys, for sops (SOPS_AGE_KEY_CMD).
         # With more than one plugged in, the plugin tries them in its own
-        # order, so when the preferred one (13125942, which needs no PIN or touch) is
-        # there, only its identity is printed. Override with YUBIKEY_PREFERRED_SERIAL.
+        # order, so when the preferred one (`preferredYubikeySerial` in
+        # modules/den/_variables.nix, which needs no PIN or touch) is there, only
+        # its identity is printed. Override with YUBIKEY_PREFERRED_SERIAL.
         yubikeyIdentities = pkgs.writeShellApplication {
           name = "yubikey-identities";
           runtimeInputs = [
@@ -120,7 +123,7 @@ in
             pkgs.gnugrep
           ];
           text = ''
-            preferred="''${YUBIKEY_PREFERRED_SERIAL:-13125942}"
+            preferred="''${YUBIKEY_PREFERRED_SERIAL:-${vars.preferredYubikeySerial}}"
             # --identity --serial exits 0 with no output for a key that isn't plugged in,
             # so check the list first. Captured rather than piped: `grep -q` stops at the
             # first match, and under pipefail the plugin's SIGPIPE would fail the test.

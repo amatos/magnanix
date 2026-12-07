@@ -39,7 +39,8 @@
 # Test: printf 'Subject: test\n\ntest\n' | sendmail root; then `mailq` should be
 # empty. See documentation/mail.md.
 let
-  address = "alberth@matos.cc";
+  inherit (import ../den/_variables.nix) primaryEmail lanDomain lanSubnet;
+  address = primaryEmail;
   relayPort = 25;
 
   servers = import ../den/_home-servers.nix;
@@ -48,13 +49,13 @@ let
   # logs in as. Its app password is `fastmail_smtp_password` in the relay host's
   # secrets file (secrets/hosts/<host>.yaml).
   fastmail = "[smtp.fastmail.com]:465";
-  fastmailUser = "alberth@matos.cc";
+  fastmailUser = primaryEmail;
 
   # Clients the relay accepts mail from: itself, the LAN, and the tailnet.
   relayClients = [
     "127.0.0.0/8"
     "[::1]/128"
-    "10.0.4.0/22"
+    lanSubnet
     "100.64.0.0/10" # Tailscale IPv4
     "[fd7a:115c:a1e0::]/48" # Tailscale IPv6
   ];
@@ -155,7 +156,7 @@ in
         # The host's own LAN certificate, for every name clients use (smtp.home,
         # smtp2.home, the .ts names). Clients don't verify it
         # (smtp_tls_security_level = may), so any of its names will do.
-        certDir = "/etc/letsencrypt-certs/${config.networking.hostName}.home.matos.cc";
+        certDir = "/etc/letsencrypt-certs/${config.networking.hostName}.${lanDomain}";
         saslPasswords = config.sops.templates.postfix-sasl-passwords.path;
       in
       {

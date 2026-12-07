@@ -45,8 +45,9 @@ sops updatekeys hosts/muninn.yaml                            # after changing it
 ```
 
 Run sops from the clone: it finds `.sops.yaml` by looking in the current directory and its parents. The dev shell
-sets `SOPS_AGE_KEY_CMD=yubikey-identities`, which prints the plugged-in YubiKeys' identities (the preferred one
-alone when it's there; override with `YUBIKEY_PREFERRED_SERIAL`). It also has `age`, `age-plugin-yubikey`,
+sets `SOPS_AGE_KEY_CMD=yubikey-identities`, which prints the plugged-in YubiKeys' identities (the preferred one,
+`preferredYubikeySerial` in `modules/den/_variables.nix`, alone when it's there; override with
+`YUBIKEY_PREFERRED_SERIAL`). It also has `age`, `age-plugin-yubikey`,
 `ssh-to-age` and `openssl`. magnanix's dev shell has the same `sops` setup.
 
 Changes take effect once they're pushed and locked:

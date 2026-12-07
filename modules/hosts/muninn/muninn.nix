@@ -19,7 +19,8 @@
 { den, ... }:
 let
   hostName = "muninn";
-  certbotOwners = "alberth@matos.cc";
+  certbotOwners = (import ../../den/_variables.nix).primaryEmail;
+  lanInterface = "enp0s31f6";
 in
 {
   # Den sets nixpkgs.hostPlatform from this key; it matches the x86_64-linux in
@@ -69,22 +70,18 @@ in
 
       # The LAN NIC and Tailscale: where the SMTP relay's port 25 is open.
       local.mail.relay.interfaces = [
-        "enp0s31f6"
+        lanInterface
         "tailscale0"
       ];
 
       # The LAN NIC and Tailscale: where NTP's UDP port 123 is open.
       local.ntp.server.interfaces = [
-        "enp0s31f6"
+        lanInterface
         "tailscale0"
       ];
 
       local.certbot = {
-        email = "${certbotOwners}";
-        fqdns = [
-          "${hostName}.home.matos.cc"
-          "${hostName}.ts.matos.cc"
-        ];
+        email = certbotOwners;
       };
     };
   };

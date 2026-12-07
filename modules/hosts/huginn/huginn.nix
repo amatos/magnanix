@@ -22,7 +22,7 @@
 { den, ... }:
 let
   hostName = "huginn";
-  certbotOwners = "alberth@matos.cc";
+  certbotOwners = (import ../../den/_variables.nix).primaryEmail;
   lanInterface = "enp0s31f6";
 in
 {
@@ -80,11 +80,7 @@ in
       ];
 
       local.certbot = {
-        email = "${certbotOwners}";
-        fqdns = [
-          "${hostName}.home.matos.cc"
-          "${hostName}.ts.matos.cc"
-        ];
+        email = certbotOwners;
       };
     };
   };

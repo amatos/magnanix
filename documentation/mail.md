@@ -11,7 +11,7 @@ network. Reading mail is covered in [Thunderbird](thunderbird.md).
   (`ts.matos.cc` only holds the records generated from Tailscale, so it has no `smtp` names); the `tailscale`
   aspect makes the switch by setting `local.mail.relayHosts`. Mail goes to port 25 without authentication, using
   STARTTLS when the relay offers it.
-- **Addresses:** every sender address is rewritten to `alberth@matos.cc`, and local mail for `root` (and
+- **Addresses:** every sender address is rewritten to `primaryEmail` (set in `modules/den/_variables.nix`), and local mail for `root` (and
   `postmaster`) is forwarded there.
 - **NixOS** runs Postfix from `services.postfix`, with no `smtpd` on port 25 (except on the relay). `enableSmtp = false`
   also drops the outgoing `smtp` transport from `master.cf` in nixpkgs, so the aspect adds it back. It installs GNU
@@ -25,7 +25,7 @@ On NixOS, `journalctl -u postfix` shows why a message is stuck. `connect to tran
 or directory` with `status=deferred (mail transport unavailable)` means `master.cf` has no `smtp` transport (see
 NixOS above). Once the host is switched to a fixed config, `sudo postqueue -f` sends the deferred mail.
 
-To send from a script, pipe the body to `mail`; `root` is forwarded to `alberth@matos.cc`:
+To send from a script, pipe the body to `mail`; `root` is forwarded to `primaryEmail`:
 
 ```sh
 out=$(some-job 2>&1); status=$?
@@ -42,18 +42,18 @@ to the App Store. On NixOS, log in to the tailnet once with `sudo tailscale up`.
 
 `den.aspects.mail.relay` (in `mail.nix`) turns the host's own Postfix into a relay, on muninn and huginn:
 
-- **Accepts** mail without authentication from the LAN (`10.0.4.0/22`), the tailnet (`100.64.0.0/10`,
+- **Accepts** mail without authentication from the LAN (`lanSubnet` in `modules/den/_variables.nix`, `10.0.4.0/22`), the tailnet (`100.64.0.0/10`,
   `fd7a:115c:a1e0::/48`) and the host itself, and relays it for no one else. It listens on port 25 (STARTTLS
   optional) and on port 465 (implicit TLS required). Both ports are open only on the interfaces in
   `local.mail.relay.interfaces`, set in the relay host's file.
-- **Rewrites** the envelope sender and `From:` header of everything it relays to `alberth@matos.cc`, including mail
+- **Rewrites** the envelope sender and `From:` header of everything it relays to `primaryEmail`, including mail
   from devices like the printer, router and NAS, because Fastmail only accepts senders that are the account's
   identities.
 - **Sends** everything, its own mail included, to `smtp.fastmail.com:465` with implicit TLS, checking Fastmail's
-  certificate, and logs in as `alberth@matos.cc` with an app password. It has no fallback relay of its own: if
+  certificate, and logs in as `primaryEmail` with an app password. It has no fallback relay of its own: if
   Fastmail can't be reached, mail waits in its queue instead of bouncing between the two relays.
 - **Uses its own `<host>.home.matos.cc` certificate for TLS** on both ports, so the host must include `certbot`
-  with that name in `local.certbot.fqdns`. Clients get it whichever name they connect by. The Nix hosts don't
+  with that name in `local.certbot.fqdns`, which it is by default. Clients get it whichever name they connect by. The Nix hosts don't
   check it, but a device on port 465 that verifies the name has to use `muninn.home.matos.cc` (or
   `huginn.home.matos.cc`). Until certbot has issued the certificate, port 25 accepts
   mail without TLS (and logs a warning), and port 465 fails.

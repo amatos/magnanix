@@ -26,12 +26,13 @@
 # Test: `chronyc tracking` and `chronyc clients` on the server; on a NixOS
 # client, `timedatectl timesync-status`; from a Mac, `sntp muninn.home.matos.cc`.
 let
+  inherit (import ../den/_variables.nix) lanSubnet;
   servers = import ../den/_home-servers.nix;
   port = 123;
 
   # Clients the server answers: the LAN and the tailnet.
   ntpClients = [
-    "10.0.4.0/22"
+    lanSubnet
     "100.64.0.0/10" # Tailscale IPv4
     "fd7a:115c:a1e0::/48" # Tailscale IPv6
   ];
