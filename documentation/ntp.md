@@ -32,7 +32,7 @@ To check a client: `timedatectl timesync-status` on NixOS, `sntp muninn.home.mat
 
 - **Syncs** from `local.ntp.upstreamServers` (the NixOS pool), not from `networking.timeServers`, which the client
   aspect puts the host itself at the top of. chrony turns timesyncd off.
-- **Answers** the LAN (`10.0.4.0/22`) and the tailnet (`100.64.0.0/10`, `fd7a:115c:a1e0::/48`), the same clients
+- **Answers** the LAN (`lanSubnet`, `10.0.4.0/22`) and the tailnet (`100.64.0.0/10`, `fd7a:115c:a1e0::/48`), the same clients
   as the [mail relay](mail.md#the-relay).
 - **Opens** UDP port 123 only on the interfaces in `local.ntp.server.interfaces`, set in the server host's file.
   On muninn those are `enp0s31f6` (the LAN) and `tailscale0`.

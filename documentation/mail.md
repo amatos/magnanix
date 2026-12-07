@@ -42,7 +42,7 @@ to the App Store. On NixOS, log in to the tailnet once with `sudo tailscale up`.
 
 `den.aspects.mail.relay` (in `mail.nix`) turns the host's own Postfix into a relay, on muninn and huginn:
 
-- **Accepts** mail without authentication from the LAN (`10.0.4.0/22`), the tailnet (`100.64.0.0/10`,
+- **Accepts** mail without authentication from the LAN (`lanSubnet` in `modules/den/_variables.nix`, `10.0.4.0/22`), the tailnet (`100.64.0.0/10`,
   `fd7a:115c:a1e0::/48`) and the host itself, and relays it for no one else. It listens on port 25 (STARTTLS
   optional) and on port 465 (implicit TLS required). Both ports are open only on the interfaces in
   `local.mail.relay.interfaces`, set in the relay host's file.
@@ -53,7 +53,7 @@ to the App Store. On NixOS, log in to the tailnet once with `sudo tailscale up`.
   certificate, and logs in as `primaryEmail` with an app password. It has no fallback relay of its own: if
   Fastmail can't be reached, mail waits in its queue instead of bouncing between the two relays.
 - **Uses its own `<host>.home.matos.cc` certificate for TLS** on both ports, so the host must include `certbot`
-  with that name in `local.certbot.fqdns`. Clients get it whichever name they connect by. The Nix hosts don't
+  with that name in `local.certbot.fqdns`, which it is by default. Clients get it whichever name they connect by. The Nix hosts don't
   check it, but a device on port 465 that verifies the name has to use `muninn.home.matos.cc` (or
   `huginn.home.matos.cc`). Until certbot has issued the certificate, port 25 accepts
   mail without TLS (and logs a warning), and port 465 fails.
