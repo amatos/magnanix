@@ -39,7 +39,8 @@
 # Test: printf 'Subject: test\n\ntest\n' | sendmail root; then `mailq` should be
 # empty. See documentation/mail.md.
 let
-  address = "alberth@matos.cc";
+  inherit (import ../den/_variables.nix) primaryEmail;
+  address = primaryEmail;
   relayPort = 25;
 
   servers = import ../den/_home-servers.nix;
@@ -48,7 +49,7 @@ let
   # logs in as. Its app password is `fastmail_smtp_password` in the relay host's
   # secrets file (secrets/hosts/<host>.yaml).
   fastmail = "[smtp.fastmail.com]:465";
-  fastmailUser = "alberth@matos.cc";
+  fastmailUser = primaryEmail;
 
   # Clients the relay accepts mail from: itself, the LAN, and the tailnet.
   relayClients = [

@@ -6,7 +6,7 @@ open ports to prove it owns a name. A host lists its names in its `darwin` or `n
 
 ```nix
 local.certbot = {
-  email = "alberth@matos.cc";   # required when fqdns isn't empty
+  email = (import ../../den/_variables.nix).primaryEmail;   # required when fqdns isn't empty
   fqdns = [ "muninn.home.matos.cc" "muninn.ts.matos.cc" ];
 };
 ```

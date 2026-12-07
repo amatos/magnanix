@@ -22,7 +22,7 @@
 let
   computerName = "Magnus";
   hostName = lib.toLower computerName;
-  certbotOwners = "alberth@matos.cc";
+  certbotOwners = (import ../../den/_variables.nix).primaryEmail;
 in
 {
   den.hosts.aarch64-darwin.magnus = {
@@ -119,7 +119,7 @@ in
       networking.computerName = computerName;
 
       local.certbot = {
-        email = "${certbotOwners}";
+        email = certbotOwners;
         fqdns = [
           "${hostName}.home.matos.cc"
           "${hostName}.ts.matos.cc"

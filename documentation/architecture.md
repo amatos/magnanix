@@ -22,7 +22,8 @@ pkgs/                          the darwintron-vm / nixostron-vm scripts, the Uni
 modules/
 ├── den/                       the framework and what every host shares: base, Determinate Nix, sops-nix, Homebrew,
 │                              Home Manager integration, disko, magnanix.repoDir and magnanix.draculaPro options,
-│                              _versions.nix (the branch each core input tracks) and channels.nix (stable hosts)
+│                              _versions.nix (the branch each core input tracks), _variables.nix (shared values
+│                              such as primaryEmail) and channels.nix (stable hosts)
 ├── flake/outputs.nix          the flake's outputs: configurations, nh wrappers, checks, dev shell, formatter
 ├── packages/                  opt-in aspects that hosts, users or `base` include, one feature per file
 │   ├── appstore/              Mac App Store apps, one aspect per app or group of apps
@@ -98,7 +99,7 @@ A user's aspect carries a `meta` attribute set. It is defined in a `let` binding
 | ---------------- | ------------------------------------------------------------------------------------- |
 | `username`       | the account name                                                                      |
 | `fullName`       | display name for the OS account and git's `user.name`                                 |
-| `email`          | primary email address and git's `user.email`                                          |
+| `email`          | the user's email address and git's `user.email`                                       |
 | `authorizedKeys` | SSH public keys allowed to log in (all hosts)                                         |
 | `gpgKey`         | long GPG key ID; sets `default-key` and git's signing key (optional)                  |
 | `gpgFingerprint` | full 40-character fingerprint of the key                                              |
@@ -198,6 +199,19 @@ Determinate's flake declares them that way and `nix` has to match the Determinat
 
 `stateVersion` is deliberately not in `_versions.nix`: it is set per host and per user at install time and does
 not change when the channels do.
+
+## Shared variables
+
+Values that several hosts or aspects need, but that belong to the setup rather than to a user, are set once in
+`modules/den/_variables.nix` and read with `import` (relative to the reader, e.g. `import ../den/_variables.nix`).
+Like `_versions.nix`, it starts with `_`, so import-tree does not load it as a module.
+
+| Variable       | Used by                                                                                 |
+| -------------- | --------------------------------------------------------------------------------------- |
+| `primaryEmail` | `mail` (sender rewrite, root forward, relays' Fastmail login) and `local.certbot.email` |
+
+A user's own identity stays in their `meta` (above), even where it currently matches: `primaryEmail` and
+`alberth`'s `meta.email` are the same address today, but changing the primary user doesn't change who alberth is.
 
 ## Formatting
 

@@ -19,7 +19,7 @@
 { den, ... }:
 let
   hostName = "muninn";
-  certbotOwners = "alberth@matos.cc";
+  certbotOwners = (import ../../den/_variables.nix).primaryEmail;
 in
 {
   # Den sets nixpkgs.hostPlatform from this key; it matches the x86_64-linux in
@@ -80,7 +80,7 @@ in
       ];
 
       local.certbot = {
-        email = "${certbotOwners}";
+        email = certbotOwners;
         fqdns = [
           "${hostName}.home.matos.cc"
           "${hostName}.ts.matos.cc"
