@@ -14,8 +14,9 @@
 #   muninn.ts.matos.cc and huginn.ts.matos.cc.
 # - Rewrites every sender address (envelope and From header) to `address`, and
 #   forwards local mail for root/postmaster there instead of an unread mailbox.
-# - NixOS runs its own send-only Postfix (no smtpd listening). macOS keeps
-#   Apple's Postfix: activation sets only the keys below in /etc/postfix/main.cf
+# - NixOS runs its own send-only Postfix (no smtpd listening), and installs GNU
+#   mailutils for `mail -s` (s-nail is no longer in nixpkgs). macOS keeps
+#   Apple's Postfix and its own /usr/bin/mail: activation sets only the keys below in /etc/postfix/main.cf
 #   with `postconf -e`. A macOS update can reset main.cf; the next switch puts
 #   them back.
 #
@@ -80,11 +81,20 @@ in
       };
 
     nixos =
-      { config, lib, ... }:
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
       let
         relays = relayhostsFor config.local.mail.relayHosts;
       in
       {
+        # `mail -s "subject" root` for scripts. It submits through Postfix's
+        # sendmail wrapper (nixpkgs' system-sendmail).
+        environment.systemPackages = [ pkgs.mailutils ];
+
         services.postfix = {
           enable = true;
           rootAlias = address;
