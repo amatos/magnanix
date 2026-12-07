@@ -29,7 +29,9 @@ repo="$(git rev-parse --show-toplevel)"
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/darwintron-vm"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-age_key="$HOME/.config/sops-nix/key.txt"
+# sops decrypts the bootstrap keys with alberth's age key, not a YubiKey.
+export SOPS_AGE_KEY_FILE="$HOME/.config/sops-nix/key.txt"
+unset SOPS_AGE_KEY_CMD
 
 log() { printf '> %s\n' "$*" >&2; }
 die() {
@@ -46,9 +48,9 @@ use_storage() {
   storage="$(nix flake prefetch --json "github:amatos/secrets/$rev" | jq -r .storePath)"
 }
 
-# Decrypts bootstrap/darwintron/<name> to $work/<name>.
+# Decrypts <name> from bootstrap/darwintron.yaml to $work/<name>.
 secret() {
-  (umask 077 && age -d -i "$age_key" "$storage/bootstrap/darwintron/$1.enc" >"$work/$1")
+  (umask 077 && sops decrypt --extract "[\"$1\"]" "$storage/bootstrap/darwintron.yaml" >"$work/$1")
 }
 
 # A private key's public half, `ssh-ed25519 <key>` without a comment.
@@ -116,8 +118,9 @@ shut_down() {
 }
 
 expected_recipient() {
-  # Reads the checked-out registry so a ref with different keys fails here, not mid-switch.
-  nix eval --raw --file "$work/src/modules/den/_secrets-registry.nix" "aliases.$1"
+  # Reads .sops.yaml from the storage the ref pins, so a ref with different keys fails
+  # here, not mid-switch.
+  grep -F "&$1 " "$storage/.sops.yaml" | awk '{print $NF}'
 }
 
 inject_keys() {
@@ -132,18 +135,18 @@ inject_keys() {
 }
 
 check_keys() {
-  local host_pub user_age
-  host_pub="$(guest "$user" 'sudo ssh-keygen -y -f /etc/ssh/ssh_host_ed25519_key' | awk '{print $1, $2}')"
+  local host_age user_age
+  host_age="$(guest "$user" 'sudo ssh-keygen -y -f /etc/ssh/ssh_host_ed25519_key' | ssh-to-age)"
   user_age="$(guest "$user" 'cat ~/.config/sops-nix/key.txt' | age-keygen -y)"
-  [ "$host_pub" = "$(expected_recipient host_darwintron)" ] ||
-    die "the guest's host key is not host_darwintron in the secrets registry"
+  [ "$host_age" = "$(expected_recipient host_darwintron)" ] ||
+    die "the guest's host key is not host_darwintron in .sops.yaml"
   [ "$user_age" = "$(expected_recipient ephemeral_darwintron)" ] ||
-    die "the guest's user key is not ephemeral_darwintron in the secrets registry"
-  log "keys match the secrets registry"
+    die "the guest's user key is not ephemeral_darwintron in .sops.yaml"
+  log "keys match .sops.yaml"
 }
 
 remove_keys() {
-  # Decrypted secrets live on nix-secrets' RAM disks, so they don't reach the saved image.
+  # Decrypted secrets live on sops-nix's RAM disks, so they don't reach the saved image.
   # macOS generates a new, unrelated host key the next time sshd starts.
   log "removing keys"
   guest "$user" 'rm -f ~/.config/sops-nix/key.txt; sudo rm -f /etc/ssh/ssh_host_ed25519_key /etc/ssh/ssh_host_ed25519_key.pub'
@@ -189,8 +192,8 @@ check_canaries() {
   # Both are decrypted by launchd jobs, which may still be running just after a boot.
   local system_value home_value _
   for _ in $(seq 1 30); do
-    system_value="$(guest "$user" 'sudo cat /run/nix-secrets/secrets/hosts/darwintron/canary' 2>/dev/null || true)"
-    home_value="$(guest "$user" 'cat ~/.local/share/nix-secrets/secrets/users/ephemeral/canary' 2>/dev/null || true)"
+    system_value="$(guest "$user" 'sudo cat /run/secrets/canary' 2>/dev/null || true)"
+    home_value="$(guest "$user" 'cat ~/.config/sops-nix/secrets/canary' 2>/dev/null || true)"
     if [ "$system_value" = "darwintron-system-canary" ] && [ "$home_value" = "ephemeral-home-canary" ]; then
       log "both canaries decrypted"
       return 0

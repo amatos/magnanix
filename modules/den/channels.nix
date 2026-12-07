@@ -21,7 +21,7 @@
 #   `nixostron-vm test <ref> --stable` boots one.
 # - Only nixos hosts: magnus is the only darwin host and stays on unstable, so
 #   there is no stable nix-darwin input. Setting "stable" on a darwin host fails.
-# - Other inputs (sops-nix, disko, nix-secrets, rex, lazyvim-nix, determinate)
+# - Other inputs (sops-nix, disko, rex, lazyvim-nix, determinate)
 #   still follow the unstable `nixpkgs`. Their modules use the host's packages;
 #   anything they build themselves comes from unstable.
 { inputs, lib, ... }:

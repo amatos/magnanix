@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# Tests for pkgs/unifi-he-tunnel.sh, with ssh, age and yubikey-identities stubbed.
+# Tests for pkgs/unifi-he-tunnel.sh, with ssh and sops stubbed.
 
 # `run !` (a command that must fail mid-test) needs bats 1.5
 bats_require_minimum_version 1.5.0
@@ -9,7 +9,7 @@ setup() {
   stubs="$BATS_TEST_TMPDIR/bin"
   mkdir -p "$stubs"
   export CALLS="$BATS_TEST_TMPDIR/calls"
-  export AGE_OUTPUT='HE_USER="user"
+  export SOPS_OUTPUT='HE_USER="user"
 HE_KEY="key"
 HE_TUNNEL_ID="123"'
 
@@ -21,23 +21,19 @@ if [ "\$1" = -n ]; then stdin=; shift; fi
 printf 'ssh %s :: %s\n' "\$1" "\$2" >>"\$CALLS"
 if [ -n "\$stdin" ]; then sed 's/^/  stdin: /' >>"\$CALLS"; fi
 EOF
-  cat >"$stubs/age" <<EOF
+  cat >"$stubs/sops" <<EOF
 #!$BASH
-printf 'age %s\n' "\$*" >>"\$CALLS"
-[ -n "\${AGE_FAIL:-}" ] && exit 1
-printf '%s\n' "\$AGE_OUTPUT"
-EOF
-  cat >"$stubs/yubikey-identities" <<EOF
-#!$BASH
-echo AGE-PLUGIN-YUBIKEY-FAKE
+printf 'sops %s SOPS_AGE_KEY_CMD=%s\n' "\$*" "\$SOPS_AGE_KEY_CMD" >>"\$CALLS"
+[ -n "\${SOPS_FAIL:-}" ] && exit 1
+printf '%s\n' "\$SOPS_OUTPUT"
 EOF
   chmod +x "$stubs"/*
   export PATH="$stubs:$PATH"
 
   export HE_TUNNEL_FILES="$BATS_TEST_DIRNAME/unifi-he-tunnel"
-  export HE_TUNNEL_SECRET="$BATS_TEST_TMPDIR/he_tunnel_env.enc"
+  export HE_TUNNEL_SECRET="$BATS_TEST_TMPDIR/unifi.yaml"
   echo encrypted >"$HE_TUNNEL_SECRET"
-  unset UNIFI_HOST
+  unset UNIFI_HOST SOPS_AGE_KEY_CMD
 }
 
 run_script() {
@@ -47,7 +43,7 @@ run_script() {
 @test "deploy copies the env, script and units, then starts the timer" {
   run_script deploy
   [ "$status" -eq 0 ]
-  grep -qF "age --decrypt --identity" "$CALLS"
+  grep -qF "sops decrypt --extract [\"he_tunnel_env\"] $HE_TUNNEL_SECRET SOPS_AGE_KEY_CMD=yubikey-identities" "$CALLS"
   grep -qF "ssh root@unifi :: umask 077 && cat >/data/scripts/he-ipv6.env" "$CALLS"
   grep -qF '  stdin: HE_KEY="key"' "$CALLS"
   grep -qF "cat >/data/scripts/he-ipv6.sh && chmod 700" "$CALLS"
@@ -77,14 +73,14 @@ run_script() {
 }
 
 @test "deploy stops before ssh when decryption fails" {
-  AGE_FAIL=1 run_script deploy
+  SOPS_FAIL=1 run_script deploy
   [ "$status" -ne 0 ]
   [[ $output == *"could not decrypt"* ]]
   run ! grep -q '^ssh' "$CALLS"
 }
 
 @test "deploy stops before ssh when a variable is missing from the secret" {
-  AGE_OUTPUT='HE_USER="user"
+  SOPS_OUTPUT='HE_USER="user"
 HE_KEY="key"' run_script deploy
   [ "$status" -ne 0 ]
   [[ $output == *"no HE_TUNNEL_ID"* ]]

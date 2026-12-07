@@ -435,27 +435,6 @@
         "type": "github"
       }
     },
-    "nix-secrets": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795898409,
-        "narHash": "sha256-zb89IzqKLLM2nHdRsIXW/0r1jHwyKSeUR7PSiXYN+Oo=",
-        "owner": "unnamed-systems",
-        "repo": "nix-secrets",
-        "rev": "d6940414c656e088a53dddde2f3d8cdee388d84b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "unnamed-systems",
-        "ref": "v0.8.1",
-        "repo": "nix-secrets",
-        "type": "github"
-      }
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1794872590,
@@ -565,7 +544,6 @@
         "lazyvim-nix": "lazyvim-nix",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
-        "nix-secrets": "nix-secrets",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-stable": "nixpkgs-stable",
         "rex": "rex",

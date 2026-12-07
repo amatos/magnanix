@@ -18,11 +18,13 @@
 # - atticPublicKey: the server's `magnanix` cache signing key, as printed by
 #   `attic cache info magnanix` on it. Each server's cache has its own key.
 #   null until the cache is created: clients then leave that cache out.
-# - pushTokenName: the push token's secret, hosts/<pushing host>/<name>, one
-#   per server (each atticd signs its own tokens).
+# - pushTokenName: the push token's key in the pushing host's secrets file
+#   (hosts/<host>.yaml in amatos/secrets), one per server (each atticd signs
+#   its own tokens).
 # - publicHostKey: /etc/ssh/ssh_host_ed25519_key.pub, base64-encoded
 #   (`printf %s "ssh-ed25519 AAAA..." | base64`), pinned for remote builds.
-#   The same key is the host's `host_<name>` in ./_secrets-registry.nix.
+#   The same key, as age (`ssh-to-age`), is the host's `host_<name>` in
+#   .sops.yaml in amatos/secrets.
 let
   lan = name: "${name}.home.matos.cc";
   ts = name: "${name}.ts.matos.cc";

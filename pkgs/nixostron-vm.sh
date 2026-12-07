@@ -70,22 +70,17 @@ use_storage() {
   storage="$(nix flake prefetch --json "github:amatos/secrets/$rev" | jq -r .storePath)"
 }
 
-# The age identity to decrypt the bootstrap keys with: the user's own key
-# (alberth_magnus, alberth_muninn) if there is one, otherwise the plugged-in YubiKeys.
-identity() {
-  if [ ! -f "$work/identity" ]; then
-    if [ -f "$HOME/.config/sops-nix/key.txt" ]; then
-      ln -s "$HOME/.config/sops-nix/key.txt" "$work/identity"
-    else
-      (umask 077 && yubikey-identities >"$work/identity")
-    fi
-  fi
-  echo "$work/identity"
-}
+# sops decrypts the bootstrap keys with the user's own age key (alberth_magnus,
+# alberth_muninn) if there is one, otherwise with the dev shell's SOPS_AGE_KEY_CMD,
+# i.e. a plugged-in YubiKey.
+if [ -f "$HOME/.config/sops-nix/key.txt" ]; then
+  export SOPS_AGE_KEY_FILE="$HOME/.config/sops-nix/key.txt"
+  unset SOPS_AGE_KEY_CMD
+fi
 
-# Decrypts bootstrap/nixostron/<name> to $work/<name>.
+# Decrypts <name> from bootstrap/nixostron.yaml to $work/<name>.
 secret() {
-  (umask 077 && age -d -i "$(identity)" "$storage/bootstrap/nixostron/$1.enc" >"$work/$1")
+  (umask 077 && sops decrypt --extract "[\"$1\"]" "$storage/bootstrap/nixostron.yaml" >"$work/$1")
 }
 
 # A private key's public half, `ssh-ed25519 <key>` without a comment.
@@ -125,18 +120,20 @@ wait_for_ssh() {
 # --- Checks (both backends) -------------------------------------------------------
 
 expected_recipient() {
-  # Reads the checked-out registry so a ref with different keys fails here, not mid-switch.
-  nix eval --raw --file "$work/src/modules/den/_secrets-registry.nix" "aliases.$1"
+  # Reads .sops.yaml from the storage the ref pins, so a ref with different keys fails
+  # here, not mid-switch.
+  grep -F "&$1 " "$storage/.sops.yaml" | awk '{print $NF}'
 }
 
 check_keys() {
-  local user_age
+  local host_age user_age
+  host_age="$(ssh-to-age <"$work/host_key_pub")"
   user_age="$(age-keygen -y "$work/user_key")"
-  [ "$(cat "$work/host_key_pub")" = "$(expected_recipient host_nixostron)" ] ||
-    die "the bootstrap host key is not host_nixostron in the secrets registry"
+  [ "$host_age" = "$(expected_recipient host_nixostron)" ] ||
+    die "the bootstrap host key is not host_nixostron in .sops.yaml"
   [ "$user_age" = "$(expected_recipient ephemeral_nixostron)" ] ||
-    die "the bootstrap user key is not ephemeral_nixostron in the secrets registry"
-  log "keys match the secrets registry"
+    die "the bootstrap user key is not ephemeral_nixostron in .sops.yaml"
+  log "keys match .sops.yaml"
 }
 
 # The `nixostron-keys` activation script installs host_key_pub as the host's .pub.
@@ -151,8 +148,8 @@ check_canaries() {
   # The Home Manager one is decrypted by a user service, which starts with the session.
   local system_value home_value _
   for _ in $(seq 1 30); do
-    system_value="$(guest "$user" 'sudo cat /run/nix-secrets/secrets/hosts/nixostron/canary' 2>/dev/null || true)"
-    home_value="$(guest "$user" 'cat ~/.local/share/nix-secrets/secrets/users/ephemeral/canary' 2>/dev/null || true)"
+    system_value="$(guest "$user" 'sudo cat /run/secrets/canary' 2>/dev/null || true)"
+    home_value="$(guest "$user" 'cat ~/.config/sops-nix/secrets/canary' 2>/dev/null || true)"
     if [ "$system_value" = "nixostron-system-canary" ] && [ "$home_value" = "ephemeral-home-canary" ]; then
       log "both canaries decrypted"
       return 0

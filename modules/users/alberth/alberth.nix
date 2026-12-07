@@ -14,12 +14,13 @@
 # - ~/.ssh/authorized_keys is a real file (mode 600), not a store symlink,
 #   because sshd's StrictModes rejects the group-writable store.
 # - PAGER and MANPAGER are bat (see documentation/shells.md).
-# - NixOS password: the nix-secrets secret `common/alberth_password` (a yescrypt hash).
+# - NixOS password: `alberth_password` (a yescrypt hash) in common/alberth_password.yaml
+#   in the `secrets` input.
 #   It always wins over `passwd`. macOS passwords are never managed here.
 # - Heavier sets are opt-in per host, from den.aspects.<host>.provides.alberth:
 #   alberth.dev (language toolchains, gh), alberth.macDesktop (Dock, Mac apps)
 #   and alberth.mail.
-{ den, ... }:
+{ den, inputs, ... }:
 let
   # Defined here (rather than read back through `config`) so the same values can
   # be used both as aspect metadata and inside this aspect's own definitions,
@@ -165,14 +166,14 @@ in
       { config, ... }:
       {
         # Login password, the same on every NixOS host: a yescrypt hash
-        # (`mkpasswd -m yescrypt`) under `alberth_password` in secrets/common.yaml.
+        # (`mkpasswd -m yescrypt`) under `alberth_password` in common/alberth_password.yaml.
         # neededForUsers decrypts it before the user accounts are created. base sets
         # users.mutableUsers = false, so this password wins over `passwd` changes.
         #
         # Never manage this password on macOS: nix-darwin has no password option, and
         # changing it with `dscl` breaks the login keychain and the FileVault token.
-        security.nix-secrets.secrets."common/alberth_password" = {
-          enable = true;
+        sops.secrets.alberth_password = {
+          sopsFile = "${inputs.secrets}/common/alberth_password.yaml";
           neededForUsers = true;
         };
 
@@ -183,7 +184,7 @@ in
             "tty"
           ];
 
-          hashedPasswordFile = config.security.nix-secrets.secrets."common/alberth_password".path;
+          hashedPasswordFile = config.sops.secrets.alberth_password.path;
         };
       };
   };

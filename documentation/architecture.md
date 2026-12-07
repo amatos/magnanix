@@ -16,12 +16,11 @@ flake.lock                     pinned inputs
 .githooks/pre-commit           formatting and flake.nix up-to-date checks (enabled by the dev shell)
 .github/workflows/             CI and the weekly flake input update PR (see ci.md, applying.md)
 .github/actions/attic-cache/   composite action that joins Tailscale and sets up the Attic cache for CI
-.sops.yaml, secrets/           the old sops-nix secrets, unused; kept until the nix-secrets cleanup
 documentation/                 this documentation, plus CICD_PLAN.md, TAILSCALE_SETUP.md and the tailnet ACL policy
 pkgs/                          the darwintron-vm / nixostron-vm scripts, the UniFi HE tunnel files
                                (unifi-he-tunnel.md) and locally packaged software
 modules/
-├── den/                       the framework and what every host shares: base, Determinate Nix, nix-secrets, Homebrew,
+├── den/                       the framework and what every host shares: base, Determinate Nix, sops-nix, Homebrew,
 │                              Home Manager integration, disko, magnanix.repoDir and magnanix.draculaPro options,
 │                              _versions.nix (the branch each core input tracks) and channels.nix (stable hosts)
 ├── flake/outputs.nix          the flake's outputs: configurations, nh wrappers, checks, dev shell, formatter
@@ -41,7 +40,7 @@ Every `.nix` file starts with a header naming the aspect(s) it defines, the plat
 (`nixos`, `darwin`, `home-manager`) and what it is for, followed by notes on anything that differs from the
 defaults. Read the header first when you need to know what a file does or why something is set.
 
-The `base`, `determinate`, `nix-secrets`, `sops` (unused, until the cleanup) and `macos.homebrew` aspects are added
+The `base`, `determinate`, `sops` and `macos.homebrew` aspects are added
 to every host through `den.default.includes`.
 Per-host settings go in `den.aspects.<host>`, and per-user settings in `den.aspects.<user>` (its `homeManager`
 attribute is the user's Home Manager configuration).
@@ -173,8 +172,8 @@ can be stable; magnus is the only darwin host, so there is no stable nix-darwin 
 
 Aspects shared by both channels (`base`, openssh, certbot, tailscale, ...) must evaluate on both: an option that only
 exists on unstable breaks the servers. CI evaluates every host, and `nixostron-vm test <ref> --stable` boots one
-(see [Testing VMs](testing-vms.md#testing-changes-on-nixostron)). Other inputs (sops-nix, disko, nix-secrets, rex,
-lazyvim-nix, determinate) follow the unstable `nixpkgs` on every host; their modules use the host's own packages.
+(see [Testing VMs](testing-vms.md#testing-changes-on-nixostron)). Other inputs (sops-nix, disko, rex, lazyvim-nix,
+determinate) follow the unstable `nixpkgs` on every host; their modules use the host's own packages.
 
 The branch or tag of each core input is set in one place, `modules/den/_versions.nix`:
 

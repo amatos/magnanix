@@ -24,8 +24,8 @@ it paired with and would need re-pairing after every renewal.
   renewal, a hook copies the certificate and key to `/etc/letsencrypt-certs/<name>/`, owned by the primary user on
   macOS and readable by the `cert-readers` group (every normal user) on NixOS. Point services at those copies.
 
-The LuaDNS credentials are `certbot_luadns` in `secrets/common.yaml`: an INI file with `dns_luadns_email` and
-`dns_luadns_token`. A host using certbot must be a recipient of `common.yaml`.
+The LuaDNS credentials are `certbot_luadns` in `common/certbot_luadns.yaml` in `amatos/secrets`: an INI file with
+`dns_luadns_email` and `dns_luadns_token`. A host using certbot must be a recipient of that file in `.sops.yaml`.
 
 To request a certificate by hand instead (it is only copied to `/etc/letsencrypt-certs` from its first renewal):
 

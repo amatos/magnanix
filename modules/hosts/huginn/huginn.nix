@@ -17,7 +17,8 @@
 #   relay serves huginn.home's.
 # - Its Attic cache is separate from muninn's (own signing key and tokens);
 #   every pushing host pushes to both.
-# - Secrets: the host key is `host_huginn` in the secrets registry.
+# - Secrets: hosts/huginn.yaml in amatos/secrets; the host key is `host_huginn`
+#   in its .sops.yaml.
 { den, ... }:
 let
   hostName = "huginn";
@@ -42,7 +43,7 @@ in
       den.aspects.tailscale
 
       # Headless server: SSH (keys only) is the way in. It also creates
-      # /etc/ssh/ssh_host_ed25519_key, the key nix-secrets decrypts system secrets with.
+      # /etc/ssh/ssh_host_ed25519_key, the key sops-nix decrypts system secrets with.
       den.aspects.openssh
 
       # Second binary cache, and push what huginn builds to both

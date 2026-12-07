@@ -4,8 +4,8 @@
 # public IPv4. Deployed by `unifi-he-tunnel deploy` from magnanix.
 #
 # HE_USER, HE_KEY and HE_TUNNEL_ID come from the unit's EnvironmentFile,
-# /data/scripts/he-ipv6.env, decrypted from the nix-secrets secret
-# `hosts/unifi/he_tunnel_env`. Never put them in this file.
+# /data/scripts/he-ipv6.env, decrypted from `he_tunnel_env` in hosts/unifi.yaml
+# in amatos/secrets. Never put them in this file.
 
 : "${HE_USER:?HE_USER is not set (EnvironmentFile /data/scripts/he-ipv6.env)}"
 : "${HE_KEY:?HE_KEY is not set (EnvironmentFile /data/scripts/he-ipv6.env)}"

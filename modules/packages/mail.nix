@@ -27,7 +27,7 @@
 #   only accepts senders that are the account's identities (printers, routers
 #   and NAS boxes send as anything).
 # - Sends to smtp.fastmail.com:465, verifying its certificate, logging in with
-#   the app password, the nix-secrets secret `hosts/<host>/fastmail_smtp_password`.
+#   the app password `fastmail_smtp_password` from the host's secrets file.
 # - Has no fallback relay of its own: if Fastmail can't be reached, mail waits
 #   in its queue rather than bouncing between the two relays.
 # - Needs the `certbot` aspect with <host>.home.matos.cc among its FQDNs: it
@@ -139,9 +139,7 @@ in
         # smtp2.home, the .ts names). Clients don't verify it
         # (smtp_tls_security_level = may), so any of its names will do.
         certDir = "/etc/letsencrypt-certs/${config.networking.hostName}.home.matos.cc";
-        passwordSecret = "hosts/${config.networking.hostName}/fastmail_smtp_password";
-        saslTemplate = config.security.nix-secrets.templates.postfix-sasl-passwords;
-        saslPasswords = saslTemplate.path;
+        saslPasswords = config.sops.templates.postfix-sasl-passwords.path;
       in
       {
         options.local.mail.relay.interfaces = lib.mkOption {
@@ -154,18 +152,14 @@ in
         };
 
         config = {
-          security.nix-secrets.secrets.${passwordSecret}.enable = true;
+          sops.secrets.fastmail_smtp_password = { };
           # Postfix's SASL password table. Only root can read it; the smtp client
           # opens it before dropping privileges. `texthash` reads the file as is,
-          # so it needs no `postmap`.
-          security.nix-secrets.templates.postfix-sasl-passwords.content = "${fastmail} ${fastmailUser}:${
-            config.security.nix-secrets.secrets.${passwordSecret}
-          }\n";
-          # Restart when the password or the table's layout changes.
-          systemd.services.postfix.restartTriggers = [
-            saslTemplate.content
-            (config.local.nix-secrets.restartTrigger passwordSecret)
-          ];
+          # so it needs no `postmap`. Postfix restarts when it changes.
+          sops.templates.postfix-sasl-passwords = {
+            content = "${fastmail} ${fastmailUser}:${config.sops.placeholder.fastmail_smtp_password}\n";
+            restartUnits = [ "postfix.service" ];
+          };
 
           services.postfix = {
             enableSmtp = true;

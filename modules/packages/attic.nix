@@ -24,12 +24,12 @@
 #   whose server has no `atticPublicKey` yet is left out of the substituters.
 # - connect-timeout = 5: a host that can't reach the cache loses a few seconds
 #   instead of curl's default 300 s per substitution.
-# - Each server's watcher only starts once amatos/secrets has the host's token
-#   for it (`hosts/<host>/<pushTokenName>`); until then the build prints a
-#   warning and everything else still switches.
+# - Each server's watcher only starts once the host's secrets file
+#   (hosts/<host>.yaml in amatos/secrets) has its token for it
+#   (`<pushTokenName>`); until then the build prints a warning and everything
+#   else still switches.
 # - Creating the cache and tokens is done by hand: see
 #   documentation/binary-cache.md.
-{ inputs, ... }:
 let
   servers = import ../den/_home-servers.nix;
   port = 8080;
@@ -65,10 +65,9 @@ let
       connect-timeout = 5;
     };
 
-  # The nix-secrets secrets holding a host's push token for `server`, and
-  # atticd's environment on the server `hostName`.
-  tokenSecret = hostName: server: "hosts/${hostName}/${server.pushTokenName}";
-  serverEnvSecret = hostName: "hosts/${hostName}/atticd_env";
+  # The secret, in the host's own secrets file, holding its push token for
+  # `server`.
+  tokenSecret = server: server.pushTokenName;
 
   # Where a pushing host also links the watchers' client config, as an
   # XDG_CONFIG_HOME at a fixed path, so `sudo attic push` can use it by hand
@@ -84,14 +83,16 @@ let
       pkgs,
     }:
     let
-      hostName = config.networking.hostName;
-      # nix-secrets fails evaluation when an enabled secret has no file in the
-      # storage, so a server's watcher only exists once its token is there.
-      # Until then every build warns instead, and the rest of the host still
-      # builds and switches.
-      hasToken = server: builtins.pathExists "${inputs.secrets}/${tokenSecret hostName server}.enc";
+      # sops-nix fails the build when a declared secret is missing from its file,
+      # so a server's watcher only exists once its token is there. Until then
+      # every build warns instead, and the rest of the host still builds and
+      # switches. sops leaves the key names in plain text, so a top-level key
+      # starts a line.
+      sopsFile = config.sops.defaultSopsFile;
+      sopsKeys = if builtins.pathExists sopsFile then "\n" + builtins.readFile sopsFile else "";
+      hasToken = server: lib.hasInfix "\n${tokenSecret server}:" sopsKeys;
       withToken = builtins.filter hasToken servers;
-      secretPath = server: config.security.nix-secrets.secrets.${tokenSecret hostName server}.path;
+      secretPath = server: config.sops.secrets.${tokenSecret server}.path;
 
       # The client config, used as the watchers' XDG_CONFIG_HOME, with every
       # server the host has a token for. It reads each token from the secret's
@@ -115,16 +116,16 @@ let
     {
       inherit configHome;
       enable = withToken != [ ];
-      secrets = map (tokenSecret hostName) withToken;
       warnings = map (
         server:
-        "attic.push: no `${tokenSecret hostName server}` in amatos/secrets, so this host doesn't push to ${server.name}'s Attic cache. See \"Pushing to the cache\" in documentation/binary-cache.md."
+        "attic.push: no `${tokenSecret server}` in hosts/${baseNameOf sopsFile} in amatos/secrets, so this host doesn't push to ${server.name}'s Attic cache. See \"Pushing to the cache\" in documentation/binary-cache.md."
       ) (builtins.filter (s: !hasToken s) servers);
 
       # One watcher per server: { name = "attic-watch-store-muninn"; server; command; }.
       watchers = map (server: {
         inherit server;
         name = "attic-watch-store-${server.name}";
+        secret = tokenSecret server;
         command = "${lib.getExe' pkgs.attic-client "attic"} watch-store ${server.name}:${cacheName}";
       }) withToken;
 
@@ -186,8 +187,7 @@ in
 
           # ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64, the key atticd signs its access
           # tokens with. Replacing it invalidates every token issued so far.
-          environmentFile =
-            config.security.nix-secrets.secrets.${serverEnvSecret config.networking.hostName}.path;
+          environmentFile = config.sops.secrets.atticd_env.path;
 
           settings = {
             listen = "[::]:${toString port}";
@@ -212,10 +212,7 @@ in
         # dynamic user, so the default root-only mode works. Don't set
         # owner/group: atticd uses DynamicUser, so there's no `atticd` user for
         # activation to look up, and it fails.
-        security.nix-secrets.secrets.${serverEnvSecret config.networking.hostName}.enable = true;
-        systemd.services.atticd.restartTriggers = [
-          (config.local.nix-secrets.restartTrigger (serverEnvSecret config.networking.hostName))
-        ];
+        sops.secrets.atticd_env.restartUnits = [ "atticd.service" ];
 
         # On SIGTERM atticd waits for open downloads to finish, so with a client
         # mid-substitution it would sit out systemd's default 90 s and be killed
@@ -249,9 +246,10 @@ in
           { inherit (push) warnings; }
 
           (lib.mkIf push.enable {
-            security.nix-secrets.secrets = lib.genAttrs push.secrets (_: {
-              enable = true;
-            });
+            # Each token restarts its own watcher when it changes.
+            sops.secrets = lib.listToAttrs (
+              map (w: lib.nameValuePair w.secret { restartUnits = [ "${w.name}.service" ]; }) push.watchers
+            );
             environment.etc = push.etc;
 
             systemd.services = lib.listToAttrs (
@@ -267,7 +265,6 @@ in
                   ]
                   ++ lib.optional config.services.atticd.enable "atticd.service";
                   environment.XDG_CONFIG_HOME = "${push.configHome}";
-                  restartTriggers = map config.local.nix-secrets.restartTrigger push.secrets;
                   # Keep retrying however long the server is away.
                   startLimitIntervalSec = 0;
                   serviceConfig = {
@@ -301,9 +298,9 @@ in
           { inherit (push) warnings; }
 
           (lib.mkIf push.enable {
-            security.nix-secrets.secrets = lib.genAttrs push.secrets (_: {
-              enable = true;
-            });
+            # nix-darwin's sops-nix has no restartUnits: a changed token is picked
+            # up when its watcher next restarts.
+            sops.secrets = lib.listToAttrs (map (w: lib.nameValuePair w.secret { }) push.watchers);
 
             # Daemons rather than user agents: they run without anyone logged
             # in, and as root they can read the secrets.
