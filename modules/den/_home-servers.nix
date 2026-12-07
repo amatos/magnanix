@@ -26,8 +26,10 @@
 #   The same key, as age (`ssh-to-age`), is the host's `host_<name>` in
 #   .sops.yaml in amatos/secrets.
 let
-  lan = name: "${name}.home.matos.cc";
-  ts = name: "${name}.ts.matos.cc";
+  inherit (import ./_variables.nix) lanDomain tailnetDomain;
+
+  lan = name: "${name}.${lanDomain}";
+  ts = name: "${name}.${tailnetDomain}";
 
   server =
     attrs:
@@ -41,7 +43,7 @@ in
   (server {
     name = "muninn";
     lanAddress = "10.0.4.129";
-    relayLanName = "smtp.home.matos.cc";
+    relayLanName = lan "smtp";
     atticPublicKey = "magnanix:CqwRoN5bzF5FNtDByVxLzNm/O8lpZ+++pVopZr80TLY=";
     pushTokenName = "attic_push_token";
     # ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDnw8CzTXukohE1iQu3LBAJlpAxJWGCLfOpRcWWK8Frg
@@ -50,7 +52,7 @@ in
   (server {
     name = "huginn";
     lanAddress = "10.0.6.156";
-    relayLanName = "smtp2.home.matos.cc";
+    relayLanName = lan "smtp2";
     atticPublicKey = "magnanix:Y4YNtfmN9j5kaGzS7zUAlz7/Lcc6CyG+hG6r4kOqUBY=";
     pushTokenName = "attic_push_token_huginn";
     # ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIVt8q5fskMCL2kTFvL6ugi0Bcp4hC94rLfJj3+wyhPu

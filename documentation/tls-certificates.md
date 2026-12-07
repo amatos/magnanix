@@ -2,14 +2,14 @@
 
 `den.aspects.certbot` (`modules/packages/certbot.nix`) gets Let's Encrypt
 certificates with certbot and the LuaDNS DNS plugin (`pkgs/python/certbot-dns-luadns.nix`), so a host needs no
-open ports to prove it owns a name. A host lists its names in its `darwin` or `nixos` block:
+open ports to prove it owns a name. A host sets the registration email in its `darwin` or `nixos` block:
 
 ```nix
-local.certbot = {
-  email = (import ../../den/_variables.nix).primaryEmail;   # required when fqdns isn't empty
-  fqdns = [ "muninn.home.matos.cc" "muninn.ts.matos.cc" ];
-};
+local.certbot.email = (import ../../den/_variables.nix).primaryEmail;   # required when fqdns isn't empty
 ```
+
+`local.certbot.fqdns` defaults to the host's LAN and Tailscale names, `<host>.<lanDomain>` and
+`<host>.<tailnetDomain>` (both set in `modules/den/_variables.nix`). Set it only to request something else.
 
 magnus, muninn, huginn and fortuna use it, each requesting `<host>.home.matos.cc` and `<host>.ts.matos.cc`. The SMTP
 relays serve their `<host>.home.matos.cc` certificate (see [Mail](mail.md)). Fortuna's are for services added

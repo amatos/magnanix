@@ -31,6 +31,7 @@
 # - Creating the cache and tokens is done by hand: see
 #   documentation/binary-cache.md.
 let
+  vars = import ../den/_variables.nix;
   servers = import ../den/_home-servers.nix;
   port = 8080;
 
@@ -198,8 +199,8 @@ in
             # the name it used. A fixed endpoint would send `attic push` from a
             # Tailscale client to the LAN name.
             allowed-hosts = map (host: "${host}:${toString port}") [
-              "${config.networking.hostName}.home.matos.cc"
-              "${config.networking.hostName}.ts.matos.cc"
+              "${config.networking.hostName}.${vars.lanDomain}"
+              "${config.networking.hostName}.${vars.tailnetDomain}"
             ];
 
             # Delete objects that were neither pushed nor downloaded in this long.

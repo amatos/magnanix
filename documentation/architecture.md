@@ -209,6 +209,9 @@ Like `_versions.nix`, it starts with `_`, so import-tree does not load it as a m
 | Variable                 | Used by                                                                                 |
 | ------------------------ | --------------------------------------------------------------------------------------- |
 | `primaryEmail`           | `mail` (sender rewrite, root forward, relays' Fastmail login) and `local.certbot.email` |
+| `lanDomain`              | LAN names (`<host>.home.matos.cc`): home servers, certbot's default FQDNs, attic, mail  |
+| `tailnetDomain`          | Tailscale names (`<host>.ts.matos.cc`): home servers, certbot's default FQDNs, attic    |
+| `lanSubnet`              | clients trusted by the SMTP relays and NTP servers, with the tailnet's ranges           |
 | `timeZone`               | `tzdata` (NixOS `time.timeZone`; macOS sets its own)                                    |
 | `preferredYubikeySerial` | the dev shell's `yubikey-identities` (sops), unless `YUBIKEY_PREFERRED_SERIAL` is set   |
 

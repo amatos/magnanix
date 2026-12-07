@@ -5,7 +5,9 @@
 #            ports to prove it owns a name.
 #
 # Usage (in the host's darwin or nixos block):
-#   local.certbot = { email = "..."; fqdns = [ "host.example.com" ]; };
+#   local.certbot.email = "...";
+#   fqdns defaults to the host's LAN and Tailscale names (<host>.lanDomain and
+#   <host>.tailnetDomain from modules/den/_variables.nix); set it to override.
 #
 # Notes:
 # - Issuing: a boot-time service (launchd / systemd) requests every listed FQDN
@@ -28,6 +30,9 @@
 #   /run/secrets/certbot_luadns -d example.com`) skips the deploy hook, so the
 #   copy only appears after its first renewal.
 { inputs, ... }:
+let
+  inherit (import ../den/_variables.nix) lanDomain tailnetDomain;
+in
 {
   den.aspects.certbot = {
     darwin =
@@ -99,7 +104,11 @@
           };
           fqdns = lib.mkOption {
             type = lib.types.listOf lib.types.str;
-            default = [ ];
+            default = [
+              "${config.networking.hostName}.${lanDomain}"
+              "${config.networking.hostName}.${tailnetDomain}"
+            ];
+            defaultText = lib.literalExpression ''[ "''${config.networking.hostName}.${lanDomain}" "''${config.networking.hostName}.${tailnetDomain}" ]'';
             description = "FQDNs to issue certificates for at boot if not already issued. Ongoing renewals are automatic.";
           };
         };
@@ -216,7 +225,11 @@
           };
           fqdns = lib.mkOption {
             type = lib.types.listOf lib.types.str;
-            default = [ ];
+            default = [
+              "${config.networking.hostName}.${lanDomain}"
+              "${config.networking.hostName}.${tailnetDomain}"
+            ];
+            defaultText = lib.literalExpression ''[ "''${config.networking.hostName}.${lanDomain}" "''${config.networking.hostName}.${tailnetDomain}" ]'';
             description = "FQDNs to issue certificates for at boot if not already issued. Ongoing renewals are automatic.";
           };
         };

@@ -16,6 +16,16 @@
   # account email of every host that requests certificates.
   primaryEmail = "alberth@matos.cc";
 
+  # DNS suffixes: LAN names are <name>.lanDomain (UniFi client records and
+  # CNAMEs), Tailscale names <name>.tailnetDomain (generated from the
+  # Tailscale API in dns-matos-cc).
+  lanDomain = "home.matos.cc";
+  tailnetDomain = "ts.matos.cc";
+
+  # The LAN, trusted by the SMTP relays and NTP servers (alongside the
+  # tailnet, whose ranges are Tailscale's own and stay where they're used).
+  lanSubnet = "10.0.4.0/22";
+
   # NixOS hosts' system time zone (modules/packages/tzdata.nix). macOS sets
   # its own in System Settings.
   timeZone = "America/New_York";

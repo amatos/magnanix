@@ -81,10 +81,6 @@ in
 
       local.certbot = {
         email = certbotOwners;
-        fqdns = [
-          "${hostName}.home.matos.cc"
-          "${hostName}.ts.matos.cc"
-        ];
       };
     };
   };

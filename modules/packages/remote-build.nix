@@ -36,6 +36,8 @@
 # - An unreachable builder is skipped (fortuna off or in Windows), so muninn
 #   takes the build, or huginn when muninn is down too.
 let
+  inherit (import ../den/_variables.nix) lanDomain;
+
   homeServers = import ../den/_home-servers.nix;
 
   # magnus's nix-daemon key (the public half of /etc/nix/builder_ed25519).
@@ -49,7 +51,7 @@ let
   # the home servers' are in modules/den/_home-servers.nix.
   builders = [
     {
-      hostName = "fortuna.home.matos.cc";
+      hostName = "fortuna.${lanDomain}";
       # ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHFsOjzSAXwa4AZFoumRkmXhY3k4+ni9Mj9rKoJ6brW+
       publicHostKey = "c3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSUhGc09qelNBWHdhNEFaRm91bVJrbVhoWTNrNCtuaTlNajlyS29KNmJyVys=";
       maxJobs = 8;
