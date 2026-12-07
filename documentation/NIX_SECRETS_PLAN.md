@@ -2,6 +2,8 @@
 
 ## Status: ↩️ Reverted, 2026-12-07
 
+Experiment successful, but will remain with the well-known sops-nix toolkit for stability and longevity.
+
 The hosts went back to sops-nix during the soak, before Phase 6, using the fallback in §8: sops files in the
 private `amatos/secrets` (with `.sops.yaml` there too) instead of nix-secrets' age files. Every value was
 re-encrypted from the nix-secrets storage and checked against it, with the registry's recipients, including the

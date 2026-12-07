@@ -149,5 +149,6 @@ revoke the old token.
 ## History
 
 From 2026-11-22 to December 2026 the hosts used [nix-secrets](https://github.com/unnamed-systems/nix-secrets)
-instead, with one age file per secret in `amatos/secrets`. It was dropped for sops-nix again, keeping the private
-repo (the fallback in §8 of [NIX_SECRETS_PLAN.md](NIX_SECRETS_PLAN.md), which records that migration).
+instead, with one age file per secret in `amatos/secrets`. The experiment worked, but the hosts went back to the
+well-known sops-nix toolkit for stability and longevity, keeping the private repo (the fallback in §8 of
+[NIX_SECRETS_PLAN.md](NIX_SECRETS_PLAN.md), which records that migration).
