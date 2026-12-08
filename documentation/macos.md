@@ -238,6 +238,21 @@ client. It's the `discord` Homebrew cask, in `/Applications`, and updates itself
 > and Discord's preferences and caches to the Trash, signing you out. Messages and servers are kept on Discord's
 > servers.
 
+## Firelink
+
+`den.aspects.macos.firelink` (`modules/packages/firelink.nix`), included for alberth on magnus, installs
+[Firelink](https://github.com/nimbold/Firelink), a download manager for segmented and multi-mirror downloads,
+BitTorrent, media playlists and browser capture. It isn't in nixpkgs or homebrew-cask, so it's packaged locally in
+`pkgs/firelink.nix` from the release's `.app.tar.gz` and installed with Home Manager (in
+`~/Applications/Home Manager Apps`).
+
+Home Manager copies the app from the Nix store on every switch, so anything Firelink's in-app updater installs is
+replaced at the next switch. To update, follow the steps at the top of `pkgs/firelink.nix` (bump `version` and the two
+hashes), then switch.
+
+Upstream signs the app ad hoc and doesn't notarize it (`spctl` rejects it). Files Nix downloads aren't quarantined,
+so Gatekeeper doesn't block it at launch.
+
 ## Harbor
 
 `den.aspects.macos.harbor` (`modules/packages/harbor.nix`), included for alberth on magnus, installs

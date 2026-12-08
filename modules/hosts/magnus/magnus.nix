@@ -133,6 +133,7 @@ in
     den.aspects.espanso.secure
     den.aspects.alberth.macDesktop
     den.aspects.alberth.mail
+    den.aspects.macos.firelink
     den.aspects.macos.harbor
     den.aspects.macos.transmission
     den.aspects.macos.automounterHelper
