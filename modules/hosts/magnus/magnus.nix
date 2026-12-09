@@ -57,6 +57,7 @@ in
       den.aspects.macos.alfred
       den.aspects.macos.amphetamine
       den.aspects.macos.appleDeveloper
+      den.aspects.macos.arq
       den.aspects.macos.autoMounter
       den.aspects.macos.backgroundSwitcher
       den.aspects.macos.battleNet
