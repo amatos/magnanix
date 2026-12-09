@@ -190,6 +190,23 @@ snippets across Macs, point Advanced > Syncing at a folder in iCloud Drive or Dr
 > `~/Library/Application Support/Alfred` (workflows, snippets, clipboard history) to the Trash. Settings in a sync
 > folder are kept.
 
+## Arq
+
+`den.aspects.macos.arq` (`modules/packages/arq.nix`), included by magnus, installs Haystack Software's
+[Arq](https://www.arqbackup.com/), which backs up the Mac to cloud storage, a NAS or an external drive. It isn't in
+nixpkgs or the App Store, so it's the `arq` Homebrew cask. The cask runs Arq's `.pkg` installer, so the switch that
+installs it may ask for an admin password. It also links Arq's `arqc` command-line tool. Arq updates itself (the cask
+is `auto_updates`, so `brew upgrade` leaves it alone).
+
+Only the app comes from this repo. Enter the licence, then add backup destinations and plans in the app; they live
+with Arq's background agent, not here. Give Arq Full Disk Access in System Settings > Privacy & Security if it asks, or
+backups will skip protected folders.
+
+> [!WARNING]
+> Removing the aspect zaps the cask (`onActivation.cleanup = "zap"`), which stops Arq's agent and moves its backup
+> plans, destination settings and caches (in `/Library/Application Support/ArqAgent` and `~/Library/Arq`) to the
+> Trash. Backups already stored at a destination are kept and can be restored after adopting them in a new install.
+
 ## AutoMounter Helper
 
 `den.aspects.macos.automounterHelper` (`modules/packages/automounter-helper.nix`), included for alberth on magnus,
