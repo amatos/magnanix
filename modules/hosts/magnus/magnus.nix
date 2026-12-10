@@ -44,6 +44,7 @@ in
       den.aspects.browsers
       den.aspects.certbot
       den.aspects.claude
+      den.aspects.delta
       den.aspects.elgato
       den.aspects.espanso
       den.aspects.fonts

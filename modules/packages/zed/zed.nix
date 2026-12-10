@@ -1,14 +1,13 @@
 # Aspect:    den.aspects.zed
 # Platforms: darwin, home-manager
-# Purpose:   The Zed editor (and Zed's Delta AI assistant), with settings.json
+# Purpose:   The Zed editor, with settings.json
 #            kept in this repo, Zed as $VISUAL, and Zed as the default app for
 #            .txt, .yaml and .sh files.
 #
 # Notes:
-# - Install: casks `zed` and `zed-delta` on macOS. On Linux, zed-editor-fhs
-#   (FHS-wrapped so extensions' prebuilt language servers run) and Delta from
-#   its official flake, exposed as `zed-delta` because its `delta` would clash
-#   with git's delta pager.
+# - Install: the `zed` cask on macOS, zed-editor-fhs on Linux (FHS-wrapped so
+#   extensions' prebuilt language servers run). Zed's Delta is a separate
+#   aspect, den.aspects.delta (../ai.nix).
 # - Settings: ~/.config/zed/settings.json is a writable symlink to
 #   modules/users/<user>/configs/zed/settings.json in the live checkout
 #   (magnanix.repoDir), so changes made in Zed show up as git diffs. On every
@@ -22,20 +21,9 @@
 #   Homebrew isn't on PATH (e.g. after a macOS update, until the next switch).
 # - File associations: duti on macOS (by extension), xdg.mimeApps on Linux
 #   (by MIME type).
-{ inputs, ... }:
 {
-  # Official Delta flake (Linux binaries only: x86_64-linux and aarch64-linux).
-  # Follows our nixpkgs so Delta uses the host's glibc/graphics stack.
-  flake-file.inputs.delta = {
-    url = "github:zed-industries/delta-nix";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
-
   den.aspects.zed = {
-    darwin.homebrew.casks = [
-      "zed"
-      "zed-delta"
-    ];
+    darwin.homebrew.casks = [ "zed" ];
 
     homeManager =
       {
@@ -51,24 +39,6 @@
         # Zed can write to it and every change shows up as a normal git diff.
         # The checkout location comes from the shared `magnanix.repoDir` option.
         settingsFile = "${config.magnanix.repoDir}/modules/users/${config.home.username}/configs/zed/settings.json";
-
-        # Zed's Delta (the AI coding assistant) installs its CLI as `bin/delta`, which
-        # collides with the git pager `delta` that `programs.delta` (git.nix) installs.
-        # Expose it as `zed-delta` (the name of its macOS cask) and leave `delta` to
-        # the pager. Its desktop entries call the original store path, so they keep
-        # working.
-        zedDelta =
-          let
-            delta = inputs.delta.packages.${pkgs.stdenv.hostPlatform.system}.delta;
-          in
-          pkgs.runCommand "zed-delta-${delta.version}" { } ''
-            mkdir -p $out/bin
-            ln -s ${delta}/bin/delta $out/bin/zed-delta
-            if [ -e ${delta}/bin/delta-app ]; then
-              ln -s ${delta}/bin/delta-app $out/bin/delta-app
-            fi
-            ln -s ${delta}/share $out/share
-          '';
 
         # Skeleton: defaults merged *under* the tracked file on every switch. Keys
         # already in the file win, so changes made in Zed stick; keys missing from
@@ -251,14 +221,9 @@
       in
       {
         # duti is macOS-only; on Linux Zed comes from nixpkgs (FHS-wrapped, so
-        # extensions' prebuilt binaries such as language servers run) and Delta from its
-        # official flake (no casks there).
+        # extensions' prebuilt binaries such as language servers run).
         home.packages =
-          lib.optionals isDarwin [ pkgs.duti ]
-          ++ lib.optionals isLinux [
-            pkgs.zed-editor-fhs
-            zedDelta
-          ];
+          lib.optionals isDarwin [ pkgs.duti ] ++ lib.optionals isLinux [ pkgs.zed-editor-fhs ];
 
         # Use Zed for $VISUAL; --wait blocks until the file's tab is closed so
         # callers (git commit, crontab -e, …) see the edited result. On macOS the
