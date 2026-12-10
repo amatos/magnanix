@@ -57,19 +57,16 @@ Homebrew cask or formula therefore uses the full path:
 Do the same for any new Homebrew command the configuration calls. After a macOS update, run `apply-configuration`
 to restore `/etc/zshrc` and `/etc/zprofile`, then open a new shell.
 
-## Mouse buttons
+## Mouse
 
-macOS ignores the extra side buttons (buttons 4 and 5) on most third-party mice, so they don't go back and forward
-in browsers or Finder. `den.aspects.macos.macMouseFix` (`modules/packages/mac-mouse-fix.nix`), included by
-`alberth.macDesktop`, installs the Mac Mouse Fix Homebrew cask to make them work.
+`den.aspects.macos.mos` (`modules/packages/mos.nix`), included by `alberth.macDesktop`, installs the Mos Homebrew
+cask. Mos smooths mouse scrolling and lets the mouse and trackpad scroll in different directions.
 
-After the first switch:
+After the first switch, open Mos and give it Accessibility permission (System Settings > Privacy & Security >
+Accessibility). Its settings live in the app, not in this repo.
 
-1. Open Mac Mouse Fix and give it Accessibility permission (System Settings > Privacy & Security >
-   Accessibility).
-2. In its Buttons tab, check that clicking buttons 4 and 5 is set to Back and Forward.
-
-Mac Mouse Fix's settings live in the app, not in this repo. It's a paid app after a free trial.
+Mos replaced Mac Mouse Fix. `den.aspects.macos.macMouseFix` (`modules/packages/mac-mouse-fix.nix`) still exists but
+nothing includes it; add it back to `alberth.macDesktop` to install Mac Mouse Fix again.
 
 ## App inspection
 
@@ -288,8 +285,9 @@ alone).
 
 ## OrbStack
 
-`den.aspects.macos.orbstack` (`modules/packages/orbstack.nix`) installs OrbStack from nixpkgs
-and keeps its containers and machines on their own APFS volume:
+`den.aspects.macos.orbstack` (`modules/packages/orbstack.nix`) installs OrbStack from nixpkgs and keeps its
+containers and machines on their own APFS volume. No host includes it at the moment (magnus stopped in #186); add it
+back to a host's includes to install it again. When included, it works like this:
 
 - On every switch (`extraActivation`), the `container-data-volume` script adds an APFS volume named
   `Container Data` to `disk3` (the internal container) if it doesn't exist yet, unlocks and mounts it at
