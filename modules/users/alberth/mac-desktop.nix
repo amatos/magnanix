@@ -18,8 +18,8 @@
       den.aspects.macos.hazel
       den.aspects.macos.lingonPro
       den.aspects.macos.littleSnitch
-      den.aspects.macos.macMouseFix
       den.aspects.macos.mas
+      den.aspects.macos.mos
       den.aspects.macos.setapp
       den.aspects.macos.skim
       den.aspects.macos.spamsieve
