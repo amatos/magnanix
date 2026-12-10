@@ -1,5 +1,28 @@
 {
   "nodes": {
+    "ai-config": {
+      "inputs": {
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796932671,
+        "narHash": "sha256-STjPOGZja2vf+aQ/nPNdu+8/G4m2RkiaYeRlEk55Lys=",
+        "owner": "amatos",
+        "repo": "ai-config",
+        "rev": "f25f17ce534e3140a4e95ef1ae66d77a5bd3a8a3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "amatos",
+        "repo": "ai-config",
+        "type": "github"
+      }
+    },
     "bdwgc": {
       "flake": false,
       "locked": {
@@ -532,6 +555,7 @@
     },
     "root": {
       "inputs": {
+        "ai-config": "ai-config",
         "delta": "delta",
         "den": "den",
         "determinate": "determinate",

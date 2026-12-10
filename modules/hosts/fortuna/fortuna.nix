@@ -54,6 +54,7 @@ in
       den.aspects.browsers
       den.aspects.browsers.linux.helium
       den.aspects.certbot
+      den.aspects.delta
       den.aspects.disko
       den.aspects.elgato
       den.aspects.espanso

@@ -15,6 +15,13 @@
       inputs;
 
   inputs = {
+    ai-config = {
+      url = "github:amatos/ai-config";
+      inputs = {
+        home-manager.follows = "home-manager";
+        nixpkgs.follows = "nixpkgs";
+      };
+    };
     delta = {
       url = "github:zed-industries/delta-nix";
       inputs.nixpkgs.follows = "nixpkgs";
