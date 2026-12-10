@@ -57,16 +57,19 @@ Homebrew cask or formula therefore uses the full path:
 Do the same for any new Homebrew command the configuration calls. After a macOS update, run `apply-configuration`
 to restore `/etc/zshrc` and `/etc/zprofile`, then open a new shell.
 
-## Mouse
+## Mouse buttons
 
-`den.aspects.macos.mos` (`modules/packages/mos.nix`), included by `alberth.macDesktop`, installs the Mos Homebrew
-cask. Mos smooths mouse scrolling and lets the mouse and trackpad scroll in different directions.
+macOS ignores the extra side buttons (buttons 4 and 5) on most third-party mice, so they don't go back and forward
+in browsers or Finder. `den.aspects.macos.macMouseFix` (`modules/packages/mac-mouse-fix.nix`), included by
+`alberth.macDesktop`, installs the Mac Mouse Fix Homebrew cask to make them work.
 
-After the first switch, open Mos and give it Accessibility permission (System Settings > Privacy & Security >
-Accessibility). Its settings live in the app, not in this repo.
+After the first switch:
 
-Mos replaced Mac Mouse Fix. `den.aspects.macos.macMouseFix` (`modules/packages/mac-mouse-fix.nix`) still exists but
-nothing includes it; add it back to `alberth.macDesktop` to install Mac Mouse Fix again.
+1. Open Mac Mouse Fix and give it Accessibility permission (System Settings > Privacy & Security >
+   Accessibility).
+2. In its Buttons tab, check that clicking buttons 4 and 5 is set to Back and Forward.
+
+Mac Mouse Fix's settings live in the app, not in this repo. It's a paid app after a free trial.
 
 ## App inspection
 
