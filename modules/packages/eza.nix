@@ -35,7 +35,6 @@
       }:
       let
         draculaPro = config.magnanix.draculaPro;
-        palette = "${draculaPro.dir}/design/palette.md";
         ezaDir = "${config.xdg.configHome}/eza";
         lsColorsFile = "${config.xdg.dataHome}/ls_colors";
 
@@ -186,20 +185,20 @@
           orange = "Orange";
         };
 
-        # Writes the eza theme ($2) and LS_COLORS ($3) from the palette ($1),
-        # or from free Dracula when $1 is empty, missing or incomplete.
+        # Writes the eza theme ($2) and LS_COLORS ($3) from Dracula PRO's
+        # colours (printed by $1, magnanix.draculaPro.flagshipColors), or from
+        # free Dracula when $1 is empty or fails, or the palette is incomplete.
         writeColors = pkgs.writeShellScript "file-colors" ''
           set -euo pipefail
           export PATH=${
             lib.makeBinPath [
               pkgs.coreutils
-              pkgs.gawk
               pkgs.jq
               pkgs.vivid
               pkgs.yq-go
             ]
           }
-          palette="$1"
+          proColors="$1"
           ezaOut="$2"
           lsOut="$3"
 
@@ -213,18 +212,7 @@
 
           ezaTheme=""
           lsColors=""
-          if [[ -f "$palette" ]]; then
-            # palette.md holds one table per variant: | Role | `#HEX` | ...
-            # The flagship is "Base Dracula PRO" plus "Dracula PRO".
-            colors="$(awk -F'|' '
-              /^# Color Palette - Terminal/ { exit }
-              /^## / { section = substr($0, 4); next }
-              (section == "Base Dracula PRO" || section == "Dracula PRO") && $3 ~ /`#[0-9A-Fa-f]{6}`/ {
-                role = $2; gsub(/ /, "", role)
-                hex = $3; gsub(/[ `#]/, "", hex)
-                print role "\t" toupper(hex)
-              }' "$palette" \
-              | jq -Rn 'reduce (inputs | split("\t")) as [$r, $h] ({}; .[$r] = $h)')"
+          if [[ -n "$proColors" ]] && colors="$("$proColors")"; then
             if ezaTheme="$(jq -e --argjson c "$colors" '
                   walk(if type == "string" and startswith("#")
                        then "#" + ($c[.[1:]] // error("missing color " + .[1:]))
@@ -236,7 +224,7 @@
                   | vivid generate /dev/stdin)"; then
               :
             else
-              echo "file colours: $palette lacks some Dracula PRO colours; using Dracula." >&2
+              echo "file colours: Dracula PRO's palette lacks some colours; using Dracula." >&2
               ezaTheme=""
               lsColors=""
             fi
@@ -258,7 +246,7 @@
           else
             run ${writeColors} ${
               lib.escapeShellArgs [
-                (if draculaPro.enable then palette else "")
+                (if draculaPro.enable then "${draculaPro.flagshipColors}" else "")
                 "${ezaDir}/theme.yml"
                 lsColorsFile
               ]
