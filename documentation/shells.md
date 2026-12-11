@@ -79,3 +79,7 @@ its own file:
   `bat --color=always` and `MANPAGER` to `sh -c 'col -bx | bat -l man -p'`, both using bat's full store path.
   `col -bx` strips man's overstrike bold and underline so bat can highlight the page as man syntax. bat itself
   ignores `PAGER=bat` and falls back to `less`. Git still pages through delta (see [Git](git.md)).
+- **bat colours:** `den.aspects.cli.bat` (`modules/packages/bat.nix`, included by `base`) picks a dark or light theme
+  from the terminal's background. Users with Dracula PRO get Dracula PRO and Alucard. Everyone else gets bat's
+  built-in Dracula and GitHub. Activation writes `~/.config/bat/config`. It names the PRO themes only when the
+  checkout exists, so bat never warns about a missing theme. `.conf` files are highlighted as INI.
