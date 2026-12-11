@@ -1,8 +1,9 @@
 # SSH client
 
 `alberth`'s `~/.ssh/config` comes from `den.aspects.alberth.ssh` (`modules/users/alberth/ssh.nix`), which
-`alberth` includes on every host. It starts from an empty config (`enableDefaultConfig = false`) and adds these
-hosts:
+`alberth` includes on every host. It starts from an empty config (`enableDefaultConfig = false`), sends a
+keepalive every 2 minutes to every host (`ServerAliveInterval 120`) so NAT and firewalls don't drop idle sessions,
+and adds these hosts:
 
 | Host                           | Connects to           | User   |
 | ------------------------------ | --------------------- | ------ |
@@ -13,6 +14,12 @@ hosts:
 
 To add a host, add a `programs.ssh.settings."<patterns>"` entry. The attribute name becomes the `Host` line, so a
 space-separated list matches several names.
+
+## Agent forwarding
+
+`ForwardAgent` is on only for magnanix's own long-lived hosts (fortuna, huginn, magnus, muninn and tenabrae), by
+short, LAN and Tailscale name, so `git push` to GitHub works from them with the keys in 1Password. Other servers,
+unifi included, never get the agent. To forward to another host, add it to `ownHosts` in `ssh.nix`.
 
 ## 1Password SSH agent
 
