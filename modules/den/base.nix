@@ -23,6 +23,7 @@
 
         den.aspects.attic.client
         den.aspects.cli.bat
+        den.aspects.cli.eza
         den.aspects.cli.fastfetch
         den.aspects.cli.fwupd
         den.aspects.cli.imagemagick

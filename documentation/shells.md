@@ -83,3 +83,9 @@ its own file:
   from the terminal's background. Users with Dracula PRO get Dracula PRO and Alucard. Everyone else gets bat's
   built-in Dracula and GitHub. Activation writes `~/.config/bat/config`. It names the PRO themes only when the
   checkout exists, so bat never warns about a missing theme. `.conf` files are highlighted as INI.
+- **File colours:** `den.aspects.cli.eza` (`modules/packages/eza.nix`, included by `base`) writes two files on
+  activation. `~/.config/eza/theme.yml` colours eza's permissions, sizes, users, git status and dates.
+  `~/.local/share/ls_colors` holds `LS_COLORS`, which colours file names in eza, zsh completion, fzf-tab, fd and
+  Nushell's `ls`. Both use Dracula PRO's palette when the checkout exists, and free Dracula otherwise. bash, zsh,
+  fish and Nushell load `LS_COLORS` from the file at startup. zsh loads it before oh-my-zsh, which would otherwise
+  set a basic default that eza puts on top of its theme. Open a new shell after a switch to pick up changes.
