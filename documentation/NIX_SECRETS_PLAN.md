@@ -283,11 +283,11 @@ bootstrap/nixostron/{host_key,user_key,access_key}.enc
 | `common.yaml : alberth_password`                  | `common/alberth_password`               | host_muninn, host_fortuna, host_tenabrae (D6)       | `users/alberth/alberth.nix`, `neededForUsers`               |
 | `common.yaml : certbot_luadns`                    | `common/certbot_luadns`                 | host_magnus, host_muninn, host_fortuna (D6)         | `packages/certbot.nix` (nixos and darwin)                   |
 | `common.yaml : github_secrets_repo_access_token`  | `common/github_secrets_repo_access_token` | host_magnus, host_muninn, host_fortuna, host_tenabrae | new: Nix `access-tokens` (Phase 1)                          |
-| `hosts/<h>.yaml : attic_push_token`               | `hosts/<h>/attic_push_token`            | host_<h>                                            | `packages/attic.nix` (magnus, muninn, fortuna)              |
+| `hosts/<h>.yaml : attic_push_token`               | `hosts/<h>/attic_push_token`            | `host_<h>`                                            | `packages/attic.nix` (magnus, muninn, fortuna)              |
 | `hosts/muninn.yaml : atticd_env`                  | `hosts/muninn/atticd_env`               | host_muninn                                         | `packages/attic.nix`                                        |
 | `hosts/muninn.yaml : fastmail_smtp_password`      | `hosts/muninn/fastmail_smtp_password`   | host_muninn                                         | `packages/mail.nix` template                                |
 | `hosts/tenabrae.yaml : wireless_env`, `pihole_env` | `hosts/tenabrae/{wireless_env,pihole_env}` | host_tenabrae                                    | `hosts/tenabrae/tenabrae.nix`, `packages/pihole.nix`        |
-| `hosts/{darwintron,nixostron}.yaml : canary`      | `hosts/<vm>/canary`                     | host_<vm>                                           | `hosts/virtual/*.nix`, VM scripts                           |
+| `hosts/{darwintron,nixostron}.yaml : canary`      | `hosts/<vm>/canary`                     | `host_<vm>`                                           | `hosts/virtual/*.nix`, VM scripts                           |
 | `users/alberth-espanso-street-address.yaml` (whole file) | `users/alberth/espanso/street-address.yml` | alberth_magnus, alberth_muninn, alberth_fortuna (D6) | `packages/espanso/espanso.nix` (HM)                 |
 | `users/ephemeral.yaml : canary`                   | `users/ephemeral/canary`                | ephemeral_darwintron, ephemeral_nixostron           | `hosts/virtual/*.nix` (HM)                                  |
 | `bootstrap/darwintron.yaml : {host_key,user_key,access_key}` | `bootstrap/darwintron/*`     | alberth_magnus                                      | `pkgs/darwintron-vm.sh`                                     |
@@ -386,6 +386,7 @@ are added, but no host enables nix-secrets.
    - flake-file inputs, in `modules/den/nix-secrets.nix` (Phase 3 fills in the rest of that file;
      `nix run .#write-flake` regenerates `flake.nix`). The tag lives in `modules/den/_versions.nix`
      (`nix-secrets = "v0.5.4";`), as in the spike:
+
      ```nix
      flake-file.inputs.nix-secrets = {
        url = "github:unnamed-systems/nix-secrets/${versions.nix-secrets}";
@@ -393,6 +394,7 @@ are added, but no host enables nix-secrets.
      };
      flake-file.inputs.secrets = { url = "github:amatos/secrets"; flake = false; };
      ```
+
    - `modules/den/_secrets-registry.nix` (aliases: admins, `host_*`, user keys; and per-secret recipients from the
      mapping table) and `_nix-secrets-shared.nix`, from the spike.
    - `secretsAdmin.<system>` in `modules/flake/outputs.nix` (D1), from the spike: nix-secrets with every registry
@@ -410,6 +412,7 @@ are added, but no host enables nix-secrets.
 4. **Clone** `amatos/secrets` to `~/Developer/secrets`.
 5. **Migrate the values** with a script in the dev shell (one-off, not committed to `magnanix`). For each row of the
    mapping table it pipes the sops value straight into nix-secrets, so plaintext never touches the repo:
+
    ```sh
    export EDITOR=-
    # key in a map:
@@ -417,6 +420,7 @@ are added, but no host enables nix-secrets.
    # whole file (espanso):
    sops -d secrets/users/alberth-espanso-street-address.yaml | secrets edit users/alberth/espanso/street-address.yml
    ```
+
    Check whether `sops -d --extract` adds a trailing newline for multi-line values such as `atticd_env` and
    `wireless_env`; the round-trip check in the next step catches any difference.
 6. **Verify the round trip** for every secret:
