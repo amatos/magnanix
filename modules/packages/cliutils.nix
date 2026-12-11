@@ -1,7 +1,8 @@
 # Aspect:    den.aspects.cli.utils (included by base)
 # Platforms: home-manager
 # Purpose:   Modern replacements and companions for the classic Unix tools
-#            (ripgrep, fd, fzf, bat, eza, jq, bottom, btop, htop, ...).
+#            (ripgrep, fd, fzf, bat, eza, jq, bottom, htop, ...). btop is in
+#            den.aspects.cli.btop.
 #
 # Notes:
 # - Aliases ls/ll/la/lt -> eza, cat -> bat, top -> btm and df -> duf, in bash,
@@ -47,7 +48,6 @@
 
           # ── System inspection ──────────────────────────────────────────────────
           bottom # btm — top with graphs
-          btop # resource monitor with a full-screen TUI
           htop # the classic interactive process viewer
           procs # ps with readable, searchable output
           dust # du as a sorted tree

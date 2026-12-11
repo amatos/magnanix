@@ -89,3 +89,7 @@ its own file:
   Nushell's `ls`. Both use Dracula PRO's palette when the checkout exists, and free Dracula otherwise. bash, zsh,
   fish and Nushell load `LS_COLORS` from the file at startup. zsh loads it before oh-my-zsh, which would otherwise
   set a basic default that eza puts on top of its theme. Open a new shell after a switch to pick up changes.
+- **btop colours:** `den.aspects.cli.btop` (`modules/packages/btop.nix`, included by `base`) writes
+  `~/.config/btop/themes/dracula-magnanix.theme` on activation, with Dracula PRO's colours when the checkout exists
+  and free Dracula otherwise. `btop.conf` always names that theme. eza, `LS_COLORS` and btop read the PRO colours
+  through one script, `magnanix.draculaPro.flagshipColors` (`modules/den/dracula-pro.nix`).
