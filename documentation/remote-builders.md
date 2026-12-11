@@ -1,6 +1,7 @@
 # Remote builders
 
-magnus (aarch64-darwin) can't build Linux derivations itself, so it sends them to fortuna, or if fortuna is not available, to muninn and huginn:
+magnus (aarch64-darwin) can't build Linux derivations itself, so it sends them to fortuna, or if fortuna is not
+available, to muninn and huginn:
 
 - **x86_64-linux** builds natively there.
 - **aarch64-linux** builds under QEMU emulation on those x86_64 machines.
@@ -46,9 +47,9 @@ magnus, Nix renames one of them (`l~nix~case~hack~1`), and the VM sees the renam
 this way, looking for `terminfo/l/linux`.
 
 **It got builds even with fortuna up.** It counts as a local builder, and derivations marked `preferLocalBuild`
-(`buildEnv`, `runCommandLocal`, the `write*` helpers) build locally whenever they can. Every NixOS system has many
-of these. mjolnir's (now huginn's) `man-paths` was built there, with symlinks pointing at the renamed `~nix~case~hack~1` names.
-On mjolnir those names didn't exist, so `mandb.service` failed and the switch was rolled back.
+(`buildEnv`, `runCommandLocal`, the `write*` helpers) build locally whenever they can. Every NixOS system has many of
+these. mjolnir's (now huginn's) `man-paths` was built there, with symlinks pointing at the renamed `~nix~case~hack~1`
+names. On mjolnir those names didn't exist, so `mandb.service` failed and the switch was rolled back.
 
 ### Cleaning up a path it built
 
@@ -64,8 +65,9 @@ was pushed. A host has to be off the generation that references it first. Then r
 
 ## Attic
 
-Builds done on fortuna and muninn are pushed to Attic by their own `attic.push` watchers. fortuna's watcher only starts once `amatos/secrets` has `hosts/fortuna/attic_push_token`. To set
-it up, see "Pushing to the cache" in [Binary cache](binary-cache.md).
+Builds done on fortuna and muninn are pushed to Attic by their own `attic.push` watchers. fortuna's watcher only starts
+once `amatos/secrets` has `hosts/fortuna/attic_push_token`. To set it up, see "Pushing to the cache" in [Binary
+cache](binary-cache.md).
 
 ## Keys
 

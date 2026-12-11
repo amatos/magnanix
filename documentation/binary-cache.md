@@ -54,8 +54,8 @@ both end up in `/etc/nix/nix.custom.conf`.
 - **Server names:** the `.home.matos.cc` names by default; the `tailscale` aspect switches them to the
   `.ts.matos.cc` names by setting `local.attic.via = "tailscale"`, the same way it switches the mail relays.
 - **Unreachable cache:** the client also sets `connect-timeout = 5`, so a host that can't reach a server (off the
-  LAN, with Tailscale down, or the server switching) loses a few seconds rather than curl's default 300 s before Nix skips the cache.
-  The setting applies to every substituter.
+  LAN, with Tailscale down, or the server switching) loses a few seconds rather than curl's default 300 s before Nix
+  skips the cache. The setting applies to every substituter.
 - **Recreating a cache** changes its signing key. Update that server's `atticPublicKey` in
   `modules/den/_home-servers.nix` with the output of `attic cache info magnanix`, or substitution from it fails
   signature checks.
@@ -78,9 +78,9 @@ the `org.nixos.attic-watch-store-<server>` launchd daemons, which log to `/var/l
   On a server, the watchers start after its own `atticd.service`.
 - **Tokens:** one per server, since each atticd signs its own: `attic_push_token` for muninn's cache and
   `attic_push_token_huginn` for huginn's (each server's `pushTokenName`), in `hosts/<host>.yaml` and decrypted to
-  `/run/secrets/` (root only). The watchers' client config is generated in the Nix store,
-  lists every server the host has a token for, and reads the tokens from those files, so nothing runs `attic login`, and the users' own `~/.config/attic` is
-  untouched.
+  `/run/secrets/` (root only). The watchers' client config is generated in the Nix store, lists every server the host
+  has a token for, and reads the tokens from those files, so nothing runs `attic login`, and the users' own
+  `~/.config/attic` is untouched.
 - **Server away:** if the server can't be reached when it starts, the watcher exits and is restarted: systemd
   backs off from 10 s to 10 min, launchd retries every minute. A rejected token doesn't stop it; each push
   fails with an error in the log (`journalctl -u attic-watch-store-muninn` on NixOS). One server being away

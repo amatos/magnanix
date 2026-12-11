@@ -11,7 +11,10 @@ and users simply pick the aspects they want.
 Every `.nix` file starts with a header that names its aspect, the platforms it configures and what it is for,
 with notes on anything set differently from the defaults. When something is unclear, read that file's header first.
 
-Documentation is best-effort, and believed to be correct -- however, I write documentation so that future me can understand what I did when something breaks at 3am. So, adjust salinity as required, and double check the actual docs if you're _borrowing_ my config. I have started using Claude to keep the documentation more up-to-date, so, fair warning that claude may hallucinate documenting something that I don't catch.
+Documentation is best-effort, and believed to be correct -- however, I write documentation so that future me can
+understand what I did when something breaks at 3am. So, adjust salinity as required, and double check the actual docs if
+you're _borrowing_ my config. I have started using Claude to keep the documentation more up-to-date, so, fair warning
+that claude may hallucinate documenting something that I don't catch.
 
 ## Hosts
 

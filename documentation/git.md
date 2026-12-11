@@ -1,7 +1,7 @@
 # Git
 
-The `git` feature (`modules/packages/git.nix`, included by `base`) configures git through Home Manager for every
-user, taking `user.name` and `user.email` from the user's [metadata](architecture.md#user-metadata). Besides git itself it
+The `git` feature (`modules/packages/git.nix`, included by `base`) configures git through Home Manager for every user,
+taking `user.name` and `user.email` from the user's [metadata](architecture.md#user-metadata). Besides git itself it
 installs the tools below. lazygit and the ones after it come from `den.aspects.git.tools`, which `git` includes; they
 don't change git's own configuration.
 

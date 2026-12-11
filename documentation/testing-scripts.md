@@ -35,10 +35,10 @@ Keep a script's tests next to it, named after it: `update-all-magnanix.bats` bes
 (`yubi.bats` covers `yubi-enable` and `yubi-disable`).
 
 - **Shell:** stub the commands the script calls (ssh, sudo, hostname, ...) with small executables on `PATH`, and
-  record their calls to a file the test can check. See `modules/users/alberth/scripts/update-all-magnanix.bats`.
-  Start stubs with `#!$BASH`, not `#!/usr/bin/env bash`: the Linux build sandbox has no `/usr/bin/env`. Run
-  the script under test through its interpreter (`bash "$SCRIPT"`, `sh "$SCRIPT"`) for the same reason. To run one file while working on it:
-  `nix shell nixpkgs#bats nixpkgs#procps -c bats path/to/file.bats`.
+  record their calls to a file the test can check. See `modules/users/alberth/scripts/update-all-magnanix.bats`. Start
+  stubs with `#!$BASH`, not `#!/usr/bin/env bash`: the Linux build sandbox has no `/usr/bin/env`. Run the script under
+  test through its interpreter (`bash "$SCRIPT"`, `sh "$SCRIPT"`) for the same reason. To run one file while working on
+  it: `nix shell nixpkgs#bats nixpkgs#procps -c bats path/to/file.bats`.
 - **Python:** use the standard library's `unittest`, so the tests need nothing beyond `python3`. The file must run
   on its own (`unittest.main()` at the end) and exit non-zero on failure. CI also runs it on Linux, so patch out
   macOS-only calls with `unittest.mock` and mark real-filesystem tests `skipUnless(sys.platform == "darwin")`; see
