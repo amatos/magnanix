@@ -68,9 +68,13 @@ would read it as a git repo and skip files that aren't committed yet.
    Secrets in the host's or user's own file need no `sopsFile`; others do:
 
    ```nix
-   den.aspects.my-feature.os.sops.secrets.my_secret = { };
-   den.aspects.my-feature.os.sops.secrets.shared_secret.sopsFile = "${inputs.secrets}/common/shared_secret.yaml";
-   den.aspects.alberth.homeManager.sops.secrets.my_user_secret = { };
+   den.aspects = {
+     my-feature.os.sops.secrets = {
+       my_secret = { };
+       shared_secret.sopsFile = "${inputs.secrets}/common/shared_secret.yaml";
+     };
+     alberth.homeManager.sops.secrets.my_user_secret = { };
+   };
    ```
 
    Use the decrypted file at `config.sops.secrets.<name>.path`. To embed a secret in a larger file, use a

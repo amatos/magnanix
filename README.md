@@ -83,7 +83,7 @@ deploy-magnanix                             # pull main in ~/Developer/magnanix 
 | [minixos](documentation/minixos.md) | installing NixOS on an existing Linux machine over SSH with nixos-anywhere, then making it a magnanix host |
 | [Test VMs](documentation/testing-vms.md)                          | darwintron and nixostron: testing a branch before it lands                                                             |
 | [Continuous Integration](documentation/ci.md)                     | the build workflow, runners, cache access                                                                              |
-| [macOS](documentation/macos.md)                                   | System Settings, the Dock, mouse buttons, Creative Cloud, AlDente, Alfred, AutoMounter Helper, BetterDisplay, BetterZip, Default Folder X, Firelink, Harbor, Lingon Pro, Little Snitch, OrbStack's volume, Transmission, WhatsApp, App Store apps |
+| [macOS](documentation/macos.md)                                   | System Settings, software updates, the application firewall, the Dock, mouse buttons, Creative Cloud, AlDente, Alfred, AutoMounter Helper, BetterDisplay, BetterZip, Default Folder X, Firelink, Harbor, Lingon Pro, Little Snitch, OrbStack's volume, Transmission, WhatsApp, App Store apps |
 | [Game streaming](documentation/game-streaming.md)                 | Sunshine and Steam (Big Picture or desktop) headless on fortuna, Moonlight on magnus                                   |
 | [Gaming](documentation/gaming.md)                                 | the gaming bundle: Steam (Remote Play, Proton-GE), GameMode, MangoHud, Wine (WoW64)                                    |
 | [Fonts](documentation/fonts.md)                                   | where fonts come from                                                                                                  |
@@ -92,13 +92,26 @@ deploy-magnanix                             # pull main in ~/Developer/magnanix 
 | [Espanso](documentation/espanso.md)                               | the text expander: public, personal-repo and encrypted matches                                                         |
 | [Neovim](documentation/neovim.md)                                 | LazyVim from Nix, EDITOR/VISUAL, theme                                                                                 |
 | [Git](documentation/git.md)                                       | git defaults and tools, commit signing, Tower                                                                          |
-| [SSH](documentation/ssh.md)                                       | alberth's SSH client hosts and the 1Password SSH agent                                                                 |
+| [SSH](documentation/ssh.md)                                       | alberth's SSH client hosts, the 1Password SSH agent and the SSH server's settings                                     |
 | [AI tools](documentation/claude-code.md)                          | Claude Code and Delta, configured by the ai-config flake                                                               |
 | [Fastfetch](documentation/fastfetch.md)                           | the login banner and its wrapper                                                                                       |
 | [Languages](documentation/languages.md)                           | Python, Ruby, Rust and the other language toolchains                                                                   |
 | [TODO](documentation/todo.md)                                     | open work                                                                                                              |
 
 Planning notes: [CICD_PLAN.md](documentation/CICD_PLAN.md), [TAILSCALE_SETUP.md](documentation/TAILSCALE_SETUP.md).
+
+## Credits
+
+These are adapted from jpe-nix/nix-darwin:
+
+- the macOS application firewall (`modules/packages/firewall.nix`, from its `modules/darwin/application-firewall.nix`);
+  see [Application firewall](documentation/macos.md#application-firewall)
+- the App Store update settings (`modules/packages/darwin/softwareUpdate.nix`, from `modules/darwin/app-updates.nix`);
+  see [Software updates](documentation/macos.md#software-updates)
+- the extra SSH server settings (`modules/packages/openssh.nix`, from `modules/darwin/ssh-hardening.nix`); see
+  [SSH server](documentation/ssh.md#ssh-server)
+- the statix and deadnix checks (`statix.toml`, `modules/flake/outputs.nix`); see
+  [Linting](documentation/architecture.md#linting)
 
 ## License
 

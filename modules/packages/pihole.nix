@@ -44,65 +44,67 @@
         };
 
         config = {
-          services.pihole-ftl = {
-            enable = true;
-            queryLogDeleter.enable = true;
-            lists = [
-              {
-                url = "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts";
-                description = "Steven Black's unified adlist";
-              }
-            ];
-            settings = {
-              dns = {
-                upstreams = [ "127.0.0.1#${toString unboundPort}" ];
-                listeningMode = "ALL";
-                domainNeeded = true;
-                bogusPriv = true;
+          services = {
+            pihole-ftl = {
+              enable = true;
+              queryLogDeleter.enable = true;
+              lists = [
+                {
+                  url = "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts";
+                  description = "Steven Black's unified adlist";
+                }
+              ];
+              settings = {
+                dns = {
+                  upstreams = [ "127.0.0.1#${toString unboundPort}" ];
+                  listeningMode = "ALL";
+                  domainNeeded = true;
+                  bogusPriv = true;
+                };
+                dhcp.active = false;
               };
-              dhcp.active = false;
             };
-          };
 
-          services.pihole-web = {
-            enable = true;
-            ports = [ (toString dashboardPort) ];
+            pihole-web = {
+              enable = true;
+              ports = [ (toString dashboardPort) ];
+            };
+
+            # Pi-hole's only upstream: Quad9 over DNS-over-TLS. Pi-hole caches, so
+            # Unbound's own cache stays small to spare RAM.
+            unbound = {
+              enable = true;
+              # The host's own lookups go through DHCP's DNS, not straight to Unbound
+              resolveLocalQueries = false;
+              settings = {
+                server = {
+                  interface = [ "127.0.0.1" ];
+                  port = unboundPort;
+                  access-control = [ "127.0.0.0/8 allow" ];
+                  tls-cert-bundle = "/etc/ssl/certs/ca-certificates.crt";
+                  msg-cache-size = "4m";
+                  rrset-cache-size = "8m";
+                  num-threads = 1;
+                };
+                forward-zone = [
+                  {
+                    name = ".";
+                    forward-tls-upstream = true;
+                    forward-addr = [
+                      "9.9.9.9@853#dns.quad9.net"
+                      "149.112.112.112@853#dns.quad9.net"
+                      "2620:fe::fe@853#dns.quad9.net"
+                      "2620:fe::9@853#dns.quad9.net"
+                    ];
+                  }
+                ];
+              };
+            };
           };
 
           # The dashboard password, as an FTLCONF_ override (see the header).
           sops.secrets.pihole_env = { };
           systemd.services.pihole-ftl.serviceConfig.EnvironmentFile = config.sops.secrets.pihole_env.path;
-
-          # Pi-hole's only upstream: Quad9 over DNS-over-TLS. Pi-hole caches, so
-          # Unbound's own cache stays small to spare RAM.
-          services.unbound = {
-            enable = true;
-            # The host's own lookups go through DHCP's DNS, not straight to Unbound
-            resolveLocalQueries = false;
-            settings = {
-              server = {
-                interface = [ "127.0.0.1" ];
-                port = unboundPort;
-                access-control = [ "127.0.0.0/8 allow" ];
-                tls-cert-bundle = "/etc/ssl/certs/ca-certificates.crt";
-                msg-cache-size = "4m";
-                rrset-cache-size = "8m";
-                num-threads = 1;
-              };
-              forward-zone = [
-                {
-                  name = ".";
-                  forward-tls-upstream = true;
-                  forward-addr = [
-                    "9.9.9.9@853#dns.quad9.net"
-                    "149.112.112.112@853#dns.quad9.net"
-                    "2620:fe::fe@853#dns.quad9.net"
-                    "2620:fe::9@853#dns.quad9.net"
-                  ];
-                }
-              ];
-            };
-          };
 
           networking.firewall.interfaces = lib.genAttrs cfg.interfaces (_: {
             allowedTCPPorts = [

@@ -2,9 +2,10 @@
 # Platforms: n/a
 # Purpose:   Defines what the flake exports: the darwin/NixOS configurations Den
 #            builds, one `nh` wrapper per host, the flake-file generators
-#            (write-flake), checks, the dev shell (apply-configuration,
-#            darwintron-vm, nixostron-vm, test-scripts, nixos-anywhere,
-#            unifi-he-tunnel, sops tools) and the nixfmt formatter wrapper.
+#            (write-flake), checks (including statix and deadnix), the dev
+#            shell (apply-configuration, darwintron-vm, nixostron-vm,
+#            test-scripts, nixos-anywhere, unifi-he-tunnel, sops tools, statix,
+#            deadnix) and the nixfmt formatter wrapper.
 {
   config,
   inputs,
@@ -91,6 +92,21 @@ in
         # Shell and Python script lints and tests, run against the flake's source
         script-tests = pkgs.runCommand "script-tests" { } ''
           ${lib.getExe (mkTestScripts pkgs)} ${self}
+          touch $out
+        '';
+
+        # Nix lints, run against the flake's source: statix (anti-patterns; settings
+        # in statix.toml) and deadnix (unused bindings and arguments). Both skip the
+        # generated _hardware-configuration.nix files. Adapted from
+        # jpe-nix/nix-darwin; see documentation/architecture.md#linting.
+        statix = pkgs.runCommand "statix" { nativeBuildInputs = [ pkgs.statix ]; } ''
+          cd ${self}
+          statix check .
+          touch $out
+        '';
+        deadnix = pkgs.runCommand "deadnix" { nativeBuildInputs = [ pkgs.deadnix ]; } ''
+          cd ${self}
+          deadnix --fail --exclude $(find . -name _hardware-configuration.nix) -- .
           touch $out
         '';
       }
@@ -256,6 +272,10 @@ in
             pkgs.openssl
 
             pkgs.git
+
+            # Nix lints, also run by the `statix` and `deadnix` checks
+            pkgs.statix
+            pkgs.deadnix
 
             self.formatter.${system}
           ];

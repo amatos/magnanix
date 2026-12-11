@@ -29,7 +29,7 @@
 #                     (ykman from PATH, installed by cli.yubikey)
 {
   den.aspects.alberth.scripts = {
-    homeManager = { ... }: {
+    homeManager = _: {
       # Put the scripts below (and deploy-magnanix) on PATH. Home Manager's zsh
       # sets this in .zshenv, so non-interactive `ssh host cmd` sees it too.
       home.sessionPath = [ "$HOME/.local/bin" ];

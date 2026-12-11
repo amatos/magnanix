@@ -220,57 +220,60 @@
         ];
       in
       {
-        # duti is macOS-only; on Linux Zed comes from nixpkgs (FHS-wrapped, so
-        # extensions' prebuilt binaries such as language servers run).
-        home.packages =
-          lib.optionals isDarwin [ pkgs.duti ] ++ lib.optionals isLinux [ pkgs.zed-editor-fhs ];
+        home = {
+          # duti is macOS-only; on Linux Zed comes from nixpkgs (FHS-wrapped, so
+          # extensions' prebuilt binaries such as language servers run).
+          packages = lib.optionals isDarwin [ pkgs.duti ] ++ lib.optionals isLinux [ pkgs.zed-editor-fhs ];
 
-        # Use Zed for $VISUAL; --wait blocks until the file's tab is closed so
-        # callers (git commit, crontab -e, …) see the edited result. On macOS the
-        # cask links the `zed` CLI into /opt/homebrew/bin, used by full path since
-        # Homebrew isn't always on PATH; on Linux nixpkgs names it `zeditor`.
-        home.sessionVariables.VISUAL =
-          if isDarwin then "/opt/homebrew/bin/zed --wait" else "${lib.getExe pkgs.zed-editor-fhs} --wait";
+          # Use Zed for $VISUAL; --wait blocks until the file's tab is closed so
+          # callers (git commit, crontab -e, …) see the edited result. On macOS the
+          # cask links the `zed` CLI into /opt/homebrew/bin, used by full path since
+          # Homebrew isn't always on PATH; on Linux nixpkgs names it `zeditor`.
+          sessionVariables.VISUAL =
+            if isDarwin then "/opt/homebrew/bin/zed --wait" else "${lib.getExe pkgs.zed-editor-fhs} --wait";
 
-        xdg.configFile."zed/settings.json".source = config.lib.file.mkOutOfStoreSymlink settingsFile;
+          # Runs after the symlink exists (xdg.configFile below). Creates the tracked file from the skeleton
+          # if it's missing; otherwise fills in missing keys (file wins on conflicts).
+          # The file is only rewritten when the merge actually adds something, so
+          # Zed's own formatting (trailing commas, key order) survives a switch
+          # and doesn't show up as a spurious git diff.
+          #
+          # Skipped, with a warning, when `magnanix.repoDir` isn't a git checkout (not
+          # cloned yet, or cloned somewhere else). Creating the file there would leave
+          # a stray directory holding one generated file, and the misplaced clone
+          # would go unnoticed. Not fatal: a fresh install activates before the repo
+          # is cloned.
+          activation.zedSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+            if [[ ! -e ${lib.escapeShellArg "${config.magnanix.repoDir}/.git"} ]]; then
+              warnEcho ${lib.escapeShellArg "Skipping Zed settings: ${config.magnanix.repoDir} is not a git checkout, so ~/.config/zed/settings.json points nowhere. Clone magnanix there (or set magnanix.repoDir to where it is) and switch again."}
+            elif [[ -v DRY_RUN ]]; then
+              echo ${lib.escapeShellArg "Would fill in missing Zed defaults in ${settingsFile}"}
+            else
+              ${mergeSettings}
+            fi
+          '';
 
-        # Runs after the symlink exists. Creates the tracked file from the skeleton
-        # if it's missing; otherwise fills in missing keys (file wins on conflicts).
-        # The file is only rewritten when the merge actually adds something, so
-        # Zed's own formatting (trailing commas, key order) survives a switch
-        # and doesn't show up as a spurious git diff.
-        #
-        # Skipped, with a warning, when `magnanix.repoDir` isn't a git checkout (not
-        # cloned yet, or cloned somewhere else). Creating the file there would leave
-        # a stray directory holding one generated file, and the misplaced clone
-        # would go unnoticed. Not fatal: a fresh install activates before the repo
-        # is cloned.
-        home.activation.zedSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-          if [[ ! -e ${lib.escapeShellArg "${config.magnanix.repoDir}/.git"} ]]; then
-            warnEcho ${lib.escapeShellArg "Skipping Zed settings: ${config.magnanix.repoDir} is not a git checkout, so ~/.config/zed/settings.json points nowhere. Clone magnanix there (or set magnanix.repoDir to where it is) and switch again."}
-          elif [[ -v DRY_RUN ]]; then
-            echo ${lib.escapeShellArg "Would fill in missing Zed defaults in ${settingsFile}"}
-          else
-            ${mergeSettings}
-          fi
-        '';
-
-        # macOS: the `zed` cask (bundle id dev.zed.Zed). Failures aren't fatal so a
-        # missing cask on first activation doesn't abort the switch.
-        home.activation.zedFileAssociations = lib.mkIf isDarwin (
-          lib.hm.dag.entryAfter [ "writeBoundary" ] (
-            lib.concatMapStringsSep "\n" (
-              a: "run ${lib.getExe pkgs.duti} -s dev.zed.Zed ${a.ext} all || true"
-            ) associations
-          )
-        );
-
-        # Linux
-        xdg.mimeApps = lib.mkIf isLinux {
-          enable = true;
-          defaultApplications = lib.listToAttrs (
-            map (a: lib.nameValuePair a.mime [ "dev.zed.Zed.desktop" ]) associations
+          # macOS: the `zed` cask (bundle id dev.zed.Zed). Failures aren't fatal so a
+          # missing cask on first activation doesn't abort the switch.
+          activation.zedFileAssociations = lib.mkIf isDarwin (
+            lib.hm.dag.entryAfter [ "writeBoundary" ] (
+              lib.concatMapStringsSep "\n" (
+                a: "run ${lib.getExe pkgs.duti} -s dev.zed.Zed ${a.ext} all || true"
+              ) associations
+            )
           );
+        };
+
+        xdg = {
+          configFile."zed/settings.json".source = config.lib.file.mkOutOfStoreSymlink settingsFile;
+
+          # Linux
+          mimeApps = lib.mkIf isLinux {
+            enable = true;
+            defaultApplications = lib.listToAttrs (
+              map (a: lib.nameValuePair a.mime [ "dev.zed.Zed.desktop" ]) associations
+            );
+          };
         };
       };
   };

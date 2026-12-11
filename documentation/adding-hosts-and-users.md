@@ -29,7 +29,7 @@ nixos-anywhere first, then follow these steps and switch it to the new host remo
 
 1. Copy `modules/users/_user_template/` to `modules/users/<username>/`.
 2. Replace `CHANGE_USERNAME` and set `home.stateVersion`.
-3. Add the user to a host with `den.hosts.<system>.<host>.users.<username> = { };`.
+3. Add the user to a host: in the host file's `den = { ... };` block, `hosts.<system>.<host>.users.<username> = { };`.
 4. Include `den.batteries.host-aspects` if the user should get the `homeManager` parts of the host's apps.
 5. Optionally add a `meta` set (see [User metadata](architecture.md#user-metadata)) and include features from `modules/packages/`.
    Every user gets Starship's default prompt; for a custom one, set `programs.starship.settings` in a user aspect (see

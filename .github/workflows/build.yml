@@ -123,6 +123,9 @@ jobs:
       - name: Lint and test shell and Python scripts (test-scripts)
         run: nix build --no-link --print-build-logs .#checks.x86_64-linux.script-tests
 
+      - name: Lint Nix files (statix, deadnix)
+        run: nix build --no-link --print-build-logs .#checks.x86_64-linux.statix .#checks.x86_64-linux.deadnix
+
       # Hosts are listed from the flake, so new ones are picked up automatically.
       - name: Evaluate NixOS hosts
         run: |

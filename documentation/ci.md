@@ -11,6 +11,7 @@ when it matters, and cache the results in muninn's Attic binary cache server.
 
 - `nixfmt --check` on every tracked `.nix` file
 - `checks.x86_64-linux.check-flake-file` (`flake.nix` matches what `nix run .#write-flake` generates)
+- `checks.x86_64-linux.statix` and `checks.x86_64-linux.deadnix` (see [Linting](architecture.md#linting))
 - evaluates every host's system derivation: NixOS hosts on `ubuntu-latest`, nix-darwin hosts on `macos-26`. The
   host lists come from the flake, so a new host is covered without editing the workflow.
 

@@ -59,26 +59,28 @@
         op = if pkgs.stdenv.hostPlatform.isDarwin then "/opt/homebrew/bin/op" else "op";
       in
       {
-        programs.bash.initExtra = ''
-          source <(${op} completion bash)
-        '';
+        programs = {
+          bash.initExtra = ''
+            source <(${op} completion bash)
+          '';
 
-        programs.fish.interactiveShellInit = ''
-          ${op} completion fish | source
-        '';
+          fish.interactiveShellInit = ''
+            ${op} completion fish | source
+          '';
 
-        programs.zsh.initContent = ''
-          eval "$(${op} completion zsh)"
-          compdef _op op
-        '';
+          zsh.initContent = ''
+            eval "$(${op} completion zsh)"
+            compdef _op op
+          '';
 
-        # Route SSH through the 1Password agent, on hosts that include this aspect.
-        # This doesn't enable programs.ssh; it only takes effect for users whose
-        # own config does (alberth's ssh aspect). The include is 1Password's SSH
-        # bookmarks file; ssh skips it while it doesn't exist.
-        programs.ssh = {
-          includes = [ "${home}/.ssh/1Password/config" ];
-          settings."*".IdentityAgent = agentSocket;
+          # Route SSH through the 1Password agent, on hosts that include this aspect.
+          # This doesn't enable programs.ssh; it only takes effect for users whose
+          # own config does (alberth's ssh aspect). The include is 1Password's SSH
+          # bookmarks file; ssh skips it while it doesn't exist.
+          ssh = {
+            includes = [ "${home}/.ssh/1Password/config" ];
+            settings."*".IdentityAgent = agentSocket;
+          };
         };
       };
 

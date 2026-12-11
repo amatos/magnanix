@@ -11,29 +11,77 @@
 # - macOS: Apple's sshd (System Settings > General > Sharing > Remote Login),
 #   turned on at activation. Settings go in
 #   /etc/ssh/sshd_config.d/100-nix-darwin.conf.
+# - AllowUsers: only accounts with keys in users.users.<name>.openssh.authorizedKeys
+#   may log in, so a system account that gains a shell can't. That includes
+#   nix-ssh, the remote-build.server account. An account whose keys are set some
+#   other way needs keys there too, or it is locked out.
+# - The extra hardening (AllowUsers, LoginGraceTime, X11Forwarding,
+#   PermitEmptyPasswords) is adapted from jpe-nix/nix-darwin
+#   (modules/darwin/ssh-hardening.nix). Its MaxAuthTries 3 is left out: ssh
+#   offers each agent key in turn, and with more than three keys in 1Password
+#   the right one may never be tried. Key-only login makes guessing moot anyway.
+let
+  # Accounts that have SSH keys, other than root (which PermitRootLogin refuses).
+  sshUsers =
+    lib: users:
+    lib.attrNames (
+      lib.filterAttrs (
+        name: user:
+        name != "root"
+        && (user.openssh.authorizedKeys.keys != [ ] || user.openssh.authorizedKeys.keyFiles != [ ])
+      ) users
+    );
+in
 {
   den.aspects.openssh = {
     # NixOS: sshd, with port 22 opened in the firewall. It also creates
     # /etc/ssh/ssh_host_ed25519_key, the key sops-nix decrypts system secrets with.
-    nixos.services.openssh = {
-      enable = true;
-      settings = {
-        PasswordAuthentication = false;
-        KbdInteractiveAuthentication = false;
-        PermitRootLogin = "no";
+    nixos =
+      { config, lib, ... }:
+      {
+        services.openssh = {
+          enable = true;
+          settings = {
+            PasswordAuthentication = false;
+            KbdInteractiveAuthentication = false;
+            PermitRootLogin = "no";
+            PermitEmptyPasswords = false;
+            X11Forwarding = false;
+            LoginGraceTime = 30;
+            # null (no AllowUsers line) on a host where no account has keys
+            AllowUsers =
+              let
+                users = sshUsers lib config.users.users;
+              in
+              if users == [ ] then null else users;
+          };
+        };
       };
-    };
 
     # macOS: Apple's own sshd, i.e. System Settings → General → Sharing → Remote
     # Login, turned on with launchctl at activation. The settings land in
     # /etc/ssh/sshd_config.d/100-nix-darwin.conf, which macOS's sshd_config includes.
-    darwin.services.openssh = {
-      enable = true;
-      extraConfig = ''
-        PasswordAuthentication no
-        KbdInteractiveAuthentication no
-        PermitRootLogin no
-      '';
-    };
+    darwin =
+      { config, lib, ... }:
+      {
+        services.openssh = {
+          enable = true;
+          extraConfig =
+            let
+              users = sshUsers lib config.users.users;
+            in
+            ''
+              PasswordAuthentication no
+              KbdInteractiveAuthentication no
+              PermitRootLogin no
+              PermitEmptyPasswords no
+              X11Forwarding no
+              LoginGraceTime 30
+            ''
+            + lib.optionalString (users != [ ]) ''
+              AllowUsers ${lib.concatStringsSep " " users}
+            '';
+        };
+      };
   };
 }

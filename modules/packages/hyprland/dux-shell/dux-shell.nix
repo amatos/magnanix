@@ -39,9 +39,11 @@
       # source for its weather and automatic night mode. Its wifi, bluetooth
       # and audio widgets use NetworkManager, BlueZ and PipeWire, which hosts
       # set up themselves.
-      services.upower.enable = true;
-      services.power-profiles-daemon.enable = true;
-      services.geoclue2.enable = true;
+      services = {
+        upower.enable = true;
+        power-profiles-daemon.enable = true;
+        geoclue2.enable = true;
+      };
 
       # `dms setup` deploys Dux's own ~/.config/hypr/hyprland.lua, which here is
       # Home Manager's read-only file. Dux's CLI policy can block commands; it

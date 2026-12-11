@@ -71,54 +71,56 @@ in
     ];
 
     homeManager = {
-      accounts.email.accounts.fastmail = {
-        primary = true;
+      accounts = {
+        email.accounts.fastmail = {
+          primary = true;
 
-        # Fills in the IMAP (imap.fastmail.com:993) and SMTP
-        # (smtp.fastmail.com:465) servers, with the address as the user name.
-        flavor = "fastmail.com";
-        address = meta.email;
-        realName = meta.fullName;
+          # Fills in the IMAP (imap.fastmail.com:993) and SMTP
+          # (smtp.fastmail.com:465) servers, with the address as the user name.
+          flavor = "fastmail.com";
+          address = meta.email;
+          realName = meta.fullName;
 
-        # Thunderbird has Fastmail's OAuth client built in.
-        imap.authentication = "xoauth2";
-        smtp.authentication = "xoauth2";
+          # Thunderbird has Fastmail's OAuth client built in.
+          imap.authentication = "xoauth2";
+          smtp.authentication = "xoauth2";
 
-        gpg = {
-          key = meta.gpgKey;
-          signByDefault = false;
-          encryptByDefault = false;
-        };
+          gpg = {
+            key = meta.gpgKey;
+            signByDefault = false;
+            encryptByDefault = false;
+          };
 
-        thunderbird = {
-          enable = true;
-          settings = id: {
-            "mail.server.server_${id}.storeContractID" = maildirStore;
+          thunderbird = {
+            enable = true;
+            settings = id: {
+              "mail.server.server_${id}.storeContractID" = maildirStore;
+            };
           };
         };
-      };
 
-      # The Fastmail calendars in `calendars`, over CalDAV.
-      accounts.calendar.accounts = lib.mapAttrs (calId: displayName: {
-        remote = {
-          type = "caldav";
-          url = "https://caldav.fastmail.com/dav/calendars/user/${meta.email}/${calId}/";
-          userName = meta.email;
-        };
-        thunderbird = {
-          enable = true;
-          settings = id: { "calendar.registry.calendar_${id}.name" = displayName; };
-        };
-      }) calendars;
+        # The Fastmail calendars in `calendars`, over CalDAV.
+        calendar.accounts = lib.mapAttrs (calId: displayName: {
+          remote = {
+            type = "caldav";
+            url = "https://caldav.fastmail.com/dav/calendars/user/${meta.email}/${calId}/";
+            userName = meta.email;
+          };
+          thunderbird = {
+            enable = true;
+            settings = id: { "calendar.registry.calendar_${id}.name" = displayName; };
+          };
+        }) calendars;
 
-      # Fastmail's main address book, over CardDAV.
-      accounts.contact.accounts.Fastmail = {
-        remote = {
-          type = "carddav";
-          url = "https://carddav.fastmail.com/dav/addressbooks/user/${meta.email}/Default/";
-          userName = meta.email;
+        # Fastmail's main address book, over CardDAV.
+        contact.accounts.Fastmail = {
+          remote = {
+            type = "carddav";
+            url = "https://carddav.fastmail.com/dav/addressbooks/user/${meta.email}/Default/";
+            userName = meta.email;
+          };
+          thunderbird.enable = true;
         };
-        thunderbird.enable = true;
       };
 
       # New accounts (including ones added by hand) default to maildir too.

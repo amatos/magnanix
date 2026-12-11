@@ -27,10 +27,6 @@
     nixos =
       { pkgs, ... }:
       {
-        services.desktopManager.plasma6.enable = true;
-
-        services.displayManager.plasma-login-manager.enable = true;
-
         environment.plasma6.excludePackages = with pkgs.kdePackages; [
           elisa # music player
           kate # text editor (Zed is the editor here)
@@ -39,8 +35,14 @@
           plasma-keyboard # on-screen keyboard, for touch screens
         ];
 
-        # Orca, the screen reader the Plasma module turns on by default.
-        services.orca.enable = false;
+        services = {
+          desktopManager.plasma6.enable = true;
+
+          displayManager.plasma-login-manager.enable = true;
+
+          # Orca, the screen reader the Plasma module turns on by default.
+          orca.enable = false;
+        };
       };
   };
 }

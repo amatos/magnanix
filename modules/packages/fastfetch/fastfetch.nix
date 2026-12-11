@@ -61,141 +61,143 @@
         exe = "${wrapped}/bin/fastfetch";
       in
       {
-        # Each hook sits in a file only login shells read, or checks for a
-        # login shell itself, and also checks for an interactive shell.
-        programs.zsh.loginExtra = ''
-          if [[ -o interactive && -t 1 && "''${FASTFETCH_ON_LOGIN:-1}" != 0 ]]; then
-            ${exe}
-          fi
-        '';
-        # .bashrc returns early for non-interactive shells. mkAfter puts this
-        # (and the fish hook) late in the file, after most of the shell setup.
-        programs.bash.initExtra = lib.mkAfter ''
-          if shopt -q login_shell && [[ -t 1 && "''${FASTFETCH_ON_LOGIN:-1}" != 0 ]]; then
-            ${exe}
-          fi
-        '';
-        programs.fish.interactiveShellInit = lib.mkAfter ''
-          if status is-login; and isatty stdout; and test "$FASTFETCH_ON_LOGIN" != 0
-            ${exe}
-          end
-        '';
-        # login.nu is read only by login shells.
-        programs.nushell.extraLogin = ''
-          if $nu.is-interactive and (is-terminal --stdout) and ($env.FASTFETCH_ON_LOGIN? | default "1") != "0" {
-            ^${exe}
-          }
-        '';
+        programs = {
+          # Each hook sits in a file only login shells read, or checks for a
+          # login shell itself, and also checks for an interactive shell.
+          zsh.loginExtra = ''
+            if [[ -o interactive && -t 1 && "''${FASTFETCH_ON_LOGIN:-1}" != 0 ]]; then
+              ${exe}
+            fi
+          '';
+          # .bashrc returns early for non-interactive shells. mkAfter puts this
+          # (and the fish hook) late in the file, after most of the shell setup.
+          bash.initExtra = lib.mkAfter ''
+            if shopt -q login_shell && [[ -t 1 && "''${FASTFETCH_ON_LOGIN:-1}" != 0 ]]; then
+              ${exe}
+            fi
+          '';
+          fish.interactiveShellInit = lib.mkAfter ''
+            if status is-login; and isatty stdout; and test "$FASTFETCH_ON_LOGIN" != 0
+              ${exe}
+            end
+          '';
+          # login.nu is read only by login shells.
+          nushell.extraLogin = ''
+            if $nu.is-interactive and (is-terminal --stdout) and ($env.FASTFETCH_ON_LOGIN? | default "1") != "0" {
+              ^${exe}
+            }
+          '';
 
-        programs.fastfetch = {
-          enable = true;
-          package = wrapped;
+          fastfetch = {
+            enable = true;
+            package = wrapped;
 
-          settings = {
-            "$schema" = "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json";
-            logo = {
-              type = "builtin";
-              height = 15;
-              width = 30;
-              padding = {
-                top = 5;
-                left = 3;
+            settings = {
+              "$schema" = "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json";
+              logo = {
+                type = "builtin";
+                height = 15;
+                width = 30;
+                padding = {
+                  top = 5;
+                  left = 3;
+                };
               };
-            };
-            display = {
-              separator = "  ";
-              constants = [ "─────────────────" ];
-              key = {
-                type = "icon";
-                paddingLeft = 2;
+              display = {
+                separator = "  ";
+                constants = [ "─────────────────" ];
+                key = {
+                  type = "icon";
+                  paddingLeft = 2;
+                };
               };
+              modules = [
+                (banner "┌{$1} {#32}Hardware / Peripherals{#} {$1}┐")
+                (green "host")
+                (green "cpu")
+                (green "gpu")
+                (green "disk")
+                (green "memory")
+                (green "swap")
+                (green "display")
+                (green "brightness")
+                (green "battery")
+                (green "poweradapter")
+                # `bluetooth` removed — fastfetch 2.63.1's CoreBluetooth probe
+                # SIGABRTs on Apple Silicon macOS, killing the rest of the output.
+                # Linux side is fine but we drop it cross-platform for simplicity;
+                # re-add when upstream ships a fixed release.
+                # (green "bluetooth")
+                (green "sound")
+                {
+                  type = "command";
+                  key = "Keyboards";
+                  keyIcon = "󰌌";
+                  keyColor = "green";
+                  text = ''if [[ $(uname) == Linux ]]; then for d in /sys/class/input/event*; do name=$(cat "$d/device/name" 2>/dev/null | sed 's/[[:space:]]*$//'); [ -z "$name" ] && continue; p=$(udevadm info --query=property "$d" 2>/dev/null); echo "$p" | grep -q "^ID_INPUT_KEYBOARD=1" || continue; echo "$p" | grep -q "^ID_INPUT_MOUSE=1" && continue; case "$name" in *" Keyboard"|*" Consumer Control"|*" System Control"|*" Link"|*" Link Keyboard") continue ;; esac; echo "$name"; done | sort -u | paste -sd, - | sed 's/,/, /g'; else echo 'n/a'; fi'';
+                }
+                {
+                  type = "command";
+                  key = "Mice";
+                  keyIcon = "󰍽";
+                  keyColor = "green";
+                  text = ''if [[ $(uname) == Linux ]]; then for d in /sys/class/input/event*; do name=$(cat "$d/device/name" 2>/dev/null | sed 's/[[:space:]]*$//'); [ -z "$name" ] && continue; p=$(udevadm info --query=property "$d" 2>/dev/null); echo "$p" | grep -q "^ID_INPUT_MOUSE=1" || continue; case "$name" in *" Mouse"|*" Consumer Control"|*" Link") continue ;; esac; echo "$name"; done | sort -u | paste -sd, - | sed 's/,/, /g'; else echo 'n/a'; fi'';
+                }
+
+                (banner "├{$1} {#33}OS / Software / {#34}Desktop{#} {$1}┤")
+                (yellow "os")
+                (yellow "kernel")
+                (yellow "bios")
+                (yellow "packages")
+                {
+                  type = "command";
+                  key = "Shell";
+                  keyIcon = "󰞷";
+                  keyColor = "yellow";
+                  text = ''name=$(basename "$SHELL"); ver=$("$SHELL" --version 2>/dev/null | head -1 | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1); echo "$name''${ver:+ $ver}"'';
+                }
+                (blue "de")
+                (blue "lm")
+                (blue "wm")
+                (blue "wmtheme")
+                (blue "terminal")
+
+                (banner "├{$1} {#35}OS-Age / Uptime / Time{#} {$1}┤")
+                {
+                  type = "command";
+                  key = "OS Age";
+                  keyIcon = "󰃨";
+                  keyColor = "magenta";
+                  text = "if [[ $(uname) == Darwin ]]; then birth_install=$(stat -f %B /var/db/.AppleSetupDone); else birth_install=$(stat -c %W /); fi; current=$(date +%s); time_progression=$((current - birth_install)); days_difference=$((time_progression / 86400)); echo $days_difference days";
+                }
+                (magenta "uptime")
+                (magenta "datetime")
+
+                (banner "├─────────────────────── {#35}Networking{#} ───────────────────────┤")
+                {
+                  type = "localip";
+                  compact = true;
+                  keyColor = "magenta";
+                }
+                # Public IP — commented out for privacy + speed.  Re-enable to show
+                # the host's external IP (and city/country via ip-api.com lookup);
+                # each fastfetch run then incurs a ~1s network call, and the IP is
+                # visible in any screenshot of the output.
+                # {
+                #   type = "publicip";
+                #   timeout = 1000;
+                #   keyColor = "magenta";
+                # }
+                {
+                  type = "wifi";
+                  format = "{ssid}";
+                  keyColor = "magenta";
+                }
+                (magenta "dns")
+
+                (banner "└──────────────────────────────────────────────────────────┘")
+              ];
             };
-            modules = [
-              (banner "┌{$1} {#32}Hardware / Peripherals{#} {$1}┐")
-              (green "host")
-              (green "cpu")
-              (green "gpu")
-              (green "disk")
-              (green "memory")
-              (green "swap")
-              (green "display")
-              (green "brightness")
-              (green "battery")
-              (green "poweradapter")
-              # `bluetooth` removed — fastfetch 2.63.1's CoreBluetooth probe
-              # SIGABRTs on Apple Silicon macOS, killing the rest of the output.
-              # Linux side is fine but we drop it cross-platform for simplicity;
-              # re-add when upstream ships a fixed release.
-              # (green "bluetooth")
-              (green "sound")
-              {
-                type = "command";
-                key = "Keyboards";
-                keyIcon = "󰌌";
-                keyColor = "green";
-                text = ''if [[ $(uname) == Linux ]]; then for d in /sys/class/input/event*; do name=$(cat "$d/device/name" 2>/dev/null | sed 's/[[:space:]]*$//'); [ -z "$name" ] && continue; p=$(udevadm info --query=property "$d" 2>/dev/null); echo "$p" | grep -q "^ID_INPUT_KEYBOARD=1" || continue; echo "$p" | grep -q "^ID_INPUT_MOUSE=1" && continue; case "$name" in *" Keyboard"|*" Consumer Control"|*" System Control"|*" Link"|*" Link Keyboard") continue ;; esac; echo "$name"; done | sort -u | paste -sd, - | sed 's/,/, /g'; else echo 'n/a'; fi'';
-              }
-              {
-                type = "command";
-                key = "Mice";
-                keyIcon = "󰍽";
-                keyColor = "green";
-                text = ''if [[ $(uname) == Linux ]]; then for d in /sys/class/input/event*; do name=$(cat "$d/device/name" 2>/dev/null | sed 's/[[:space:]]*$//'); [ -z "$name" ] && continue; p=$(udevadm info --query=property "$d" 2>/dev/null); echo "$p" | grep -q "^ID_INPUT_MOUSE=1" || continue; case "$name" in *" Mouse"|*" Consumer Control"|*" Link") continue ;; esac; echo "$name"; done | sort -u | paste -sd, - | sed 's/,/, /g'; else echo 'n/a'; fi'';
-              }
-
-              (banner "├{$1} {#33}OS / Software / {#34}Desktop{#} {$1}┤")
-              (yellow "os")
-              (yellow "kernel")
-              (yellow "bios")
-              (yellow "packages")
-              {
-                type = "command";
-                key = "Shell";
-                keyIcon = "󰞷";
-                keyColor = "yellow";
-                text = ''name=$(basename "$SHELL"); ver=$("$SHELL" --version 2>/dev/null | head -1 | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1); echo "$name''${ver:+ $ver}"'';
-              }
-              (blue "de")
-              (blue "lm")
-              (blue "wm")
-              (blue "wmtheme")
-              (blue "terminal")
-
-              (banner "├{$1} {#35}OS-Age / Uptime / Time{#} {$1}┤")
-              {
-                type = "command";
-                key = "OS Age";
-                keyIcon = "󰃨";
-                keyColor = "magenta";
-                text = "if [[ $(uname) == Darwin ]]; then birth_install=$(stat -f %B /var/db/.AppleSetupDone); else birth_install=$(stat -c %W /); fi; current=$(date +%s); time_progression=$((current - birth_install)); days_difference=$((time_progression / 86400)); echo $days_difference days";
-              }
-              (magenta "uptime")
-              (magenta "datetime")
-
-              (banner "├─────────────────────── {#35}Networking{#} ───────────────────────┤")
-              {
-                type = "localip";
-                compact = true;
-                keyColor = "magenta";
-              }
-              # Public IP — commented out for privacy + speed.  Re-enable to show
-              # the host's external IP (and city/country via ip-api.com lookup);
-              # each fastfetch run then incurs a ~1s network call, and the IP is
-              # visible in any screenshot of the output.
-              # {
-              #   type = "publicip";
-              #   timeout = 1000;
-              #   keyColor = "magenta";
-              # }
-              {
-                type = "wifi";
-                format = "{ssid}";
-                keyColor = "magenta";
-              }
-              (magenta "dns")
-
-              (banner "└──────────────────────────────────────────────────────────┘")
-            ];
           };
         };
       };

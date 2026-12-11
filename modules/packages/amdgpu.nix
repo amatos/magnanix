@@ -6,16 +6,16 @@
   # The amdgpu kernel driver and Mesa (RADV for Vulkan, radeonsi for OpenGL)
   # are NixOS's defaults already; this only adds what they lack.
   den.aspects.amdgpu = {
-    nixos = {
+    nixos.hardware = {
       # GPU microcode lives in linux-firmware
-      hardware.enableRedistributableFirmware = true;
+      enableRedistributableFirmware = true;
 
       # Load amdgpu in the initrd rather than after switching to the real root,
       # so the display is driven natively from early boot (e.g. the LUKS prompt).
-      hardware.amdgpu.initrd.enable = true;
+      amdgpu.initrd.enable = true;
 
       # 32-bit Mesa alongside the 64-bit one, for 32-bit games (Steam, Wine/Proton).
-      hardware.graphics = {
+      graphics = {
         enable = true;
         enable32Bit = true;
       };

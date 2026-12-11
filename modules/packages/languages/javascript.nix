@@ -20,19 +20,21 @@
         ...
       }:
       {
-        # Installs Node.js (current LTS) and writes ~/.npmrc. The Nix Node's own
-        # prefix is read-only, so `npm install -g` goes to ~/.npm instead.
-        programs.npm = {
-          enable = true;
-          package = pkgs.nodejs;
-          settings.prefix = "${config.home.homeDirectory}/.npm";
+        programs = {
+          # Installs Node.js (current LTS) and writes ~/.npmrc. The Nix Node's own
+          # prefix is read-only, so `npm install -g` goes to ~/.npm instead.
+          npm = {
+            enable = true;
+            package = pkgs.nodejs;
+            settings.prefix = "${config.home.homeDirectory}/.npm";
+          };
+
+          # Installs pnpm and sets PNPM_HOME, whose bin holds `pnpm add -g` binaries.
+          pnpm.enable = true;
+
+          # Installs Bun (runtime, bundler, test runner and package manager).
+          bun.enable = true;
         };
-
-        # Installs pnpm and sets PNPM_HOME, whose bin holds `pnpm add -g` binaries.
-        programs.pnpm.enable = true;
-
-        # Installs Bun (runtime, bundler, test runner and package manager).
-        programs.bun.enable = true;
 
         # Binaries installed globally by npm, Bun and Deno.
         home.sessionPath = [

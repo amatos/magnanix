@@ -135,206 +135,208 @@ let
     };
 in
 {
-  # Client side, on every host (through `base`): substitute from the caches, at
-  # priorities 41 and up, after cache.nixos.org's 40, so they supply what
-  # cache.nixos.org lacks (unfree packages, this flake's own builds).
-  # The servers are reached by their LAN names by default; the `tailscale`
-  # aspect switches them to their Tailscale names, the same way it switches the
-  # mail relays.
-  den.aspects.attic.client = {
-    homeManager =
-      { pkgs, ... }:
-      {
-        # `attic` CLI for pushing to the cache. Available to every user via `base`
-        # (included in all hosts). Login state (`~/.config/attic/config.toml`) lives
-        # in the user's home, not system-wide.
-        home.packages = [ pkgs.attic-client ];
-      };
-
-    os =
-      { lib, ... }:
-      {
-        options.local.attic.via = lib.mkOption {
-          type = lib.types.enum [
-            "lan"
-            "tailscale"
-          ];
-          default = "lan";
-          description = "How this host reaches the Attic servers: by their .home.matos.cc or .ts.matos.cc names (each server's allowed hosts).";
+  den.aspects.attic = {
+    # Client side, on every host (through `base`): substitute from the caches, at
+    # priorities 41 and up, after cache.nixos.org's 40, so they supply what
+    # cache.nixos.org lacks (unfree packages, this flake's own builds).
+    # The servers are reached by their LAN names by default; the `tailscale`
+    # aspect switches them to their Tailscale names, the same way it switches the
+    # mail relays.
+    client = {
+      homeManager =
+        { pkgs, ... }:
+        {
+          # `attic` CLI for pushing to the cache. Available to every user via `base`
+          # (included in all hosts). Login state (`~/.config/attic/config.toml`) lives
+          # in the user's home, not system-wide.
+          home.packages = [ pkgs.attic-client ];
         };
-      };
 
-    darwin =
-      { config, ... }:
-      {
-        determinateNix.customSettings = substituterSettings config.local.attic.via;
-      };
-
-    nixos =
-      { config, ... }:
-      {
-        nix.settings = substituterSettings config.local.attic.via;
-      };
-  };
-
-  # Attic binary cache server (NixOS). Serves the flake's build outputs, unfree
-  # ones included, to the machines on the LAN and the tailnet.
-  den.aspects.attic.server = {
-    nixos =
-      { config, pkgs, ... }:
-      {
-        services.atticd = {
-          enable = true;
-
-          # ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64, the key atticd signs its access
-          # tokens with. Replacing it invalidates every token issued so far.
-          environmentFile = config.sops.secrets.atticd_env.path;
-
-          settings = {
-            listen = "[::]:${toString port}";
-
-            # atticd rejects any request whose Host header isn't one of these, before
-            # doing anything else. With no fixed `api-endpoint`, it then builds the
-            # URLs it returns from that Host header, so each client is answered under
-            # the name it used. A fixed endpoint would send `attic push` from a
-            # Tailscale client to the LAN name.
-            allowed-hosts = map (host: "${host}:${toString port}") [
-              "${config.networking.hostName}.${vars.lanDomain}"
-              "${config.networking.hostName}.${vars.tailnetDomain}"
+      os =
+        { lib, ... }:
+        {
+          options.local.attic.via = lib.mkOption {
+            type = lib.types.enum [
+              "lan"
+              "tailscale"
             ];
-
-            # Delete objects that were neither pushed nor downloaded in this long.
-            # A cache can override it with `attic cache configure --retention-period`.
-            garbage-collection.default-retention-period = "3 months";
+            default = "lan";
+            description = "How this host reaches the Attic servers: by their .home.matos.cc or .ts.matos.cc names (each server's allowed hosts).";
           };
         };
 
-        # systemd reads the environment file as root before starting atticd's
-        # dynamic user, so the default root-only mode works. Don't set
-        # owner/group: atticd uses DynamicUser, so there's no `atticd` user for
-        # activation to look up, and it fails.
-        sops.secrets.atticd_env.restartUnits = [ "atticd.service" ];
+      darwin =
+        { config, ... }:
+        {
+          determinateNix.customSettings = substituterSettings config.local.attic.via;
+        };
 
-        # On SIGTERM atticd waits for open downloads to finish, so with a client
-        # mid-substitution it would sit out systemd's default 90 s and be killed
-        # anyway, keeping the cache down that much longer during a deploy.
-        systemd.services.atticd.serviceConfig.TimeoutStopSec = "10s";
+      nixos =
+        { config, ... }:
+        {
+          nix.settings = substituterSettings config.local.attic.via;
+        };
+    };
 
-        networking.firewall.allowedTCPPorts = [ port ];
-      };
-  };
+    # Attic binary cache server (NixOS). Serves the flake's build outputs, unfree
+    # ones included, to the machines on the LAN and the tailnet.
+    server = {
+      nixos =
+        { config, ... }:
+        {
+          services.atticd = {
+            enable = true;
 
-  # Push every new store path this host builds to every cache, with one
-  # `attic watch-store` per server. Paths cache.nixos.org already signs are
-  # skipped (each cache's upstream filter). They run as root, which can read the
-  # root-only token secrets, and reach the servers `via` the LAN or Tailscale
-  # like the client. If a server is unreachable (server down, the host away
-  # without Tailscale), its watcher exits and is restarted until it gets
-  # through; the others carry on.
-  den.aspects.attic.push = {
-    nixos =
-      {
-        config,
-        lib,
-        pkgs,
-        ...
-      }:
-      let
-        push = pushWatchers { inherit config lib pkgs; };
-      in
-      {
-        config = lib.mkMerge [
-          { inherit (push) warnings; }
+            # ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64, the key atticd signs its access
+            # tokens with. Replacing it invalidates every token issued so far.
+            environmentFile = config.sops.secrets.atticd_env.path;
 
-          (lib.mkIf push.enable {
-            # Each token restarts its own watcher when it changes.
-            sops.secrets = lib.listToAttrs (
-              map (w: lib.nameValuePair w.secret { restartUnits = [ "${w.name}.service" ]; }) push.watchers
-            );
-            environment.etc = push.etc;
+            settings = {
+              listen = "[::]:${toString port}";
 
-            systemd.services = lib.listToAttrs (
-              map (
-                w:
-                lib.nameValuePair w.name {
-                  description = "Push new Nix store paths to ${w.server.name}'s Attic cache";
-                  wantedBy = [ "multi-user.target" ];
-                  wants = [ "network-online.target" ];
-                  # On a server, wait for its own atticd too.
-                  after = [
-                    "network-online.target"
-                  ]
-                  ++ lib.optional config.services.atticd.enable "atticd.service";
-                  environment.XDG_CONFIG_HOME = "${push.configHome}";
-                  # Keep retrying however long the server is away.
-                  startLimitIntervalSec = 0;
-                  serviceConfig = {
-                    ExecStart = w.command;
-                    Restart = "always";
-                    # Back off from 10 s to 10 min over successive failures.
-                    RestartSec = "10s";
-                    RestartSteps = 10;
-                    RestartMaxDelaySec = "10min";
-                  };
-                }
-              ) push.watchers
-            );
-          })
-        ];
-      };
+              # atticd rejects any request whose Host header isn't one of these, before
+              # doing anything else. With no fixed `api-endpoint`, it then builds the
+              # URLs it returns from that Host header, so each client is answered under
+              # the name it used. A fixed endpoint would send `attic push` from a
+              # Tailscale client to the LAN name.
+              allowed-hosts = map (host: "${host}:${toString port}") [
+                "${config.networking.hostName}.${vars.lanDomain}"
+                "${config.networking.hostName}.${vars.tailnetDomain}"
+              ];
 
-    darwin =
-      {
-        config,
-        lib,
-        pkgs,
-        ...
-      }:
-      let
-        push = pushWatchers { inherit config lib pkgs; };
-        logFile = w: "/var/log/${w.name}.log";
-      in
-      {
-        config = lib.mkMerge [
-          { inherit (push) warnings; }
-
-          (lib.mkIf push.enable {
-            # nix-darwin's sops-nix has no restartUnits: a changed token is picked
-            # up when its watcher next restarts.
-            sops.secrets = lib.listToAttrs (map (w: lib.nameValuePair w.secret { }) push.watchers);
-
-            # Daemons rather than user agents: they run without anyone logged
-            # in, and as root they can read the secrets.
-            launchd.daemons = lib.listToAttrs (
-              map (
-                w:
-                lib.nameValuePair w.name {
-                  # `command` waits for /nix/store to mount, which ProgramArguments wouldn't.
-                  inherit (w) command;
-                  serviceConfig = {
-                    EnvironmentVariables.XDG_CONFIG_HOME = "${push.configHome}";
-                    RunAtLoad = true;
-                    KeepAlive = true;
-                    # launchd has no backoff; wait a minute between restarts.
-                    ThrottleInterval = 60;
-                    StandardOutPath = logFile w;
-                    StandardErrorPath = logFile w;
-                  };
-                }
-              ) push.watchers
-            );
-
-            # Each log gets a line per pushed path; keep five 1 MB files, compressed.
-            environment.etc = push.etc // {
-              "newsyslog.d/attic-watch-store.conf".text = ''
-                # logfilename                    mode count size(KB) when flags
-              ''
-              + lib.concatMapStrings (w: ''
-                ${logFile w}   644  5     1024     *    J
-              '') push.watchers;
+              # Delete objects that were neither pushed nor downloaded in this long.
+              # A cache can override it with `attic cache configure --retention-period`.
+              garbage-collection.default-retention-period = "3 months";
             };
-          })
-        ];
-      };
+          };
+
+          # systemd reads the environment file as root before starting atticd's
+          # dynamic user, so the default root-only mode works. Don't set
+          # owner/group: atticd uses DynamicUser, so there's no `atticd` user for
+          # activation to look up, and it fails.
+          sops.secrets.atticd_env.restartUnits = [ "atticd.service" ];
+
+          # On SIGTERM atticd waits for open downloads to finish, so with a client
+          # mid-substitution it would sit out systemd's default 90 s and be killed
+          # anyway, keeping the cache down that much longer during a deploy.
+          systemd.services.atticd.serviceConfig.TimeoutStopSec = "10s";
+
+          networking.firewall.allowedTCPPorts = [ port ];
+        };
+    };
+
+    # Push every new store path this host builds to every cache, with one
+    # `attic watch-store` per server. Paths cache.nixos.org already signs are
+    # skipped (each cache's upstream filter). They run as root, which can read the
+    # root-only token secrets, and reach the servers `via` the LAN or Tailscale
+    # like the client. If a server is unreachable (server down, the host away
+    # without Tailscale), its watcher exits and is restarted until it gets
+    # through; the others carry on.
+    push = {
+      nixos =
+        {
+          config,
+          lib,
+          pkgs,
+          ...
+        }:
+        let
+          push = pushWatchers { inherit config lib pkgs; };
+        in
+        {
+          config = lib.mkMerge [
+            { inherit (push) warnings; }
+
+            (lib.mkIf push.enable {
+              # Each token restarts its own watcher when it changes.
+              sops.secrets = lib.listToAttrs (
+                map (w: lib.nameValuePair w.secret { restartUnits = [ "${w.name}.service" ]; }) push.watchers
+              );
+              environment.etc = push.etc;
+
+              systemd.services = lib.listToAttrs (
+                map (
+                  w:
+                  lib.nameValuePair w.name {
+                    description = "Push new Nix store paths to ${w.server.name}'s Attic cache";
+                    wantedBy = [ "multi-user.target" ];
+                    wants = [ "network-online.target" ];
+                    # On a server, wait for its own atticd too.
+                    after = [
+                      "network-online.target"
+                    ]
+                    ++ lib.optional config.services.atticd.enable "atticd.service";
+                    environment.XDG_CONFIG_HOME = "${push.configHome}";
+                    # Keep retrying however long the server is away.
+                    startLimitIntervalSec = 0;
+                    serviceConfig = {
+                      ExecStart = w.command;
+                      Restart = "always";
+                      # Back off from 10 s to 10 min over successive failures.
+                      RestartSec = "10s";
+                      RestartSteps = 10;
+                      RestartMaxDelaySec = "10min";
+                    };
+                  }
+                ) push.watchers
+              );
+            })
+          ];
+        };
+
+      darwin =
+        {
+          config,
+          lib,
+          pkgs,
+          ...
+        }:
+        let
+          push = pushWatchers { inherit config lib pkgs; };
+          logFile = w: "/var/log/${w.name}.log";
+        in
+        {
+          config = lib.mkMerge [
+            { inherit (push) warnings; }
+
+            (lib.mkIf push.enable {
+              # nix-darwin's sops-nix has no restartUnits: a changed token is picked
+              # up when its watcher next restarts.
+              sops.secrets = lib.listToAttrs (map (w: lib.nameValuePair w.secret { }) push.watchers);
+
+              # Daemons rather than user agents: they run without anyone logged
+              # in, and as root they can read the secrets.
+              launchd.daemons = lib.listToAttrs (
+                map (
+                  w:
+                  lib.nameValuePair w.name {
+                    # `command` waits for /nix/store to mount, which ProgramArguments wouldn't.
+                    inherit (w) command;
+                    serviceConfig = {
+                      EnvironmentVariables.XDG_CONFIG_HOME = "${push.configHome}";
+                      RunAtLoad = true;
+                      KeepAlive = true;
+                      # launchd has no backoff; wait a minute between restarts.
+                      ThrottleInterval = 60;
+                      StandardOutPath = logFile w;
+                      StandardErrorPath = logFile w;
+                    };
+                  }
+                ) push.watchers
+              );
+
+              # Each log gets a line per pushed path; keep five 1 MB files, compressed.
+              environment.etc = push.etc // {
+                "newsyslog.d/attic-watch-store.conf".text = ''
+                  # logfilename                    mode count size(KB) when flags
+                ''
+                + lib.concatMapStrings (w: ''
+                  ${logFile w}   644  5     1024     *    J
+                '') push.watchers;
+              };
+            })
+          ];
+        };
+    };
   };
 }

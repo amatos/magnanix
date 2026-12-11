@@ -9,7 +9,7 @@
 {
   den.aspects.shell.fishFunctions = {
     homeManager =
-      { pkgs, config, ... }:
+      _:
       let
         commonFunctions = {
           # ── GPG / smartcard / YubiKey ──────────────────────────────────────────

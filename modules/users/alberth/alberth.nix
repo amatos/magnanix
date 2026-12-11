@@ -72,16 +72,20 @@ in
         ...
       }:
       {
-        # Set to the release alberth's Home Manager was first set up with
-        home.stateVersion = "26.05";
+        home = {
+          # Set to the release alberth's Home Manager was first set up with
+          stateVersion = "26.05";
 
-        # bat as the default pager. Full store path so it works even where
-        # bat isn't on PATH. bat itself skips PAGER=bat and falls back to less.
-        home.sessionVariables.PAGER = "${lib.getExe pkgs.bat} --color=always";
+          sessionVariables = {
+            # bat as the default pager. Full store path so it works even where
+            # bat isn't on PATH. bat itself skips PAGER=bat and falls back to less.
+            PAGER = "${lib.getExe pkgs.bat} --color=always";
 
-        # man pages through bat: col strips the overstrike formatting so bat's
-        # man syntax can highlight them.
-        home.sessionVariables.MANPAGER = "sh -c 'col -bx | ${lib.getExe pkgs.bat} -l man -p'";
+            # man pages through bat: col strips the overstrike formatting so bat's
+            # man syntax can highlight them.
+            MANPAGER = "sh -c 'col -bx | ${lib.getExe pkgs.bat} -l man -p'";
+          };
+        };
 
         # Everyday Espanso matches (see modules/packages/espanso/espanso.nix).
         # Private repo, so it is cloned with alberth's own credentials; only on

@@ -248,35 +248,37 @@ in
 
           users.groups.cert-readers.members = certReaders;
 
-          systemd.services.certbot-renew = {
-            description = "Renew certbot certificates";
-            serviceConfig = {
-              Type = "oneshot";
-              ExecStart = "${certbotWithPlugins}/bin/certbot renew --non-interactive --deploy-hook ${lib.getExe deployHook}";
+          systemd = {
+            services.certbot-renew = {
+              description = "Renew certbot certificates";
+              serviceConfig = {
+                Type = "oneshot";
+                ExecStart = "${certbotWithPlugins}/bin/certbot renew --non-interactive --deploy-hook ${lib.getExe deployHook}";
+              };
             };
-          };
 
-          systemd.timers.certbot-renew = {
-            description = "Renew certbot certificates daily";
-            wantedBy = [ "timers.target" ];
-            timerConfig = {
-              OnCalendar = "daily";
-              Persistent = true;
+            timers.certbot-renew = {
+              description = "Renew certbot certificates daily";
+              wantedBy = [ "timers.target" ];
+              timerConfig = {
+                OnCalendar = "daily";
+                Persistent = true;
+              };
             };
-          };
 
-          systemd.services.certbot-issue = lib.mkIf (cfg.fqdns != [ ]) {
-            description = "Issue certbot certificates for declared FQDNs";
-            after = [ "network-online.target" ];
-            wants = [ "network-online.target" ];
-            wantedBy = [ "multi-user.target" ];
-            serviceConfig = {
-              Type = "oneshot";
-              RemainAfterExit = true;
-              # network-online.target doesn't guarantee DNS is working.
-              Restart = "on-failure";
-              RestartSec = "15min";
-              ExecStart = "${lib.getExe issueScript} ${lib.escapeShellArgs cfg.fqdns}";
+            services.certbot-issue = lib.mkIf (cfg.fqdns != [ ]) {
+              description = "Issue certbot certificates for declared FQDNs";
+              after = [ "network-online.target" ];
+              wants = [ "network-online.target" ];
+              wantedBy = [ "multi-user.target" ];
+              serviceConfig = {
+                Type = "oneshot";
+                RemainAfterExit = true;
+                # network-online.target doesn't guarantee DNS is working.
+                Restart = "on-failure";
+                RestartSec = "15min";
+                ExecStart = "${lib.getExe issueScript} ${lib.escapeShellArgs cfg.fqdns}";
+              };
             };
           };
         };

@@ -52,108 +52,112 @@ let
   };
 in
 {
-  # One Den host per architecture and channel, all named nixostron on the network
-  # and all configured by den.aspects.nixostron: x86_64 runs under QEMU on muninn
-  # and fortuna, aarch64 under Tart on magnus. nixostron-<arch> tracks unstable
-  # like the desktops; nixostron-stable-<arch> tracks the stable release like the
-  # servers (modules/den/channels.nix). Den sets nixpkgs.hostPlatform from the
-  # system key. See documentation/testing-vms.md.
-  den.hosts = lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (
-    system:
-    let
-      arch = lib.head (lib.splitString "-" system);
-      host = channel: {
-        users.${user} = { };
-        inherit hostName channel;
-        aspect = den.aspects.nixostron;
-      };
-    in
-    {
-      "nixostron-${arch}" = host "unstable";
-      "nixostron-stable-${arch}" = host "stable";
-    }
-  );
-
-  # Configuration shared by both nixostron hosts: a disposable, headless VM.
-  den.aspects.nixostron = {
-    includes = [ den.aspects.disko ];
-
-    nixos =
-      { modulesPath, pkgs, ... }:
+  den = {
+    # One Den host per architecture and channel, all named nixostron on the network
+    # and all configured by den.aspects.nixostron: x86_64 runs under QEMU on muninn
+    # and fortuna, aarch64 under Tart on magnus. nixostron-<arch> tracks unstable
+    # like the desktops; nixostron-stable-<arch> tracks the stable release like the
+    # servers (modules/den/channels.nix). Den sets nixpkgs.hostPlatform from the
+    # system key. See documentation/testing-vms.md.
+    hosts = lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (
+      system:
+      let
+        arch = lib.head (lib.splitString "-" system);
+        host = channel: {
+          users.${user} = { };
+          inherit hostName channel;
+          aspect = den.aspects.nixostron;
+        };
+      in
       {
-        imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
+        "nixostron-${arch}" = host "unstable";
+        "nixostron-stable-${arch}" = host "stable";
+      }
+    );
 
-        system.stateVersion = "26.05";
+    # Configuration shared by both nixostron hosts: a disposable, headless VM.
+    aspects.nixostron = {
+      includes = [ den.aspects.disko ];
 
-        # Tart (Virtualization.framework) and QEMU both attach the disk as virtio-blk.
-        disko.devices.disk.main = {
-          type = "disk";
-          device = "/dev/vda";
-          content = {
-            type = "gpt";
-            partitions = {
-              ESP = {
-                size = "1G";
-                type = "EF00";
-                content = {
-                  type = "filesystem";
-                  format = "vfat";
-                  mountpoint = "/boot";
-                  mountOptions = [ "umask=0077" ];
+      nixos =
+        { modulesPath, pkgs, ... }:
+        {
+          imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
+
+          # Tart (Virtualization.framework) and QEMU both attach the disk as virtio-blk.
+          disko.devices.disk.main = {
+            type = "disk";
+            device = "/dev/vda";
+            content = {
+              type = "gpt";
+              partitions = {
+                ESP = {
+                  size = "1G";
+                  type = "EF00";
+                  content = {
+                    type = "filesystem";
+                    format = "vfat";
+                    mountpoint = "/boot";
+                    mountOptions = [ "umask=0077" ];
+                  };
                 };
-              };
-              root = {
-                size = "100%";
-                content = {
-                  type = "filesystem";
-                  format = "ext4";
-                  mountpoint = "/";
+                root = {
+                  size = "100%";
+                  content = {
+                    type = "filesystem";
+                    format = "ext4";
+                    mountpoint = "/";
+                  };
                 };
               };
             };
           };
-        };
 
-        # A VM has no NVRAM worth writing to, and Tart's is reset with each clone.
-        boot.loader.efi.canTouchEfiVariables = lib.mkForce false;
+          # A VM has no NVRAM worth writing to, and Tart's is reset with each clone.
+          boot.loader.efi.canTouchEfiVariables = lib.mkForce false;
 
-        # Headless: SSH with ephemeral's key is the only way in.
-        services.openssh = {
-          enable = true;
-          settings = {
-            PasswordAuthentication = false;
-            KbdInteractiveAuthentication = false;
-            PermitRootLogin = "no";
+          # Headless: SSH with ephemeral's key is the only way in.
+          services.openssh = {
+            enable = true;
+            settings = {
+              PasswordAuthentication = false;
+              KbdInteractiveAuthentication = false;
+              PermitRootLogin = "no";
+            };
           };
+
+          # Checked by nixostron-vm to prove system secrets decrypt.
+          sops.secrets.canary = { };
+
+          system = {
+            stateVersion = "26.05";
+
+            # Install the bootstrap keys, if present, before sops-nix decrypts anything.
+            activationScripts.nixostron-keys = lib.stringAfter [ "users" "groups" ] ''
+              if [ -f ${keyDir}/host_key ]; then
+                ${pkgs.coreutils}/bin/install -D -m 600 -o root -g root ${keyDir}/host_key /etc/ssh/ssh_host_ed25519_key
+                ${pkgs.coreutils}/bin/install -D -m 644 -o root -g root ${keyDir}/host_key_pub /etc/ssh/ssh_host_ed25519_key.pub
+              fi
+              if [ -f ${keyDir}/user_key ]; then
+                home=/home/${user}
+                ${pkgs.coreutils}/bin/install -d -m 700 -o ${user} -g users "$home/.config" "$home/.config/sops-nix"
+                ${pkgs.coreutils}/bin/install -m 600 -o ${user} -g users ${keyDir}/user_key "$home/.config/sops-nix/key.txt"
+              fi
+            '';
+            activationScripts.setupSecrets.deps = [ "nixostron-keys" ];
+          };
+
+          virtualisation.vmVariant = qemuVm;
+          virtualisation.vmVariantWithDisko = qemuVm;
         };
+    };
 
-        # Checked by nixostron-vm to prove system secrets decrypt.
-        sops.secrets.canary = { };
+    # ephemeral is the primary user on nixostron (system.primaryUser on macOS, wheel on NixOS).
+    aspects.nixostron.provides.${user} = {
+      includes = [ den.batteries.primary-user ];
 
-        # Install the bootstrap keys, if present, before sops-nix decrypts anything.
-        system.activationScripts.nixostron-keys = lib.stringAfter [ "users" "groups" ] ''
-          if [ -f ${keyDir}/host_key ]; then
-            ${pkgs.coreutils}/bin/install -D -m 600 -o root -g root ${keyDir}/host_key /etc/ssh/ssh_host_ed25519_key
-            ${pkgs.coreutils}/bin/install -D -m 644 -o root -g root ${keyDir}/host_key_pub /etc/ssh/ssh_host_ed25519_key.pub
-          fi
-          if [ -f ${keyDir}/user_key ]; then
-            home=/home/${user}
-            ${pkgs.coreutils}/bin/install -d -m 700 -o ${user} -g users "$home/.config" "$home/.config/sops-nix"
-            ${pkgs.coreutils}/bin/install -m 600 -o ${user} -g users ${keyDir}/user_key "$home/.config/sops-nix/key.txt"
-          fi
-        '';
-        system.activationScripts.setupSecrets.deps = [ "nixostron-keys" ];
-
-        virtualisation.vmVariant = qemuVm;
-        virtualisation.vmVariantWithDisko = qemuVm;
-      };
-  };
-
-  # ephemeral is the primary user on nixostron (system.primaryUser on macOS, wheel on NixOS).
-  den.aspects.nixostron.provides.${user} = {
-    includes = [ den.batteries.primary-user ];
-
-    # Checked by nixostron-vm to prove Home Manager secrets decrypt.
-    homeManager.sops.secrets.canary = { };
+      # Checked by nixostron-vm to prove Home Manager secrets decrypt.
+      homeManager.sops.secrets.canary = { };
+    };
   };
 }

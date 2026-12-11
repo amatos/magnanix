@@ -13,7 +13,7 @@
       { pkgs, ... }:
       let
         # Packages built against the same compiler as `ocaml`.
-        ocamlPackages = pkgs.ocamlPackages;
+        inherit (pkgs) ocamlPackages;
       in
       {
         home.packages = [
