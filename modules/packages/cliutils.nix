@@ -5,8 +5,9 @@
 #            den.aspects.cli.btop.
 #
 # Notes:
-# - Aliases ls/ll/la/lt -> eza, cat -> bat, top -> btm and df -> duf, in bash,
-#   zsh and fish only. Nushell keeps its built-in, structured `ls`.
+# - Aliases ls/ll/la/lt/big/ll@ -> eza, cat -> bat, top -> btm and df -> duf,
+#   in bash, zsh and fish only. Nushell keeps its built-in, structured `ls`.
+# - tgz makes a gzipped tarball without .DS_Store or macOS ._* resource files.
 # - To get the original tool, bypass the alias: `command ls` or `\ls`.
 {
   den.aspects.cli.utils = {
@@ -18,6 +19,9 @@
           ll = "eza -l --git --icons auto";
           la = "eza -la --git --icons auto";
           lt = "eza --tree --level=2 --icons auto";
+          big = "eza -l --sort=size --icons auto"; # largest last
+          "ll@" = "eza -la@ --git --icons auto"; # with extended attributes
+          tgz = "COPYFILE_DISABLE=1 tar --exclude='.DS_Store' -czf"; # tgz out.tgz dir/
           cat = "bat --plain --paging=never";
           top = "btm";
           df = "duf";

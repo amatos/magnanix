@@ -71,7 +71,8 @@ its own file:
 - **Aliases and functions:** the common aliases (`rm`/`mv`/`cp` with `-i`, the `ssh*` variants, `git-log`,
   `git-author`) apply to zsh and fish. `cli.utils` adds `ls`, `ll`, `la` and `lt` as `eza --icons auto` aliases
   (plus `cat` → `bat`, `top` → `btm`, `df` → `duf`; `btop` is installed but not aliased) to bash, zsh and fish;
-  Nushell keeps its built-in structured `ls`. The functions cover GPG and YubiKey resets, Docker cleanup, Tailscale
+  Nushell keeps its built-in structured `ls`. `big` lists by size with the largest last, `ll@` shows extended
+  attributes, and `tgz out.tgz dir/` makes a tarball without `.DS_Store` or macOS `._*` files. The functions cover GPG and YubiKey resets, Docker cleanup, Tailscale
   and DNS fixes, network info, and a zoxide and fzf directory jumper (`zox`). They are written once for POSIX
   shells and once for fish, so keep the two files in step when adding or changing one. In `shell-functions-posix.nix`
   each entry becomes a shell function; in `shell-functions-fish.nix` it becomes a fish function.
