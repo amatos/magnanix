@@ -8,7 +8,7 @@
 # - Users that include den.batteries.host-aspects also get the homeManager parts
 #   of the aspects included here.
 # - alberth is the primary user and signs commits with their GPG key here
-#   (git.signing), because the key (on a YubiKey) is usable here.
+#   (git.signing and jujutsu.signing), because the key (on a YubiKey) is usable here.
 # - Requests certificates for magnus.home.matos.cc and magnus.ts.matos.cc.
 # - Sends Linux builds (x86_64 and aarch64) to fortuna, then muninn
 #   (remote-build.client). Determinate's Native Linux Builder is disabled. See
@@ -131,6 +131,7 @@ in
     aspects.magnus.provides.alberth.includes = [
       den.batteries.primary-user
       den.aspects.git.signing
+      den.aspects.jujutsu.signing
       den.aspects.alberth.dev
       den.aspects.espanso.secure
       den.aspects.alberth.macDesktop

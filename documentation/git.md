@@ -34,6 +34,15 @@ through the host's `provides.<user>`:
 den.aspects.<host>.provides.<user>.includes = [ den.aspects.git.signing ];
 ```
 
+## Jujutsu
+
+`den.aspects.jujutsu` (`modules/packages/jujutsu.nix`, included by `alberth.dev`) installs
+[Jujutsu](https://jj-vcs.github.io/jj/) (`jj`) with the user's name and email from `meta`. Plain `jj` shows the
+log oldest-first, with each commit's signature status. `den.aspects.jujutsu.signing` signs the user's own commits
+with `meta.gpgKey`; include it next to `git.signing`. On hosts with Kaleidoscope
+(`den.aspects.macos.kaleidoscope`), `ksdiff` is jj's diff and merge tool, so `jj diff` opens Kaleidoscope;
+`jj diff --git` prints inline.
+
 ## Tower
 
 `den.aspects.macos.tower` (`modules/packages/tower.nix`, included by magnus) installs [Tower](https://www.git-tower.com)
