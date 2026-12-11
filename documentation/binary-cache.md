@@ -92,7 +92,7 @@ the `org.nixos.attic-watch-store-<server>` launchd daemons, which log to `/var/l
   that become valid while it runs, so a path it missed (a stalled watcher, a restart) has to be pushed like this.
 - **No token yet:** sops-nix fails the build when a declared secret is missing from its file, so a server's
   watcher and its secret only exist once the host's `hosts/<host>.yaml` has its token for it. Until then each
-  build prints an `attic.push: no attic_push_token... ` warning for that server, and the rest of the host builds
+  build prints an `attic.push: no attic_push_token...` warning for that server, and the rest of the host builds
   and switches as usual.
 
 To set it up for a host:
