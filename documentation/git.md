@@ -24,6 +24,9 @@ prunes deleted branches and tags; `rebase` auto-stashes, applies `fixup!` commit
 is `diff3` because mergiraf requires it. Home Manager won't enable delta's and difftastic's git integrations
 together, so difftastic is wired up by hand as `diff.tool`. `pull` is left at git's default.
 
+`commit.template` opens the editor with a commented-out Conventional Commits reminder (`type(scope): subject`). Git
+strips comment lines, so leaving it untouched adds nothing. It doesn't apply to `git commit -m` or to jj.
+
 ## Commit signing
 
 Signing is off by default, since a GPG key on a YubiKey isn't available on every host. `den.aspects.git.signing`
