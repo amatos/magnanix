@@ -3,7 +3,7 @@
 # Purpose:   The baseline every host and user gets: hostname, shells, macOS
 #            defaults and firewall, sudo, mail, the binary cache client, NTP,
 #            git, Neovim and the everyday CLI/TUI tools, and Python (python3,
-#            uv, Ruff).
+#            uv, Ruff). LANG is en_US.UTF-8 everywhere.
 #
 # Notes:
 # - To give something to every machine, include it here. To give it to one
@@ -63,7 +63,11 @@
 
       # macOS-only baseline: den.aspects.base.darwin, applied only on nix-darwin hosts.
       # Put options here that nix-darwin has and NixOS lacks.
-      darwin = { };
+      darwin = {
+        # macOS sets no LANG, so shells not started by a terminal app get the C
+        # locale (no UTF-8). This goes into /etc/zshenv, /etc/bashrc and fish's config.
+        environment.variables.LANG = "en_US.UTF-8";
+      };
 
       # NixOS-only baseline: den.aspects.base.nixos, applied only on NixOS hosts.
       # Put options here that NixOS has and nix-darwin lacks.
@@ -73,6 +77,9 @@
         # (hashedPassword or hashedPasswordFile) or SSH keys to log in; NixOS refuses to
         # build if no admin account can. nix-darwin has no such option.
         users.mutableUsers = false;
+
+        # Sets LANG. The same as NixOS's default, made explicit to match macOS.
+        i18n.defaultLocale = "en_US.UTF-8";
       };
     };
 
