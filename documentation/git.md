@@ -43,6 +43,12 @@ with `meta.gpgKey`; include it next to `git.signing`. On hosts with Kaleidoscope
 (`den.aspects.macos.kaleidoscope`), `ksdiff` is jj's diff and merge tool, so `jj diff` opens Kaleidoscope;
 `jj diff --git` prints inline.
 
+## GitHub CLI
+
+`den.aspects.github` (`modules/packages/github.nix`, included by `alberth.dev`) installs `gh`. It clones and checks
+out over SSH (`git_protocol: ssh`), pages through delta like git does, and adds `gh co` for `gh pr checkout`. The
+editor is left unset, so gh uses `$VISUAL` (Zed) or `$EDITOR`. Log in once with `gh auth login`.
+
 ## Tower
 
 `den.aspects.macos.tower` (`modules/packages/tower.nix`, included by magnus) installs [Tower](https://www.git-tower.com)
