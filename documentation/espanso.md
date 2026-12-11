@@ -9,11 +9,11 @@ at login (a launchd agent on macOS, a systemd user service on Linux). magnus and
 Espanso loads every `*.yml` and `*.yaml` under `~/.config/espanso/match/`, recursively, except names that start
 with `_`. Matches come from three places:
 
-| Kind | Source | Ends up at | For |
-|---|---|---|---|
-| Public | `services.espanso.matches`: shared ones in the aspect, a user's own in their user aspect (`;;pgpkey` in `alberth.nix`, from `meta.gpgKey`) | `match/base.yml`, `match/<user>.yml` | anything fine to publish |
-| Personal | a private git repo (`magnanix.espanso.repo`) | `match/personal`, a link to the checkout at `magnanix.espanso.dir` | everyday snippets |
-| Secure | the encrypted secrets `users/<user>/espanso/<name>.yml` in `amatos/secrets` | `match/<name>.yml` (a symlink) | account numbers, keys, anything that shouldn't be plaintext on GitHub |
+| Kind     | Source                                                                                                                                     | Ends up at                                                         | For                                                                   |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| Public   | `services.espanso.matches`: shared ones in the aspect, a user's own in their user aspect (`;;pgpkey` in `alberth.nix`, from `meta.gpgKey`) | `match/base.yml`, `match/<user>.yml`                               | anything fine to publish                                              |
+| Personal | a private git repo (`magnanix.espanso.repo`)                                                                                               | `match/personal`, a link to the checkout at `magnanix.espanso.dir` | everyday snippets                                                     |
+| Secure   | the encrypted secrets `users/<user>/espanso/<name>.yml` in `amatos/secrets`                                                                | `match/<name>.yml` (a symlink)                                     | account numbers, keys, anything that shouldn't be plaintext on GitHub |
 
 A trigger must be unique across all three; Espanso warns about duplicates.
 

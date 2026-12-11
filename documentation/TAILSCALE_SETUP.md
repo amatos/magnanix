@@ -44,11 +44,11 @@ Once created, you'll see the **Client ID**. Copy it — you'll need it for Step 
 1. Go to your repo's **Settings → Secrets and variables → Actions**
 2. Create three new secrets:
 
-| Secret Name | Value |
-|---|---|
-| `TS_OAUTH_CLIENT_ID` | Client ID from Step 1B |
-| `TS_AUDIENCE` | `https://api.tailscale.com` |
-| `ATTIC_TOKEN` | Generate in Step 3 (on muninn) |
+| Secret Name          | Value                                                          |
+| -------------------- | -------------------------------------------------------------- |
+| `TS_OAUTH_CLIENT_ID` | Client ID from Step 1B                                         |
+| `TS_AUDIENCE`        | `https://api.tailscale.com`                                    |
+| `ATTIC_TOKEN`        | Generate in Step 3 (on muninn)                                 |
 | `ATTIC_TOKEN_HUGINN` | Optional: generate in Step 3 on huginn, for the fallback cache |
 
 ### Step 3: Generate Attic Token on muninn

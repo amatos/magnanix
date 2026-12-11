@@ -8,14 +8,14 @@ There are two outputs, one per architecture: `minixos-x86_64` and `minixos-aarch
 `nixosSystem`s, not Den hosts, so they skip `base` and keep the closure small. Both evaluate and build without a
 target machine.
 
-| What        | minixos                                                                                          |
-| ----------- | ------------------------------------------------------------------------------------------------ |
-| Boot        | UEFI only, systemd-boot (the same as `base`)                                                     |
-| Disk        | GPT: 1 GiB ESP at `/boot`, then btrfs (zstd, noatime) with `/`, `/home`, `/nix` and a 4 GiB swapfile in `/swap` |
-| Hardware    | `modules/hosts/minixos/facter.json` from nixos-facter if present, otherwise the generic all-hardware profile |
-| Network     | DHCP on every interface                                                                          |
-| Logins      | `alberth` (wheel, passwordless sudo) and `root`, both by alberth's SSH keys only                 |
-| Nix         | flakes on, and `root` and `@wheel` trusted, so `nixos-rebuild --target-host` can copy closures in |
+| What     | minixos                                                                                                         |
+| -------- | --------------------------------------------------------------------------------------------------------------- |
+| Boot     | UEFI only, systemd-boot (the same as `base`)                                                                    |
+| Disk     | GPT: 1 GiB ESP at `/boot`, then btrfs (zstd, noatime) with `/`, `/home`, `/nix` and a 4 GiB swapfile in `/swap` |
+| Hardware | `modules/hosts/minixos/facter.json` from nixos-facter if present, otherwise the generic all-hardware profile    |
+| Network  | DHCP on every interface                                                                                         |
+| Logins   | `alberth` (wheel, passwordless sudo) and `root`, both by alberth's SSH keys only                                |
+| Nix      | flakes on, and `root` and `@wheel` trusted, so `nixos-rebuild --target-host` can copy closures in               |
 
 ## Target requirements
 

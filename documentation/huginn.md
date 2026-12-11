@@ -20,13 +20,13 @@ It was `mjolnir` until December 2026: the same machine, disk and SSH host key, r
 The servers and their order are in `modules/den/_home-servers.nix`, which the aspects below read. Moving an entry
 there changes which one is the primary everywhere.
 
-| Service        | How clients fall back to huginn                                                                                          |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| NTP            | `local.ntp.serverHosts` lists muninn, then huginn, then the public pool ([NTP](ntp.md))                                 |
-| SMTP relay     | Postfix's `relayhost` is muninn and `smtp_fallback_relay` huginn ([Mail](mail.md))                                       |
+| Service        | How clients fall back to huginn                                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| NTP            | `local.ntp.serverHosts` lists muninn, then huginn, then the public pool ([NTP](ntp.md))                                                      |
+| SMTP relay     | Postfix's `relayhost` is muninn and `smtp_fallback_relay` huginn ([Mail](mail.md))                                                           |
 | Attic cache    | a second, independent `magnanix` cache: substituter priority 42 after muninn's 41, pushed to by every host ([Binary cache](binary-cache.md)) |
-| Remote builder | after fortuna and muninn in magnus's builders ([Remote builders](remote-builders.md))                                    |
-| CI cache       | the `attic-cache` action tries huginn when muninn doesn't answer ([CI](ci.md))                                           |
+| Remote builder | after fortuna and muninn in magnus's builders ([Remote builders](remote-builders.md))                                                        |
+| CI cache       | the `attic-cache` action tries huginn when muninn doesn't answer ([CI](ci.md))                                                               |
 
 Names, all outside this flake:
 
@@ -62,7 +62,7 @@ In `amatos/secrets`; edit with `sops <file>` (see [Secrets](secrets.md#editing))
 | File : secret                                   | Value                                                                       |
 | ----------------------------------------------- | --------------------------------------------------------------------------- |
 | `hosts/huginn.yaml` : `atticd_env`              | `ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64=...`, huginn's own atticd token key |
-| `hosts/huginn.yaml` : `fastmail_smtp_password`  | a Fastmail app password of its own, so it can be revoked separately        |
+| `hosts/huginn.yaml` : `fastmail_smtp_password`  | a Fastmail app password of its own, so it can be revoked separately         |
 | `hosts/huginn.yaml` : `attic_push_token`        | huginn's push token for muninn's cache                                      |
 | `hosts/<host>.yaml` : `attic_push_token_huginn` | each pushing host's token for huginn's cache                                |
 

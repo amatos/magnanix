@@ -157,10 +157,10 @@ Inputs are declared in the module that uses them, with `flake-file.inputs`, and 
 
 Hosts track one of two channels:
 
-| Channel    | Hosts                                                   | nixpkgs            | Home Manager   |
-| ---------- | ------------------------------------------------------- | ------------------ | -------------- |
-| `unstable` | magnus, fortuna, darwintron, nixostron-\*              | `nixpkgs-unstable` | `master`       |
-| `stable`   | huginn, muninn, tenabrae,  nixostron-stable-\*, minixos-\* | `nixos-26.11`      | `release-26.11` |
+| Channel    | Hosts                                                     | nixpkgs            | Home Manager    |
+| ---------- | --------------------------------------------------------- | ------------------ | --------------- |
+| `unstable` | magnus, fortuna, darwintron, nixostron-\*                 | `nixpkgs-unstable` | `master`        |
+| `stable`   | huginn, muninn, tenabrae, nixostron-stable-\*, minixos-\* | `nixos-26.11`      | `release-26.11` |
 
 Desktops get new packages within days; servers only get the stable release's security and bug fixes, and move
 to a new release every six months. A host opts in with `channel = "stable"` in its `den.hosts` entry. minixos isn't a Den host, so it calls

@@ -10,14 +10,14 @@ Secrets are encrypted with [sops](https://github.com/getsops/sops) and decrypted
 
 The files, all sops YAML with one key per secret:
 
-| File                          | Holds                                                                                         |
-| ----------------------------- | --------------------------------------------------------------------------------------------- |
-| `common/<name>.yaml`          | one secret shared between hosts, under the key `<name>`; one file each, so each goes only to the hosts that use it |
-| `hosts/<host>.yaml`           | one host's secrets; its sops-nix default file (keyed by `hostName`, so both nixostron hosts share one) |
+| File                          | Holds                                                                                                                                    |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `common/<name>.yaml`          | one secret shared between hosts, under the key `<name>`; one file each, so each goes only to the hosts that use it                       |
+| `hosts/<host>.yaml`           | one host's secrets; its sops-nix default file (keyed by `hostName`, so both nixostron hosts share one)                                   |
 | `hosts/unifi.yaml`            | the UniFi router, which doesn't run Nix: decrypted on an admin's machine and copied over SSH (see [UniFi HE tunnel](unifi-he-tunnel.md)) |
-| `users/<user>.yaml`           | a user's Home Manager secrets; the Home Manager default file                                  |
-| `users/<user>-<feature>.yaml` | a user's secrets for one feature, such as `alberth-espanso-street-address.yaml` (a whole Espanso match file) |
-| `bootstrap/<vm>.yaml`         | the test VMs' private keys, read only by the [VM scripts](testing-vms.md), never by a host    |
+| `users/<user>.yaml`           | a user's Home Manager secrets; the Home Manager default file                                                                             |
+| `users/<user>-<feature>.yaml` | a user's secrets for one feature, such as `alberth-espanso-street-address.yaml` (a whole Espanso match file)                             |
+| `bootstrap/<vm>.yaml`         | the test VMs' private keys, read only by the [VM scripts](testing-vms.md), never by a host                                               |
 
 ## Recipients
 
