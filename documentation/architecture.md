@@ -56,9 +56,10 @@ where something includes them. An aspect's name doesn't have to match its path (
 include one:
 
 - `base` (`modules/den/base.nix`), for every host and user: the shells, macOS defaults, the macOS firewall
-  (`macos.firewall`), `attic.client`, `cli.fastfetch`, `cli.imagemagick`, `cli.lspci`, `cli.lsusb`, `cli.tealdeer`,
-  `cli.trash`, `cli.utils`, `cli.yubikey`, `cli.zoxide`, `git` (with `git.tools`), `mail`, `nix-tools`, `ntp.client`,
-  `python`, `sudo`, `tzdata`, `tui.atuin`, `tui.neovim`, `tui.yazi` and `tui.zellij`. `cli.lsusb` installs usbutils
+  (`macos.firewall`), `attic.client`, `cli.bat`, `cli.btop`, `cli.eza`, `cli.fastfetch`, `cli.imagemagick`,
+  `cli.lspci`, `cli.lsusb`, `cli.tealdeer`, `cli.trash`, `cli.utils`, `cli.yubikey`, `cli.zoxide`, `git` (with
+  `git.tools`), `mail`, `nix-tools`, `ntp.client`, `python`, `sudo`, `tzdata`, `tui.atuin`, `tui.neovim`, `tui.yazi`
+  and `tui.zellij`. It also sets `LANG=en_US.UTF-8` on every host. `cli.lsusb` installs usbutils
   (from Homebrew on macOS); `cli.lspci` installs pciutils on NixOS and aliases `lspci` to `system_profiler
   SPPCIDataType` on macOS, where pciutils can't read the PCI bus. Linux users also get `rex-server`. NixOS hosts also
   get `cli.fwupd`, `nixosKernel` and `systemdBoot` (systemd-boot, so the UEFI system partition must be mounted at

@@ -37,6 +37,10 @@ through the host's `provides.<user>`:
 den.aspects.<host>.provides.<user>.includes = [ den.aspects.git.signing ];
 ```
 
+To verify other people's signatures, gpg fetches unknown keys on its own (`auto-key-retrieve` in
+`modules/packages/gpg.nix`). It uses WKD (the signer's own domain) when the signature names its signer, and
+otherwise asks the keyserver, which then learns which keys you check.
+
 ## Jujutsu
 
 `den.aspects.jujutsu` (`modules/packages/jujutsu.nix`, included by `alberth.dev`) installs

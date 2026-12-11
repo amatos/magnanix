@@ -4,7 +4,8 @@
 
 `modules/packages/darwin/` holds one aspect per System Settings area, under `den.aspects.darwin.*`:
 `controlCenter`, `finder`, `loginWindow`, `menuExtraClock`, `nsGlobalDomain`, `screencapture`,
-`screenSaver`, `softwareUpdate` and `trackpad`. Each sets `system.defaults.*` through the `darwin` class (and
+`screenSaver`, `softwareUpdate` and `trackpad`. `appPreferences` sets preferences for built-in apps: the print queue
+app quits when its jobs finish, and Calendar shows week numbers. Each sets `system.defaults.*` through the `darwin` class (and
 `CustomUserPreferences` for keys nix-darwin has no option for). `darwin.nix` bundles them as
 `den.aspects.darwin.customizations`, which `base` includes, so they apply to every macOS host.
 
@@ -405,4 +406,5 @@ Comic), `texStage` (TexStage), `things` (Things), `transmit` (Transmit), `velja`
 `windowsApp` (Windows App) and `zavala` (Zavala), all under `macos.`.
 
 Elsewhere: `macos._1password` (1Password for Safari, `modules/packages/1password/`) and `tailscale` (Tailscale,
-`modules/packages/tailscale.nix`) also install App Store apps.
+`modules/packages/tailscale.nix`) also install App Store apps. The App Store's Tailscale puts no CLI on PATH, so
+`tailscale` adds a `tailscale` wrapper for its binary, with fish and zsh completion copied from nixpkgs.
