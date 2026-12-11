@@ -71,7 +71,8 @@ its own file:
 - **Aliases and functions:** the common aliases (`rm`/`mv`/`cp` with `-i`, the `ssh*` variants, `git-log`,
   `git-author`) apply to zsh and fish. `cli.utils` adds `ls`, `ll`, `la` and `lt` as `eza --icons auto` aliases
   (plus `cat` → `bat`, `top` → `btm`, `df` → `duf`; `btop` is installed but not aliased) to bash, zsh and fish;
-  Nushell keeps its built-in structured `ls`. The functions cover GPG and YubiKey resets, Docker cleanup, Tailscale
+  Nushell keeps its built-in structured `ls`. `big` lists by size with the largest last, `ll@` shows extended
+  attributes, and `tgz out.tgz dir/` makes a tarball without `.DS_Store` or macOS `._*` files. The functions cover GPG and YubiKey resets, Docker cleanup, Tailscale
   and DNS fixes, network info, and a zoxide and fzf directory jumper (`zox`). They are written once for POSIX
   shells and once for fish, so keep the two files in step when adding or changing one. In `shell-functions-posix.nix`
   each entry becomes a shell function; in `shell-functions-fish.nix` it becomes a fish function.
@@ -79,3 +80,17 @@ its own file:
   `bat --color=always` and `MANPAGER` to `sh -c 'col -bx | bat -l man -p'`, both using bat's full store path.
   `col -bx` strips man's overstrike bold and underline so bat can highlight the page as man syntax. bat itself
   ignores `PAGER=bat` and falls back to `less`. Git still pages through delta (see [Git](git.md)).
+- **bat colours:** `den.aspects.cli.bat` (`modules/packages/bat.nix`, included by `base`) picks a dark or light theme
+  from the terminal's background. Users with Dracula PRO get Dracula PRO and Alucard. Everyone else gets bat's
+  built-in Dracula and GitHub. Activation writes `~/.config/bat/config`. It names the PRO themes only when the
+  checkout exists, so bat never warns about a missing theme. `.conf` files are highlighted as INI.
+- **File colours:** `den.aspects.cli.eza` (`modules/packages/eza.nix`, included by `base`) writes two files on
+  activation. `~/.config/eza/theme.yml` colours eza's permissions, sizes, users, git status and dates.
+  `~/.local/share/ls_colors` holds `LS_COLORS`, which colours file names in eza, zsh completion, fzf-tab, fd and
+  Nushell's `ls`. Both use Dracula PRO's palette when the checkout exists, and free Dracula otherwise. bash, zsh,
+  fish and Nushell load `LS_COLORS` from the file at startup. zsh loads it before oh-my-zsh, which would otherwise
+  set a basic default that eza puts on top of its theme. Open a new shell after a switch to pick up changes.
+- **btop colours:** `den.aspects.cli.btop` (`modules/packages/btop.nix`, included by `base`) writes
+  `~/.config/btop/themes/dracula-magnanix.theme` on activation, with Dracula PRO's colours when the checkout exists
+  and free Dracula otherwise. `btop.conf` always names that theme. eza, `LS_COLORS` and btop read the PRO colours
+  through one script, `magnanix.draculaPro.flagshipColors` (`modules/den/dracula-pro.nix`).

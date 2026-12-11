@@ -24,6 +24,9 @@ prunes deleted branches and tags; `rebase` auto-stashes, applies `fixup!` commit
 is `diff3` because mergiraf requires it. Home Manager won't enable delta's and difftastic's git integrations
 together, so difftastic is wired up by hand as `diff.tool`. `pull` is left at git's default.
 
+`commit.template` opens the editor with a commented-out Conventional Commits reminder (`type(scope): subject`). Git
+strips comment lines, so leaving it untouched adds nothing. It doesn't apply to `git commit -m` or to jj.
+
 ## Commit signing
 
 Signing is off by default, since a GPG key on a YubiKey isn't available on every host. `den.aspects.git.signing`
@@ -33,6 +36,25 @@ through the host's `provides.<user>`:
 ```nix
 den.aspects.<host>.provides.<user>.includes = [ den.aspects.git.signing ];
 ```
+
+To verify other people's signatures, gpg fetches unknown keys on its own (`auto-key-retrieve` in
+`modules/packages/gpg.nix`). It uses WKD (the signer's own domain) when the signature names its signer, and
+otherwise asks the keyserver, which then learns which keys you check.
+
+## Jujutsu
+
+`den.aspects.jujutsu` (`modules/packages/jujutsu.nix`, included by `alberth.dev`) installs
+[Jujutsu](https://jj-vcs.github.io/jj/) (`jj`) with the user's name and email from `meta`. Plain `jj` shows the
+log oldest-first, with each commit's signature status. `den.aspects.jujutsu.signing` signs the user's own commits
+with `meta.gpgKey`; include it next to `git.signing`. On hosts with Kaleidoscope
+(`den.aspects.macos.kaleidoscope`), `ksdiff` is jj's diff and merge tool, so `jj diff` opens Kaleidoscope;
+`jj diff --git` prints inline.
+
+## GitHub CLI
+
+`den.aspects.github` (`modules/packages/github.nix`, included by `alberth.dev`) installs `gh`. It clones and checks
+out over SSH (`git_protocol: ssh`), pages through delta like git does, and adds `gh co` for `gh pr checkout`. The
+editor is left unset, so gh uses `$VISUAL` (Zed) or `$EDITOR`. Log in once with `gh auth login`.
 
 ## Tower
 

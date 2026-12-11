@@ -13,6 +13,8 @@
 #   prunes deleted branches and tags; rebase autostashes, applies fixup!
 #   commits and moves stacked branches; rerere remembers conflict resolutions;
 #   diffs use the histogram algorithm. `pull` keeps git's default.
+# - commit.template points at a commented-out Conventional Commits reminder.
+#   Git strips comment lines, so an untouched template adds nothing.
 # - merge.conflictStyle = diff3 is set by the mergiraf module, which needs it.
 # - Home Manager won't enable delta's and difftastic's git integrations
 #   together, so difftastic is wired up by hand as diff.tool.
@@ -31,6 +33,15 @@
         meta = (den.aspects.${config.home.username} or { }).meta or { };
       in
       {
+        xdg.configFile."git/message".text = ''
+
+          # type(scope): subject, in the imperative mood, at most 50 characters
+          #
+          # Types: feat, fix, docs, refactor, chore, test
+          #
+          # Body: wrap at 72 characters. Say what changed and why, not how.
+        '';
+
         programs = {
           git = {
             enable = true;
@@ -53,7 +64,10 @@
               branch.sort = "-committerdate"; # most recently used branches first
               tag.sort = "version:refname"; # v1.10 sorts after v1.9
               help.autocorrect = "prompt"; # offer to run the command a typo meant
-              commit.verbose = true; # show the diff while writing the message
+              commit = {
+                verbose = true; # show the diff while writing the message
+                template = "${config.xdg.configHome}/git/message"; # Conventional Commits reminder
+              };
 
               diff = {
                 algorithm = "histogram"; # cleaner hunks than the default (myers)

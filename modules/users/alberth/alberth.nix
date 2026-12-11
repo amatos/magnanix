@@ -2,7 +2,8 @@
 # Platforms: nixos, darwin, home-manager
 # Purpose:   alberth's account, metadata and the small tool set that follows
 #            them to every host: gpg, direnv, ~/.local/bin scripts,
-#            deploy-magnanix, SSH client config and the Starship prompt.
+#            deploy-magnanix, SSH client config, ~/.editorconfig and the Starship
+#            prompt.
 #
 # Notes:
 # - `meta` (identity, SSH keys, GPG key) is read by shared aspects such as git
@@ -14,6 +15,7 @@
 # - ~/.ssh/authorized_keys is a real file (mode 600), not a store symlink,
 #   because sshd's StrictModes rejects the group-writable store.
 # - PAGER and MANPAGER are bat (see documentation/shells.md).
+# - LANG is en_US.UTF-8 (home.language.base), the same as base sets system-wide.
 # - NixOS password: `alberth_password` (a yescrypt hash) in common/alberth_password.yaml
 #   in the `secrets` input.
 #   It always wins over `passwd`. macOS passwords are never managed here.
@@ -56,6 +58,7 @@ in
       den.batteries.host-aspects
 
       den.aspects.alberth.deployMagnanix
+      den.aspects.alberth.editorconfig
       den.aspects.alberth.scripts
       den.aspects.alberth.ssh
       den.aspects.alberth.starship
@@ -75,6 +78,10 @@ in
         home = {
           # Set to the release alberth's Home Manager was first set up with
           stateVersion = "26.05";
+
+          # LANG for alberth's shells, on top of the system's (see base.nix).
+          # Not LC_ALL, which would override per-command settings like LC_ALL=C.
+          language.base = "en_US.UTF-8";
 
           sessionVariables = {
             # bat as the default pager. Full store path so it works even where

@@ -9,6 +9,7 @@
 { den, ... }: {
   den.aspects.darwin.customizations = {
     includes = [
+      den.aspects.darwin.appPreferences
       den.aspects.darwin.controlCenter
       den.aspects.darwin.finder
       den.aspects.darwin.menuExtraClock

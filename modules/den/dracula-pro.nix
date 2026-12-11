@@ -58,6 +58,41 @@
           internal = true;
           description = "Apps on this host using the Dracula PRO themes; set by their modules. Empty means no clone.";
         };
+
+        # Shared by the modules that build themes from the palette at activation
+        # (eza, btop), so the licensed colours stay out of the Nix store.
+        flagshipColors = lib.mkOption {
+          type = lib.types.package;
+          readOnly = true;
+          internal = true;
+          description = ''
+            Script that prints the flagship Dracula PRO colours as JSON
+            (`{"Foreground": "F8F8F2", ...}`, by palette role) from
+            design/palette.md in `dir`. Fails when the file is missing.
+          '';
+          default = pkgs.writeShellScript "dracula-pro-flagship-colors" ''
+            set -euo pipefail
+            export PATH=${
+              lib.makeBinPath [
+                pkgs.gawk
+                pkgs.jq
+              ]
+            }
+            palette=${lib.escapeShellArg "${cfg.dir}/design/palette.md"}
+            [[ -f "$palette" ]] || exit 1
+            # palette.md holds one table per variant: | Role | `#HEX` | ...
+            # The flagship is "Base Dracula PRO" plus "Dracula PRO".
+            awk -F'|' '
+              /^# Color Palette - Terminal/ { exit }
+              /^## / { section = substr($0, 4); next }
+              (section == "Base Dracula PRO" || section == "Dracula PRO") && $3 ~ /`#[0-9A-Fa-f]{6}`/ {
+                role = $2; gsub(/ /, "", role)
+                hex = $3; gsub(/[ `#]/, "", hex)
+                print role "\t" toupper(hex)
+              }' "$palette" \
+              | jq -Rn 'reduce (inputs | split("\t")) as [$r, $h] ({}; .[$r] = $h)'
+          '';
+        };
       };
 
       # Before onFilesChange, so apps validating their config on change (Ghostty)
