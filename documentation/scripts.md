@@ -9,18 +9,18 @@ script, put it in the directory, add a `home.file` entry for it in `scripts.nix`
 `deploy-magnanix` is installed in `~/.local/bin` as well, but it is built in Nix
 (`modules/users/alberth/deploy-magnanix.nix`); see [Applying and updating](applying.md).
 
-| Script                | What it does                                                                     |
-| --------------------- | -------------------------------------------------------------------------------- |
-| `build-tenabrae`      | builds tenabrae's system or SD image and prints the store path                   |
-| `control-dock.sh`     | turns Dock autohide on or off (macOS)                                            |
-| `dollar.sh`, `$`      | runs its arguments, so a pasted `$ cmd` works                                    |
-| `extract.sh`          | extracts an archive, or mounts a disk image, based on its extension              |
-| `fixdate.py`          | resets bogus Finder "Date Added" times on APFS (macOS)                           |
-| `switch-yubikey`      | points gpg's key stubs at the YubiKey that is plugged in now                     |
+| Script                | What it does                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------ |
+| `build-tenabrae`      | builds tenabrae's system or SD image and prints the store path                       |
+| `control-dock.sh`     | turns Dock autohide on or off (macOS)                                                |
+| `dollar.sh`, `$`      | runs its arguments, so a pasted `$ cmd` works                                        |
+| `extract.sh`          | extracts an archive, or mounts a disk image, based on its extension                  |
+| `fixdate.py`          | resets bogus Finder "Date Added" times on APFS (macOS)                               |
+| `switch-yubikey`      | points gpg's key stubs at the YubiKey that is plugged in now                         |
 | `update-all-magnanix` | runs `deploy-magnanix` on every host: muninn, then huginn, then the rest in parallel |
-| `velja-open.sh`       | `open "$@"`, for the Velja browser picker (macOS)                                |
-| `yubi-disable`        | turns off the OpenPGP USB interface of YubiKey 32146072, which lives in magnus   |
-| `yubi-enable`         | turns that interface back on and has gpg relearn the card                        |
+| `velja-open.sh`       | `open "$@"`, for the Velja browser picker (macOS)                                    |
+| `yubi-disable`        | turns off the OpenPGP USB interface of YubiKey 32146072, which lives in magnus       |
+| `yubi-enable`         | turns that interface back on and has gpg relearn the card                            |
 
 ## build-tenabrae
 

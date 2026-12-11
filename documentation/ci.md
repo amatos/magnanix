@@ -84,11 +84,11 @@ Because the ruleset requires branches to be up to date, a PR whose base has move
 
 All runners are GitHub-hosted (no self-hosted infrastructure):
 
-| Platform       | Runner                | Used for                         |
-|---|---|---|
-| aarch64-darwin | `macos-26`            | evaluating and building darwin hosts |
-| x86_64-linux   | `ubuntu-latest`       | evaluate tier checks; building x86_64 NixOS hosts |
-| aarch64-linux  | `ubuntu-24.04-arm`    | building aarch64 NixOS hosts |
+| Platform       | Runner             | Used for                                          |
+| -------------- | ------------------ | ------------------------------------------------- |
+| aarch64-darwin | `macos-26`         | evaluating and building darwin hosts              |
+| x86_64-linux   | `ubuntu-latest`    | evaluate tier checks; building x86_64 NixOS hosts |
+| aarch64-linux  | `ubuntu-24.04-arm` | building aarch64 NixOS hosts                      |
 
 Hosted runners are free for public repositories. On a private one, macOS minutes count 10x against the free
 allowance, which is why ordinary PRs only evaluate.

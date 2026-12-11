@@ -16,13 +16,13 @@ nix build --no-link --print-build-logs .#checks.aarch64-darwin.script-tests
 The command is `pkgs/test-scripts.sh`, packaged in `modules/flake/outputs.nix`. It finds its targets by itself, so new
 scripts and tests are picked up without registering them anywhere:
 
-| What                         | Which files                                       | Tool                                  |
-| ---------------------------- | ------------------------------------------------- | ------------------------------------- |
-| Shell lint                   | files with an `sh` or `bash` shebang, `pkgs/*.sh` | shellcheck                            |
-| zsh syntax                   | files with a `zsh` shebang                        | `zsh -n` (parse only)                 |
-| Shell tests                  | `*.bats`                                          | [bats](https://bats-core.readthedocs.io) |
-| Python tests                 | `test_*.py`                                       | `python3 -I <file>` (stdlib unittest) |
-| Python lint and formatting   | `*.py`                                            | `ruff check`, `ruff format --check`   |
+| What                       | Which files                                       | Tool                                     |
+| -------------------------- | ------------------------------------------------- | ---------------------------------------- |
+| Shell lint                 | files with an `sh` or `bash` shebang, `pkgs/*.sh` | shellcheck                               |
+| zsh syntax                 | files with a `zsh` shebang                        | `zsh -n` (parse only)                    |
+| Shell tests                | `*.bats`                                          | [bats](https://bats-core.readthedocs.io) |
+| Python tests               | `test_*.py`                                       | `python3 -I <file>` (stdlib unittest)    |
+| Python lint and formatting | `*.py`                                            | `ruff check`, `ruff format --check`      |
 
 It searches every file in the repo except `.git/` and two local-only directories that are never in the flake source:
 `.delta/` (local clones and worktrees of this repo, whose git sample hooks would fail shellcheck) and `.direnv/`

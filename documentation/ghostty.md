@@ -6,10 +6,10 @@ changes. macOS uses `ghostty-bin` (the upstream app bundle), because `ghostty` d
 
 ## Where the config lives
 
-| Platform | Config                                                                | Themes                     |
-| -------- | --------------------------------------------------------------------- | -------------------------- |
+| Platform | Config                                                               | Themes                     |
+| -------- | -------------------------------------------------------------------- | -------------------------- |
 | macOS    | `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty` | `~/.config/ghostty/themes` |
-| Linux    | `~/.config/ghostty/config`                                            | `~/.config/ghostty/themes` |
+| Linux    | `~/.config/ghostty/config`                                           | `~/.config/ghostty/themes` |
 
 On macOS Ghostty reads `~/.config/ghostty/config` and then the Application Support file, but Cmd+, (Settings)
 opens the Application Support file whenever it exists, so the config is written there. The file is a read-only
