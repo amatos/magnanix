@@ -12,8 +12,9 @@ nixos-anywhere first, then follow these steps and switch it to the new host remo
    per-machine age key as `<user>_<hostname>`) to `.sops.yaml` in `amatos/secrets`, give the host a
    `hosts/<hostname>.yaml` rule, add the keys to the common and user files the host uses, run `sops updatekeys`
    on those, push `amatos/secrets` and run `nix flake update secrets`. See [Secrets](secrets.md).
-4. Adjust the host's apps in `den.aspects.<hostname>` (see [Features](architecture.md#features)). The templates start with a default
-   set: `_1password`, `browsers`, `fonts`, `ghostty`, `openssh`, `audio` and `zed`, plus `bluetooth` on NixOS.
+4. Adjust the host's apps in `den.aspects.<hostname>` (see [Features](architecture.md#features)). The templates start
+   with a default set: `_1password`, `browsers`, `fonts`, `ghostty`, `openssh`, `audio` and `zed`, plus `bluetooth` on
+   NixOS.
 5. On NixOS, put the machine's generated `hardware-configuration.nix` next to the host file, in
    `modules/hosts/<hostname>/`, as `_hardware-configuration.nix`. The leading `_` stops import-tree loading
    it as a flake module. Import it from the host's `nixos` block (see `muninn/muninn.nix`). The boot loader comes from `base`

@@ -36,12 +36,12 @@ the ciphertext to the private `amatos/secrets` repo removes what `magnanix` (a *
 It is a young project, though: four months old, two maintainers, `v0.5.x`. Four gaps affect this flake directly,
 and the plan works around each one:
 
-| Gap                                                                                     | Effect here                                                                                                         | Workaround in this plan                                                                         |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| CLI reads **one** host's manifest ([#27](https://github.com/unnamed-systems/nix-secrets/issues/27)) | `rekey` from host A re-encrypts a shared secret to A's recipient list, which can drop host B, so B fails activation | A single recipient registry plus one "admin" manifest that holds every secret (§3 D1)            |
-| No `restartUnits` ([#37](https://github.com/unnamed-systems/nix-secrets/issues/37))    | `atticd`, `attic-watch-store` and `postfix` aren't restarted when their secret changes                              | `restartTriggers` on the hash of the encrypted file (§3 D5)                                     |
-| Host-to-secret mapping lives only in Nix                                                | `attic.nix` greps the sops file to see whether `attic_push_token` exists                                          | `builtins.pathExists` on the `.enc` file in the storage input                                   |
-| Activation on macOS is broken in `v0.5.4` (found in Phase 0; [#9](https://github.com/unnamed-systems/nix-secrets/issues/9) closed as stale) | No secret activates on magnus or darwintron, system or Home Manager | A 5-line source patch and a launchd override, carried until upstream fixes them (§3 D8) |
+| Gap                                                                                                                                         | Effect here                                                                                                         | Workaround in this plan                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| CLI reads **one** host's manifest ([#27](https://github.com/unnamed-systems/nix-secrets/issues/27))                                         | `rekey` from host A re-encrypts a shared secret to A's recipient list, which can drop host B, so B fails activation | A single recipient registry plus one "admin" manifest that holds every secret (§3 D1)   |
+| No `restartUnits` ([#37](https://github.com/unnamed-systems/nix-secrets/issues/37))                                                         | `atticd`, `attic-watch-store` and `postfix` aren't restarted when their secret changes                              | `restartTriggers` on the hash of the encrypted file (§3 D5)                             |
+| Host-to-secret mapping lives only in Nix                                                                                                    | `attic.nix` greps the sops file to see whether `attic_push_token` exists                                            | `builtins.pathExists` on the `.enc` file in the storage input                           |
+| Activation on macOS is broken in `v0.5.4` (found in Phase 0; [#9](https://github.com/unnamed-systems/nix-secrets/issues/9) closed as stale) | No secret activates on magnus or darwintron, system or Home Manager                                                 | A 5-line source patch and a launchd override, carried until upstream fixes them (§3 D8) |
 
 If you'd rather not carry those workarounds, the alternative is to **keep sops-nix and only move `secrets/`
 into `amatos/secrets` as a non-flake input** (the `sopsFile` paths change, nothing else does). That gets most of
@@ -132,11 +132,11 @@ parses an SSH private key as an **age SSH identity**, which only matches `ssh-ed
 stanzas encrypted to the converted key. Host recipients therefore become the hosts' `ssh-ed25519 AAAA…` public
 keys. Sources:
 
-| Host                    | Public key source                                                            |
-| ----------------------- | ---------------------------------------------------------------------------- |
-| magnus, muninn          | `ssh-keyscan -t ed25519 <host>` or `/etc/ssh/ssh_host_ed25519_key.pub`        |
-| fortuna, tenabrae       | the same, or 1Password (the private halves are there)                         |
-| darwintron, nixostron   | `ssh-keygen -y -f` on the decrypted `host_key` in `secrets/bootstrap/<vm>.yaml` |
+| Host                  | Public key source                                                               |
+| --------------------- | ------------------------------------------------------------------------------- |
+| magnus, muninn        | `ssh-keyscan -t ed25519 <host>` or `/etc/ssh/ssh_host_ed25519_key.pub`          |
+| fortuna, tenabrae     | the same, or 1Password (the private halves are there)                           |
+| darwintron, nixostron | `ssh-keygen -y -f` on the decrypted `host_key` in `secrets/bootstrap/<vm>.yaml` |
 
 The alternative, keeping the age recipients and putting an `ssh-to-age -private-key` copy of each host key in
 `/var/lib/nix-secrets/identities.txt`, adds a second copy of every host's private key for no gain.
@@ -278,21 +278,21 @@ bootstrap/nixostron/{host_key,user_key,access_key}.enc
 
 `admins` = the six YubiKeys, added to every secret. `host_X` = X's `ssh-ed25519` key (D2).
 
-| Old (file : key)                                  | New name                                | Recipients besides `admins`                         | Consumer                                                    |
-| ------------------------------------------------- | --------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------- |
-| `common.yaml : alberth_password`                  | `common/alberth_password`               | host_muninn, host_fortuna, host_tenabrae (D6)       | `users/alberth/alberth.nix`, `neededForUsers`               |
-| `common.yaml : certbot_luadns`                    | `common/certbot_luadns`                 | host_magnus, host_muninn, host_fortuna (D6)         | `packages/certbot.nix` (nixos and darwin)                   |
-| `common.yaml : github_secrets_repo_access_token`  | `common/github_secrets_repo_access_token` | host_magnus, host_muninn, host_fortuna, host_tenabrae | new: Nix `access-tokens` (Phase 1)                          |
-| `hosts/<h>.yaml : attic_push_token`               | `hosts/<h>/attic_push_token`            | host_<h>                                            | `packages/attic.nix` (magnus, muninn, fortuna)              |
-| `hosts/muninn.yaml : atticd_env`                  | `hosts/muninn/atticd_env`               | host_muninn                                         | `packages/attic.nix`                                        |
-| `hosts/muninn.yaml : fastmail_smtp_password`      | `hosts/muninn/fastmail_smtp_password`   | host_muninn                                         | `packages/mail.nix` template                                |
-| `hosts/tenabrae.yaml : wireless_env`, `pihole_env` | `hosts/tenabrae/{wireless_env,pihole_env}` | host_tenabrae                                    | `hosts/tenabrae/tenabrae.nix`, `packages/pihole.nix`        |
-| `hosts/{darwintron,nixostron}.yaml : canary`      | `hosts/<vm>/canary`                     | host_<vm>                                           | `hosts/virtual/*.nix`, VM scripts                           |
-| `users/alberth-espanso-street-address.yaml` (whole file) | `users/alberth/espanso/street-address.yml` | alberth_magnus, alberth_muninn, alberth_fortuna (D6) | `packages/espanso/espanso.nix` (HM)                 |
-| `users/ephemeral.yaml : canary`                   | `users/ephemeral/canary`                | ephemeral_darwintron, ephemeral_nixostron           | `hosts/virtual/*.nix` (HM)                                  |
-| `bootstrap/darwintron.yaml : {host_key,user_key,access_key}` | `bootstrap/darwintron/*`     | alberth_magnus                                      | `pkgs/darwintron-vm.sh`                                     |
-| `bootstrap/nixostron.yaml : {host_key,user_key,access_key}`  | `bootstrap/nixostron/*`      | alberth_magnus, alberth_muninn                      | `pkgs/nixostron-vm.sh`                                      |
-| `bootstrap/<vm>.yaml : {host_key_pub,access_key_pub}`        | not migrated (D7)            |                                                     | derived with `ssh-keygen -y -f`                             |
+| Old (file : key)                                             | New name                                   | Recipients besides `admins`                           | Consumer                                             |
+| ------------------------------------------------------------ | ------------------------------------------ | ----------------------------------------------------- | ---------------------------------------------------- |
+| `common.yaml : alberth_password`                             | `common/alberth_password`                  | host_muninn, host_fortuna, host_tenabrae (D6)         | `users/alberth/alberth.nix`, `neededForUsers`        |
+| `common.yaml : certbot_luadns`                               | `common/certbot_luadns`                    | host_magnus, host_muninn, host_fortuna (D6)           | `packages/certbot.nix` (nixos and darwin)            |
+| `common.yaml : github_secrets_repo_access_token`             | `common/github_secrets_repo_access_token`  | host_magnus, host_muninn, host_fortuna, host_tenabrae | new: Nix `access-tokens` (Phase 1)                   |
+| `hosts/<h>.yaml : attic_push_token`                          | `hosts/<h>/attic_push_token`               | `host_<h>`                                            | `packages/attic.nix` (magnus, muninn, fortuna)       |
+| `hosts/muninn.yaml : atticd_env`                             | `hosts/muninn/atticd_env`                  | host_muninn                                           | `packages/attic.nix`                                 |
+| `hosts/muninn.yaml : fastmail_smtp_password`                 | `hosts/muninn/fastmail_smtp_password`      | host_muninn                                           | `packages/mail.nix` template                         |
+| `hosts/tenabrae.yaml : wireless_env`, `pihole_env`           | `hosts/tenabrae/{wireless_env,pihole_env}` | host_tenabrae                                         | `hosts/tenabrae/tenabrae.nix`, `packages/pihole.nix` |
+| `hosts/{darwintron,nixostron}.yaml : canary`                 | `hosts/<vm>/canary`                        | `host_<vm>`                                           | `hosts/virtual/*.nix`, VM scripts                    |
+| `users/alberth-espanso-street-address.yaml` (whole file)     | `users/alberth/espanso/street-address.yml` | alberth_magnus, alberth_muninn, alberth_fortuna (D6)  | `packages/espanso/espanso.nix` (HM)                  |
+| `users/ephemeral.yaml : canary`                              | `users/ephemeral/canary`                   | ephemeral_darwintron, ephemeral_nixostron             | `hosts/virtual/*.nix` (HM)                           |
+| `bootstrap/darwintron.yaml : {host_key,user_key,access_key}` | `bootstrap/darwintron/*`                   | alberth_magnus                                        | `pkgs/darwintron-vm.sh`                              |
+| `bootstrap/nixostron.yaml : {host_key,user_key,access_key}`  | `bootstrap/nixostron/*`                    | alberth_magnus, alberth_muninn                        | `pkgs/nixostron-vm.sh`                               |
+| `bootstrap/<vm>.yaml : {host_key_pub,access_key_pub}`        | not migrated (D7)                          |                                                       | derived with `ssh-keygen -y -f`                      |
 
 The espanso name keeps a `.yml` suffix because Espanso resolves the symlink and rejects match files without an
 extension (the same reason as today).
@@ -386,6 +386,7 @@ are added, but no host enables nix-secrets.
    - flake-file inputs, in `modules/den/nix-secrets.nix` (Phase 3 fills in the rest of that file;
      `nix run .#write-flake` regenerates `flake.nix`). The tag lives in `modules/den/_versions.nix`
      (`nix-secrets = "v0.5.4";`), as in the spike:
+
      ```nix
      flake-file.inputs.nix-secrets = {
        url = "github:unnamed-systems/nix-secrets/${versions.nix-secrets}";
@@ -393,6 +394,7 @@ are added, but no host enables nix-secrets.
      };
      flake-file.inputs.secrets = { url = "github:amatos/secrets"; flake = false; };
      ```
+
    - `modules/den/_secrets-registry.nix` (aliases: admins, `host_*`, user keys; and per-secret recipients from the
      mapping table) and `_nix-secrets-shared.nix`, from the spike.
    - `secretsAdmin.<system>` in `modules/flake/outputs.nix` (D1), from the spike: nix-secrets with every registry
@@ -410,6 +412,7 @@ are added, but no host enables nix-secrets.
 4. **Clone** `amatos/secrets` to `~/Developer/secrets`.
 5. **Migrate the values** with a script in the dev shell (one-off, not committed to `magnanix`). For each row of the
    mapping table it pipes the sops value straight into nix-secrets, so plaintext never touches the repo:
+
    ```sh
    export EDITOR=-
    # key in a map:
@@ -417,6 +420,7 @@ are added, but no host enables nix-secrets.
    # whole file (espanso):
    sops -d secrets/users/alberth-espanso-street-address.yaml | secrets edit users/alberth/espanso/street-address.yml
    ```
+
    Check whether `sops -d --extract` adds a trailing newline for multi-line values such as `atticd_env` and
    `wireless_env`; the round-trip check in the next step catches any difference.
 6. **Verify the round trip** for every secret:
@@ -428,19 +432,19 @@ are added, but no host enables nix-secrets.
 
 All of Phases 3 and 4 land as one PR. Mechanical changes per file:
 
-| File                                    | Change                                                                                                                                                                                        |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `modules/den/sops.nix` → `nix-secrets.nix` | Start from the spike's aspect: the module imports, `storage = inputs.secrets`, `installPackage = false`, registry injection (D1), `identityPaths` (host key; HM: `~/.config/sops-nix/key.txt`), HM `defaultGroup = "staff"` on darwin, and the D8 workarounds. Add `extraPackages = [ pkgs.age ]` and the `restartTrigger` helper (D5). |
-| `users/alberth/alberth.nix`             | `security.nix-secrets.secrets."common/alberth_password" = { enable = true; neededForUsers = true; }`, and `hashedPasswordFile = ….path`.                                                     |
-| `packages/certbot.nix` (both platforms) | Enable `common/certbot_luadns` and use its `.path`. Update the `/run/secrets/certbot_luadns` comment.                                                                                       |
-| `packages/attic.nix`                    | `hasToken = builtins.pathExists "${inputs.secrets}/hosts/${hostName}/attic_push_token.enc"`; enable `hosts/${hostName}/attic_push_token` and `hosts/muninn/atticd_env`; `restartTriggers` (D5). |
-| `packages/mail.nix`                     | `security.nix-secrets.templates.postfix-sasl-passwords.content = "… ${secrets."hosts/muninn/fastmail_smtp_password"}\n"`; `restartTriggers` on postfix.                                     |
-| `packages/pihole.nix`, `hosts/tenabrae/tenabrae.nix` | Enable and use `.path`; keep `owner` for `wireless_env`.                                                                                                                                   |
-| `packages/espanso/espanso.nix`          | `readDir "${inputs.secrets}/users/${user}/espanso"`, keep `*.yml.enc`, enable each with `path = "${xdg.configHome}/espanso/match/<name>.yml"`.                                              |
-| `packages/nix-access-tokens.nix`        | Port the template; `!include` **both** the old (`/run/secrets/…`) and new (`/run/nix-secrets/templates/…`) paths for one release so rollback keeps fetching.                                |
-| `hosts/virtual/{darwintron,nixostron}.nix` | Enable the canaries; give them an explicit `path` so the scripts don't depend on defaults.                                                                                                 |
-| `hosts/virtual/nixostron.nix`           | The `nixostron-keys` activation script installs the user key where HM's `identityPaths` looks (unchanged path for now), and must run before `nixSecretsActivate`. Also add the staged `/var/lib/nixostron-keys/host_key` to `identityPaths`: the pre-switch check runs before that script installs the host key in `/etc/ssh` (missing paths are skipped). Done in the spike. |
-| `packages/openssh.nix`, `hosts/*/` comments | Replace "sops-nix decrypts with" in comments.                                                                                                                                                |
+| File                                                 | Change                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `modules/den/sops.nix` → `nix-secrets.nix`           | Start from the spike's aspect: the module imports, `storage = inputs.secrets`, `installPackage = false`, registry injection (D1), `identityPaths` (host key; HM: `~/.config/sops-nix/key.txt`), HM `defaultGroup = "staff"` on darwin, and the D8 workarounds. Add `extraPackages = [ pkgs.age ]` and the `restartTrigger` helper (D5).                                       |
+| `users/alberth/alberth.nix`                          | `security.nix-secrets.secrets."common/alberth_password" = { enable = true; neededForUsers = true; }`, and `hashedPasswordFile = ….path`.                                                                                                                                                                                                                                      |
+| `packages/certbot.nix` (both platforms)              | Enable `common/certbot_luadns` and use its `.path`. Update the `/run/secrets/certbot_luadns` comment.                                                                                                                                                                                                                                                                         |
+| `packages/attic.nix`                                 | `hasToken = builtins.pathExists "${inputs.secrets}/hosts/${hostName}/attic_push_token.enc"`; enable `hosts/${hostName}/attic_push_token` and `hosts/muninn/atticd_env`; `restartTriggers` (D5).                                                                                                                                                                               |
+| `packages/mail.nix`                                  | `security.nix-secrets.templates.postfix-sasl-passwords.content = "… ${secrets."hosts/muninn/fastmail_smtp_password"}\n"`; `restartTriggers` on postfix.                                                                                                                                                                                                                       |
+| `packages/pihole.nix`, `hosts/tenabrae/tenabrae.nix` | Enable and use `.path`; keep `owner` for `wireless_env`.                                                                                                                                                                                                                                                                                                                      |
+| `packages/espanso/espanso.nix`                       | `readDir "${inputs.secrets}/users/${user}/espanso"`, keep `*.yml.enc`, enable each with `path = "${xdg.configHome}/espanso/match/<name>.yml"`.                                                                                                                                                                                                                                |
+| `packages/nix-access-tokens.nix`                     | Port the template; `!include` **both** the old (`/run/secrets/…`) and new (`/run/nix-secrets/templates/…`) paths for one release so rollback keeps fetching.                                                                                                                                                                                                                  |
+| `hosts/virtual/{darwintron,nixostron}.nix`           | Enable the canaries; give them an explicit `path` so the scripts don't depend on defaults.                                                                                                                                                                                                                                                                                    |
+| `hosts/virtual/nixostron.nix`                        | The `nixostron-keys` activation script installs the user key where HM's `identityPaths` looks (unchanged path for now), and must run before `nixSecretsActivate`. Also add the staged `/var/lib/nixostron-keys/host_key` to `identityPaths`: the pre-switch check runs before that script installs the host key in `/etc/ssh` (missing paths are skipped). Done in the spike. |
+| `packages/openssh.nix`, `hosts/*/` comments          | Replace "sops-nix decrypts with" in comments.                                                                                                                                                                                                                                                                                                                                 |
 
 ### Phase 4: scripts, CI, docs (the cutover PR, part 2)
 
@@ -588,18 +592,18 @@ merging, and run `nixostron-vm test` as well as darwintron for those.
 
 ## 7. Decisions recorded in review
 
-| Question                          | Decision                                                                                     |
-| --------------------------------- | -------------------------------------------------------------------------------------------- |
-| Adopt nix-secrets?                | Yes, after Phase 0 passes, pinned to a release tag                                            |
-| D1, D2, D4, D5                    | As recommended                                                                               |
-| D3: where the registry lives      | `magnanix`                                                                                   |
-| D6: trim recipients               | Yes: magnus off `alberth_password`, tenabrae off `certbot_luadns`                             |
-| Bootstrap `*_pub` keys            | Not stored; derived from the private keys (D7)                                                |
-| Pinning                           | Release tags, bumped weekly by `update-flake-lock` (§6)                                       |
-| `alberth_fortuna`                 | Created during the migration (Phase 2, step 2), and a recipient of alberth's HM secrets (D6)  |
-| Phase 0                           | Passed with the D8 workarounds; go ahead with Phase 1                                         |
-| Preferred YubiKey                 | 13125942 when plugged in, for both `secrets` and sops (`yubikey-identities`)                  |
-| Upstream fixes for D8             | No AI-prepared PRs (upstream policy); reporting them is up to you                             |
+| Question                     | Decision                                                                                     |
+| ---------------------------- | -------------------------------------------------------------------------------------------- |
+| Adopt nix-secrets?           | Yes, after Phase 0 passes, pinned to a release tag                                           |
+| D1, D2, D4, D5               | As recommended                                                                               |
+| D3: where the registry lives | `magnanix`                                                                                   |
+| D6: trim recipients          | Yes: magnus off `alberth_password`, tenabrae off `certbot_luadns`                            |
+| Bootstrap `*_pub` keys       | Not stored; derived from the private keys (D7)                                               |
+| Pinning                      | Release tags, bumped weekly by `update-flake-lock` (§6)                                      |
+| `alberth_fortuna`            | Created during the migration (Phase 2, step 2), and a recipient of alberth's HM secrets (D6) |
+| Phase 0                      | Passed with the D8 workarounds; go ahead with Phase 1                                        |
+| Preferred YubiKey            | 13125942 when plugged in, for both `secrets` and sops (`yubikey-identities`)                 |
+| Upstream fixes for D8        | No AI-prepared PRs (upstream policy); reporting them is up to you                            |
 
 ---
 

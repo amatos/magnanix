@@ -69,6 +69,10 @@
     nix-homebrew = {
       url = "github:zhaofengli/nix-homebrew";
     };
+    nix-hooks = {
+      url = "github:amatos/nix-hooks";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixpkgs = {
       url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     };

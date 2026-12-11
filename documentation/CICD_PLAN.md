@@ -2,7 +2,9 @@
 
 ## Status: ✅ COMPLETED
 
-**All implementation phases (1–5) are complete and live on main branch.** This document records the planning and decision-making process for the CI/CD infrastructure. User-facing setup instructions are in [TAILSCALE_SETUP.md](./TAILSCALE_SETUP.md).
+**All implementation phases (1–5) are complete and live on main branch.** This document records the planning and
+decision-making process for the CI/CD infrastructure. User-facing setup instructions are in
+[TAILSCALE_SETUP.md](./TAILSCALE_SETUP.md).
 
 > **Revised:** `build.yml` now evaluates every host on each PR and push to `main`, and builds every host only on
 > pushes to `main`, the `update-flake-lock` PR, PRs labelled `ci:build` and manual runs. The
@@ -13,7 +15,11 @@
 
 ## Executive Summary
 
-This plan establishes a GitHub Actions workflow chain that builds the flake for **x86_64-linux, aarch64-linux, and aarch64-darwin**, caches results in the self-hosted Attic server on muninn, and allows your machines to substitute pre-built binaries instead of building from scratch. The workflow integrates with your existing Tailscale + Attic setup already established in `.github/workflows/update-flake-lock.yml`, extends it to perform actual builds, and navigates the cost/availability tradeoffs of GitHub's hosted runners per platform.
+This plan establishes a GitHub Actions workflow chain that builds the flake for **x86_64-linux, aarch64-linux, and
+aarch64-darwin**, caches results in the self-hosted Attic server on muninn, and allows your machines to substitute
+pre-built binaries instead of building from scratch. The workflow integrates with your existing Tailscale + Attic setup
+already established in `.github/workflows/update-flake-lock.yml`, extends it to perform actual builds, and navigates the
+cost/availability tradeoffs of GitHub's hosted runners per platform.
 
 **Implementation Status:**
 
@@ -29,12 +35,16 @@ This plan establishes a GitHub Actions workflow chain that builds the flake for 
 
 ### Workflows
 
-- **`.github/workflows/build.yml`:** Multi-platform build job triggered on push to main and all PRs. Builds `magnus`, `darwintron` (aarch64-darwin), `muninn` (x86_64-linux), and `devShells.aarch64-linux.default` (aarch64-linux). Pushes results to Attic cache.
-- **`.github/workflows/update-flake-lock.yml`:** Refactored to match `build.yml` structure; consistent Tailscale OIDC, Attic authentication, and error handling.
+- **`.github/workflows/build.yml`:** Multi-platform build job triggered on push to main and all PRs. Builds `magnus`,
+  `darwintron` (aarch64-darwin), `muninn` (x86_64-linux), and `devShells.aarch64-linux.default` (aarch64-linux). Pushes
+  results to Attic cache.
+- **`.github/workflows/update-flake-lock.yml`:** Refactored to match `build.yml` structure; consistent Tailscale OIDC,
+  Attic authentication, and error handling.
 
 ### Infrastructure
 
-- **Tailscale OIDC Credential:** Subject set to wildcard `repo:amatos:367718/magnanix@1435869087:*` to support both main-branch pushes and all PR checks.
+- **Tailscale OIDC Credential:** Subject set to wildcard `repo:amatos:367718/magnanix@1435869087:*` to support both
+  main-branch pushes and all PR checks.
 - **GitHub Secrets:** `TS_OAUTH_CLIENT_ID`, `TS_AUDIENCE`, `ATTIC_TOKEN` verified and working.
 - **Attic Cache:** CI token created on muninn with 1-year TTL; push/pull permissions scoped to `magnanix` cache.
 - **ACL Rule:** `tag:ci → muninn:8080` in effect.
@@ -49,7 +59,8 @@ This plan establishes a GitHub Actions workflow chain that builds the flake for 
 
 ## For Future Reference: Section Index
 
-The sections below preserve the **decision-making process, alternatives considered, and rationale**, should you need to revisit or extend the CI/CD system:
+The sections below preserve the **decision-making process, alternatives considered, and rationale**, should you need to
+revisit or extend the CI/CD system:
 
 - **Section 1:** What to build per platform and enumeration strategy (why static matrix over dynamic eval)
 - **Section 2:** Workflow triggers and PR caching (how to handle forks safely)
@@ -80,7 +91,9 @@ The sections below preserve the **decision-making process, alternatives consider
 **aarch64-linux (no host yet):**
 
 - Recommend building: `devShells.aarch64-linux.default` + `checks.aarch64-linux` only
-- Rationale: No aarch64-linux host in your fleet yet; dev shells are lightweight, portable, and useful for CI/sandbox testing. Postpone full NixOS system builds for aarch64-linux until you add that host to your inventory. `checks` provide validation without full system closures.
+- Rationale: No aarch64-linux host in your fleet yet; dev shells are lightweight, portable, and useful for CI/sandbox
+  testing. Postpone full NixOS system builds for aarch64-linux until you add that host to your inventory. `checks`
+  provide validation without full system closures.
 
 ### Enumeration Method
 
@@ -108,7 +121,8 @@ strategy:
 
 **Why not `nix-eval-jobs` or `nix-fast-build`?**
 
-- **`nix-eval-jobs`**: Excellent for discovering all checks/packages in a large flake, but requires parallel eval workers and higher memory. Marginal win for your small, curated set of 4–5 targets.
+- **`nix-eval-jobs`**: Excellent for discovering all checks/packages in a large flake, but requires parallel eval
+  workers and higher memory. Marginal win for your small, curated set of 4–5 targets.
 - **`nix flake check`**: Only builds `.#checks.*` per system. Does not build configurations.
 - **Static matrix**: Simple, auditable, no hidden derivations, and transparent cost. You control exactly what CI pays for.
 
@@ -132,13 +146,15 @@ on:
 **For PRs from the main repo (not forks):**
 
 - Build and push to Attic cache ✓
-- Token is safe: GitHub provides a scoped OIDC token per workflow run; Tailscale/Attic ACL limits `tag:ci` to `muninn:8080` only.
+- Token is safe: GitHub provides a scoped OIDC token per workflow run; Tailscale/Attic ACL limits `tag:ci` to
+  `muninn:8080` only.
 - PR authors and reviewers benefit from fast substitution.
 
 **For PRs from forks:**
 
 - Build runs, but **do not push to Attic**.
-- Rationale: Fork runner secrets are untrusted; OIDC token is still scoped by Tailscale ACL, but it's safer to cache only on main-repo pushes.
+- Rationale: Fork runner secrets are untrusted; OIDC token is still scoped by Tailscale ACL, but it's safer to cache
+  only on main-repo pushes.
 - Implementation: Add `if: github.event_name == 'push'` to the Attic push step.
 
 **For the weekly `update-flake-lock` PR:**
@@ -170,7 +186,8 @@ concurrency:
 ### Disk Space Concerns
 
 - **macOS runners**: Darwin system closures (magnus, darwintron) are large. Ensure runner has ≥30 GB free disk.
-  - GitHub's `macos-latest` provides 14 GB SSD; darwin closures can exceed this. **Risk:** Out-of-disk during build. Mitigation: `--option max-free-disk-space 2000000000` during build to trigger early GC.
+  - GitHub's `macos-latest` provides 14 GB SSD; darwin closures can exceed this. **Risk:** Out-of-disk during build.
+    Mitigation: `--option max-free-disk-space 2000000000` during build to trigger early GC.
 - **Linux runners**: x86_64-linux and aarch64-linux closures typically fit in 14 GB SSD. Less risk.
 
 ### Timeouts
@@ -188,14 +205,18 @@ concurrency:
 1. **Tailscale join** (once per job): `tailscale/github-action@v4` with OIDC (ephemeral, scoped to `tag:ci`).
 2. **Attic login** (once per job): `attic login ci http://muninn.ts.matos.cc:8080 $ATTIC_TOKEN --set-default`.
 3. **Configure Nix** (once per job): `attic use magnanix` to add to extra-substituters.
-4. **Build & watch-store** (during build): `attic watch-store magnanix &` in background; Nix automatically pushes completed paths.
+4. **Build & watch-store** (during build): `attic watch-store magnanix &` in background; Nix automatically pushes
+   completed paths.
 5. **Verify push** (after build): Confirm paths in cache with `attic cache info magnanix` or log tails.
 
 ### Why `attic watch-store` vs. `attic push`
 
-- **`attic watch-store`**: Streams build outputs to cache during build; incremental, no explosion of bandwidth if build is interrupted.
-- **`attic push <path>`**: Post-build explicit push; simpler, but blocks on upload if cache server is slow; entire closure must fit in memory for closure computation.
-- **Recommendation:** Use `attic watch-store` during build (background) + explicit `attic push` after build succeeds (for safety).
+- **`attic watch-store`**: Streams build outputs to cache during build; incremental, no explosion of bandwidth if build
+  is interrupted.
+- **`attic push <path>`**: Post-build explicit push; simpler, but blocks on upload if cache server is slow; entire
+  closure must fit in memory for closure computation.
+- **Recommendation:** Use `attic watch-store` during build (background) + explicit `attic push` after build succeeds
+  (for safety).
 
 ```bash
 # In the build job:
@@ -223,9 +244,13 @@ sudo atticd-atticadm make-token --sub ci-github --validity "1y" \
 
 ### Upstream Filter
 
-- **Attic upstream cache filter** (muninn-side config, not CI-side): Optional. The cache server can be configured to not re-push paths already in `cache.nixos.org`.
-- **Current `.github/workflows/update-flake-lock.yml` already sets `--set-default`**, which routes all subsequent Nix operations through muninn. Paths from cache.nixos.org will be skipped by Attic's upstream filter (if enabled on muninn; verify with your Attic configuration).
-- **No extra CI-side work needed** if upstream filter is enabled; otherwise, some cache.nixos.org paths will be re-uploaded (minor waste, not critical).
+- **Attic upstream cache filter** (muninn-side config, not CI-side): Optional. The cache server can be configured to not
+  re-push paths already in `cache.nixos.org`.
+- **Current `.github/workflows/update-flake-lock.yml` already sets `--set-default`**, which routes all subsequent Nix
+  operations through muninn. Paths from cache.nixos.org will be skipped by Attic's upstream filter (if enabled on
+  muninn; verify with your Attic configuration).
+- **No extra CI-side work needed** if upstream filter is enabled; otherwise, some cache.nixos.org paths will be
+  re-uploaded (minor waste, not critical).
 
 ---
 
@@ -319,7 +344,8 @@ sudo atticd-atticadm make-token --sub ci-github --validity "1y" \
 - aarch64-linux: `ubuntu-24.04-arm` (free, native Graviton).
 - aarch64-darwin: `macos-latest` (free, no 10× multiplier for public repos).
 
-**If performance becomes an issue later**, migrate aarch64-darwin builds to **self-hosted runner on muninn** using binfmt/QEMU. This trades speed for cost—but for a public repo, cost is already zero.
+**If performance becomes an issue later**, migrate aarch64-darwin builds to **self-hosted runner on muninn** using
+binfmt/QEMU. This trades speed for cost—but for a public repo, cost is already zero.
 
 ---
 
@@ -457,7 +483,8 @@ jobs:
 - [ ] Verify Tailscale OIDC credential is active in Tailscale Admin Console.
 - [ ] Verify ACL rule in `documentation/tailscale-policy/acl.hujson` allows `tag:ci → muninn:8080`.
 - [ ] Verify GitHub secrets `TS_OAUTH_CLIENT_ID` and `TS_AUDIENCE` exist in repo settings.
-- [ ] SSH to muninn and generate ATTIC_TOKEN: `sudo atticd-atticadm make-token --sub ci-github --validity "1y" --pull magnanix --push magnanix`.
+- [ ] SSH to muninn and generate ATTIC_TOKEN: `sudo atticd-atticadm make-token --sub ci-github --validity "1y" --pull
+      magnanix --push magnanix`.
 - [ ] Add `ATTIC_TOKEN` secret to GitHub repo (Settings → Secrets and variables → Actions).
 
 ### Phase 2: Create Workflow File (30 min)
@@ -573,15 +600,18 @@ Verify rule exists (should already be there from `update-flake-lock.yml`):
 
 ### Monitoring
 
-- ⚠️ **Disk space on macOS runners:** Darwin closures are large; add `--option max-free-disk-space` if builds fail with "out of disk".
+- ⚠️ **Disk space on macOS runners:** Darwin closures are large; add `--option max-free-disk-space` if builds fail
+  with "out of disk".
 - ⚠️ **ATTIC_TOKEN expiry:** Set a calendar reminder to regenerate token 1 month before expiry.
 - ⚠️ **Tailscale network latency:** If Attic pushes are slow, consider enabling upstream filter on muninn Attic config.
 
 ### Future Enhancements
 
 - 🔄 **Flake update PR auto-merge:** Once CI is stable, configure auto-merge for flake-lock PRs that pass checks.
-- 🔄 **Self-hosted muninn runner:** If GitHub runner costs or performance become an issue, migrate aarch64-darwin builds to self-hosted runner on muninn (trade speed for cost).
-- 🔄 **aarch64-linux system builds:** Once you provision aarch64-linux host, update workflow to build full system closure instead of just dev shell.
+- 🔄 **Self-hosted muninn runner:** If GitHub runner costs or performance become an issue, migrate aarch64-darwin
+  builds to self-hosted runner on muninn (trade speed for cost).
+- 🔄 **aarch64-linux system builds:** Once you provision aarch64-linux host, update workflow to build full system
+  closure instead of just dev shell.
 
 ---
 
