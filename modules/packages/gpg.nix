@@ -2,6 +2,7 @@
 # Platforms: home-manager, darwin
 # Purpose:   GnuPG: gpg.conf, the user's default key and public key import
 #            (from the user's meta: gpgKey, gpgPublicKey), and GPG Suite on macOS.
+#            Verifying a signature fetches its key (auto-key-retrieve).
 #
 # Notes:
 # - macOS: GPG Suite provides the agent and pinentry (gpg-agent.conf and
@@ -58,9 +59,13 @@
             no-greeting = true; # no copyright banner on every command
             require-secmem = true; # refuse to run without locked (unswappable) memory
             armor = true; # ASCII-armored output by default, safe to paste
-            # Find unknown keys locally, then via Web Key Directory and DANE (DNS),
-            # never from public keyservers.
+            # Find unknown keys (for encrypting to an address) locally, then via Web
+            # Key Directory and DANE (DNS), never from public keyservers.
             auto-key-locate = "clear,local,wkd,dane";
+            # Fetch the key behind a signature you verify (git log --show-signature,
+            # jj, signed mail). It uses WKD when the signature names its signer,
+            # and otherwise asks the keyserver, which then learns what you verify.
+            auto-key-retrieve = true;
           }
           // lib.optionalAttrs hasKey { default-key = meta.gpgKey; };
 
