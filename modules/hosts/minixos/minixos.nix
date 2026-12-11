@@ -124,12 +124,14 @@ let
       };
 
       # Accounts only from here, as on magnanix hosts; keys are the only way in.
-      users.mutableUsers = false;
-      users.users.root.openssh.authorizedKeys.keys = authorizedKeys;
-      users.users.alberth = {
-        isNormalUser = true;
-        extraGroups = [ "wheel" ];
-        openssh.authorizedKeys.keys = authorizedKeys;
+      users = {
+        mutableUsers = false;
+        users.root.openssh.authorizedKeys.keys = authorizedKeys;
+        users.alberth = {
+          isNormalUser = true;
+          extraGroups = [ "wheel" ];
+          openssh.authorizedKeys.keys = authorizedKeys;
+        };
       };
       # No password exists to type, so sudo can't ask for one.
       security.sudo.wheelNeedsPassword = false;

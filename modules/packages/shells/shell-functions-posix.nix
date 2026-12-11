@@ -13,9 +13,7 @@
   den.aspects.shell.posixFunctions = {
     homeManager =
       {
-        pkgs,
         lib,
-        config,
         ...
       }:
       let

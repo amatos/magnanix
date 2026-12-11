@@ -28,163 +28,171 @@ let
   hostName = "tenabrae";
 in
 {
-  # Den sets nixpkgs.hostPlatform from this key.
-  den.hosts.aarch64-linux.tenabrae = {
-    users.alberth = { };
-    inherit hostName;
-    # Server: tracks the stable release (modules/den/channels.nix)
-    channel = "stable";
-  };
+  den = {
+    # Den sets nixpkgs.hostPlatform from this key.
+    hosts.aarch64-linux.tenabrae = {
+      users.alberth = { };
+      inherit hostName;
+      # Server: tracks the stable release (modules/den/channels.nix)
+      channel = "stable";
+    };
 
-  den.aspects.tenabrae = {
-    includes = [
-      den.aspects.nix-access-tokens
-      den.aspects.openssh
-      den.aspects.pihole
-      den.aspects.tailscale
-    ];
+    aspects.tenabrae = {
+      includes = [
+        den.aspects.nix-access-tokens
+        den.aspects.openssh
+        den.aspects.pihole
+        den.aspects.tailscale
+      ];
 
-    nixos =
-      {
-        config,
-        modulesPath,
-        pkgs,
-        ...
-      }:
-      {
-        # Builds config.system.build.sdImage, and declares the card's file systems
-        # (NIXOS_SD at /, the FAT firmware partition at /boot/firmware).
-        imports = [ (modulesPath + "/installer/sd-card/sd-image.nix") ];
+      nixos =
+        {
+          config,
+          modulesPath,
+          pkgs,
+          ...
+        }:
+        {
+          # Builds config.system.build.sdImage, and declares the card's file systems
+          # (NIXOS_SD at /, the FAT firmware partition at /boot/firmware).
+          imports = [ (modulesPath + "/installer/sd-card/sd-image.nix") ];
 
-        system.stateVersion = "26.05";
+          system.stateVersion = "26.05";
 
-        # --- Boot ---------------------------------------------------------------
+          # --- Boot ---------------------------------------------------------------
 
-        # No UEFI on a Pi: the firmware starts U-Boot, which reads extlinux.conf.
-        boot.loader = {
-          systemd-boot.enable = lib.mkForce false;
-          efi.canTouchEfiVariables = lib.mkForce false;
-          grub.enable = false;
-          generic-extlinux-compatible.enable = true;
-        };
+          boot = {
+            # No UEFI on a Pi: the firmware starts U-Boot, which reads extlinux.conf.
+            loader = {
+              systemd-boot.enable = lib.mkForce false;
+              efi.canTouchEfiVariables = lib.mkForce false;
+              grub.enable = false;
+              generic-extlinux-compatible.enable = true;
+            };
 
-        # Headless, and every MB counts: no splash, no firmware daemon (the Pi's
-        # firmware isn't on LVFS), and /tmp on the card rather than in RAM.
-        boot.plymouth.enable = lib.mkForce false;
-        services.fwupd.enable = lib.mkForce false;
-        boot.tmp.useTmpfs = lib.mkForce false;
+            # Headless, and every MB counts: no splash, and /tmp on the card rather
+            # than in RAM.
+            plymouth.enable = lib.mkForce false;
+            tmp.useTmpfs = lib.mkForce false;
 
-        # Mini UART (ttyS1 under the mainline kernel) and HDMI, for when Wi-Fi fails.
-        boot.kernelParams = [
-          "console=ttyS1,115200n8"
-          "console=tty0"
-        ];
+            # Mini UART (ttyS1 under the mainline kernel) and HDMI, for when Wi-Fi fails.
+            kernelParams = [
+              "console=ttyS1,115200n8"
+              "console=tty0"
+            ];
+          };
 
-        image.baseName = "${hostName}-sd-image";
-        sdImage = {
-          populateFirmwareCommands =
-            let
-              # The Zero 2 W only; the generic aarch64 image's config.txt also
-              # covers the Pi 4 and 5.
-              configTxt = pkgs.writeText "config.txt" ''
-                [all]
-                kernel=u-boot.bin
-                arm_64bit=1
-                # U-Boot needs the UART enabled, used or not.
-                enable_uart=1
-                # Otherwise the serial console is garbled.
-                core_freq=250
-                # Keep the firmware from drawing over the kernel's framebuffer.
-                avoid_warnings=1
-                # Headless: give the GPU the minimum and Linux the rest of the 512 MB.
-                gpu_mem=16
+          # No firmware daemon either: the Pi's firmware isn't on LVFS.
+          services.fwupd.enable = lib.mkForce false;
+
+          image.baseName = "${hostName}-sd-image";
+          sdImage = {
+            populateFirmwareCommands =
+              let
+                # The Zero 2 W only; the generic aarch64 image's config.txt also
+                # covers the Pi 4 and 5.
+                configTxt = pkgs.writeText "config.txt" ''
+                  [all]
+                  kernel=u-boot.bin
+                  arm_64bit=1
+                  # U-Boot needs the UART enabled, used or not.
+                  enable_uart=1
+                  # Otherwise the serial console is garbled.
+                  core_freq=250
+                  # Keep the firmware from drawing over the kernel's framebuffer.
+                  avoid_warnings=1
+                  # Headless: give the GPU the minimum and Linux the rest of the 512 MB.
+                  gpu_mem=16
+                '';
+              in
+              ''
+                (cd ${pkgs.raspberrypifw}/share/raspberrypi/boot && cp bootcode.bin fixup*.dat start*.elf bcm2710-rpi-zero-2-w.dtb $NIX_BUILD_TOP/firmware/)
+                cp ${pkgs.ubootRaspberryPiAarch64}/u-boot.bin firmware/u-boot.bin
+                cp ${configTxt} firmware/config.txt
               '';
-            in
-            ''
-              (cd ${pkgs.raspberrypifw}/share/raspberrypi/boot && cp bootcode.bin fixup*.dat start*.elf bcm2710-rpi-zero-2-w.dtb $NIX_BUILD_TOP/firmware/)
-              cp ${pkgs.ubootRaspberryPiAarch64}/u-boot.bin firmware/u-boot.bin
-              cp ${configTxt} firmware/config.txt
+            populateRootCommands = ''
+              mkdir -p ./files/boot
+              ${config.boot.loader.generic-extlinux-compatible.populateCmd} -c ${config.system.build.toplevel} -d ./files/boot
             '';
-          populateRootCommands = ''
-            mkdir -p ./files/boot
-            ${config.boot.loader.generic-extlinux-compatible.populateCmd} -c ${config.system.build.toplevel} -d ./files/boot
+          };
+
+          # --- Memory -------------------------------------------------------------
+
+          # 512 MB: compressed swap in RAM first, then a file on the card for the
+          # occasional spike (switching generations, Home Manager activation).
+          zramSwap.enable = true;
+          swapDevices = [
+            {
+              device = "/var/lib/swapfile";
+              size = 1024;
+            }
+          ];
+
+          # --- Network ------------------------------------------------------------
+
+          # Keeps the Wi-Fi interface at wlan0.
+          networking.usePredictableInterfaceNames = false;
+
+          # Only the Wi-Fi chip needs firmware, so replace the firmware sd-image's
+          # all-hardware pulls in (linux-firmware alone is ~825 MiB) with the
+          # files it loads: the Raspberry Pi package's 43436s firmware and nvram,
+          # linux-firmware's brcmfmac43430-sdio.clm_blob (its channel and power
+          # tables), and the regulatory database.
+          hardware.firmware = lib.mkForce [
+            pkgs.raspberrypiWirelessFirmware
+            (pkgs.runCommand "brcmfmac43430-sdio-clm-blob" { } ''
+              install -D -m 444 ${pkgs.linux-firmware}/lib/firmware/brcm/brcmfmac43430-sdio.clm_blob \
+                $out/lib/firmware/brcm/brcmfmac43430-sdio.clm_blob
+            '')
+            pkgs.wireless-regdb
+          ];
+
+          # Wi-Fi (Broadcom 43436s). Turn off the firmware's own WPA handshake
+          # (FWSUP, 0x2000) and SAE (0x80000), so wpa_supplicant does the
+          # handshake itself. With them on, the firmware fails every association
+          # with a WPA2/WPA3 router (status 16, "authentication timed out").
+          boot.extraModprobeConfig = ''
+            options brcmfmac feature_disable=0x82000
           '';
-        };
+          # wpa_supplicant runs as its own user and reads the file itself.
+          sops.secrets.wireless_env.owner = config.systemd.services.wpa_supplicant.serviceConfig.User;
+          # voxdev: a 2.4 GHz, WPA2-only network for this host; the chip is
+          # 2.4 GHz only. The router reserves this host's address. WPA2 only: the
+          # default list also offers SAE (WPA3) and fast transition, which this
+          # chip's firmware can't do.
+          networking.wireless = {
+            enable = true;
+            secretsFile = config.sops.secrets.wireless_env.path;
+            networks.voxdev = {
+              pskRaw = "ext:psk_voxdev";
+              authProtocols = [ "WPA-PSK" ];
+            };
+          };
 
-        # --- Memory -------------------------------------------------------------
+          local = {
+            # No RTC: the clock starts wherever timesyncd last saved it, and Unbound's
+            # DoT can't validate certificates until it's right. Name lookups may go
+            # through Pi-hole -> Unbound, so the LAN's NTP servers (muninn, then
+            # huginn) come first, by their router-reserved addresses, then
+            # Cloudflare's time.cloudflare.com by address; the pool names are only a
+            # last resort. (The router, 10.0.4.1, doesn't answer NTP requests.)
+            ntp.serverHosts = map (s: s.lanAddress) (import ../../den/_home-servers.nix);
+            ntp.upstreamServers = [
+              "162.159.200.1"
+              "162.159.200.123"
+              "0.nixos.pool.ntp.org"
+              "1.nixos.pool.ntp.org"
+            ];
 
-        # 512 MB: compressed swap in RAM first, then a file on the card for the
-        # occasional spike (switching generations, Home Manager activation).
-        zramSwap.enable = true;
-        swapDevices = [
-          {
-            device = "/var/lib/swapfile";
-            size = 1024;
-          }
-        ];
-
-        # --- Network ------------------------------------------------------------
-
-        # Keeps the Wi-Fi interface at wlan0.
-        networking.usePredictableInterfaceNames = false;
-
-        # Only the Wi-Fi chip needs firmware, so replace the firmware sd-image's
-        # all-hardware pulls in (linux-firmware alone is ~825 MiB) with the
-        # files it loads: the Raspberry Pi package's 43436s firmware and nvram,
-        # linux-firmware's brcmfmac43430-sdio.clm_blob (its channel and power
-        # tables), and the regulatory database.
-        hardware.firmware = lib.mkForce [
-          pkgs.raspberrypiWirelessFirmware
-          (pkgs.runCommand "brcmfmac43430-sdio-clm-blob" { } ''
-            install -D -m 444 ${pkgs.linux-firmware}/lib/firmware/brcm/brcmfmac43430-sdio.clm_blob \
-              $out/lib/firmware/brcm/brcmfmac43430-sdio.clm_blob
-          '')
-          pkgs.wireless-regdb
-        ];
-
-        # Wi-Fi (Broadcom 43436s). Turn off the firmware's own WPA handshake
-        # (FWSUP, 0x2000) and SAE (0x80000), so wpa_supplicant does the
-        # handshake itself. With them on, the firmware fails every association
-        # with a WPA2/WPA3 router (status 16, "authentication timed out").
-        boot.extraModprobeConfig = ''
-          options brcmfmac feature_disable=0x82000
-        '';
-        # wpa_supplicant runs as its own user and reads the file itself.
-        sops.secrets.wireless_env.owner = config.systemd.services.wpa_supplicant.serviceConfig.User;
-        # voxdev: a 2.4 GHz, WPA2-only network for this host; the chip is
-        # 2.4 GHz only. The router reserves this host's address. WPA2 only: the
-        # default list also offers SAE (WPA3) and fast transition, which this
-        # chip's firmware can't do.
-        networking.wireless = {
-          enable = true;
-          secretsFile = config.sops.secrets.wireless_env.path;
-          networks.voxdev = {
-            pskRaw = "ext:psk_voxdev";
-            authProtocols = [ "WPA-PSK" ];
+            pihole.interfaces = [
+              "wlan0"
+              "tailscale0"
+            ];
           };
         };
+    };
 
-        # No RTC: the clock starts wherever timesyncd last saved it, and Unbound's
-        # DoT can't validate certificates until it's right. Name lookups may go
-        # through Pi-hole -> Unbound, so the LAN's NTP servers (muninn, then
-        # huginn) come first, by their router-reserved addresses, then
-        # Cloudflare's time.cloudflare.com by address; the pool names are only a
-        # last resort. (The router, 10.0.4.1, doesn't answer NTP requests.)
-        local.ntp.serverHosts = map (s: s.lanAddress) (import ../../den/_home-servers.nix);
-        local.ntp.upstreamServers = [
-          "162.159.200.1"
-          "162.159.200.123"
-          "0.nixos.pool.ntp.org"
-          "1.nixos.pool.ntp.org"
-        ];
-
-        local.pihole.interfaces = [
-          "wlan0"
-          "tailscale0"
-        ];
-      };
+    # alberth is the primary user on tenabrae (wheel on NixOS).
+    aspects.tenabrae.provides.alberth.includes = [ den.batteries.primary-user ];
   };
-
-  # alberth is the primary user on tenabrae (wheel on NixOS).
-  den.aspects.tenabrae.provides.alberth.includes = [ den.batteries.primary-user ];
 }

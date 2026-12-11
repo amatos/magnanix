@@ -10,11 +10,7 @@
       den.aspects.shell.starship
     ];
     homeManager =
-      {
-        config,
-        pkgs,
-        ...
-      }:
+      _:
 
       {
         programs.bash = {

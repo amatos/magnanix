@@ -20,3 +20,31 @@ On hosts that include `den.aspects._1password` (`modules/packages/1password/1pas
 sets `IdentityAgent` to 1Password's agent socket, and `~/.ssh/1Password/config` (1Password's SSH bookmarks) is
 included at the top of the file. Turn the agent on in 1Password > Settings > Developer. On other hosts ssh uses its
 default keys and agent.
+
+## SSH server
+
+Hosts that include `den.aspects.openssh` (`modules/packages/openssh.nix`) run an SSH server that only takes
+public keys: on NixOS, NixOS's sshd with port 22 open; on macOS, Apple's sshd (Remote Login), with the settings in
+`/etc/ssh/sshd_config.d/100-nix-darwin.conf`. On both:
+
+| Setting                                | Value | Why                                                        |
+| -------------------------------------- | ----- | ---------------------------------------------------------- |
+| `PasswordAuthentication`               | `no`  | keys only                                                  |
+| `KbdInteractiveAuthentication`         | `no`  | keys only                                                  |
+| `PermitRootLogin`                      | `no`  | log in as yourself and use sudo                            |
+| `PermitEmptyPasswords`                 | `no`  | belt and braces, in case password login is ever turned on  |
+| `X11Forwarding`                        | `no`  | nothing here needs it                                      |
+| `LoginGraceTime`                       | `30`  | drop connections that haven't logged in after 30 seconds   |
+| `AllowUsers`                           | below | only accounts with SSH keys may log in                     |
+
+`AllowUsers` lists every account except root that has keys in `users.users.<name>.openssh.authorizedKeys`:
+`alberth` everywhere, plus `nix-ssh` on the [remote builders](remote-builders.md). A system account that somehow
+gains a shell still can't log in. An account whose keys are set some other way (a hand-written
+`~/.ssh/authorized_keys`) needs them in `users.users` too, or it's locked out. On a host where no account has keys,
+there's no `AllowUsers` line.
+
+`MaxAuthTries` stays at sshd's default of 6. ssh offers the agent's keys one at a time, and with more keys in
+1Password than the limit, the right one may never be tried; with key-only login, limiting tries gains little.
+
+The `PermitEmptyPasswords`, `X11Forwarding`, `LoginGraceTime` and `AllowUsers` settings are adapted from
+jpe-nix/nix-darwin's `modules/darwin/ssh-hardening.nix` (see [Credits](../README.md#credits)).

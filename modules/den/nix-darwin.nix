@@ -2,7 +2,7 @@
 # Platforms: darwin
 # Purpose:   Declares the nix-darwin input that Den builds macOS hosts with and
 #            the dev shell takes darwin-rebuild from.
-{ ... }:
+_:
 let
   versions = import ./_versions.nix;
 in

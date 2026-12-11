@@ -153,52 +153,50 @@
         users.defaultUserShell = pkgs.fish;
       };
 
-    darwin =
-      { pkgs, ... }:
-      {
-        programs = {
-          # man.generateCaches = false;
-          fish = {
-            enable = true;
-            shellAliases = {
-              clipboard = "pbcopy";
-              paste = "pbpaste";
-            };
-
-            # nix-darwin's programs.fish has no shellFunctions option, so the
-            # function is defined in the system config.fish instead.
-            #
-            # An exit node disabled while unhealthy can leave tailscaled's
-            # full-tunnel override routes (0.0.0.0/1, 128.0.0.0/1) stuck in the
-            # routing table, and dns-reset-all won't touch them. This checks for
-            # the stuck routes and, if found, kickstarts tailscaled and bounces the
-            # tunnel to clear them, instead of unplugging Ethernet.
-            interactiveShellInit = ''
-              function tail-exit-node-fix --description "Clear stuck Tailscale exit-node routes"
-                  echo "🔍 Checking for stuck exit-node routes..."
-                  set -l stuck (netstat -rn -f inet | grep -E '^(0(\.0\.0\.0)?|128(\.0\.0\.0)?)/1[[:space:]]')
-                  if test -z "$stuck"
-                      echo "✅ No stuck full-tunnel routes found — routing looks clean."
-                      return 0
-                  end
-                  echo "🚨 Found leftover exit-node routes:"
-                  printf "%s\n" $stuck
-                  echo "🔄 Kickstarting tailscaled..."
-                  sudo launchctl kickstart -k system/com.tailscale.tailscaled
-                  sleep 2
-                  tail-vpn-restart
-                  echo "🔍 Re-checking routes..."
-                  set -l stuck (netstat -rn -f inet | grep -E '^(0(\.0\.0\.0)?|128(\.0\.0\.0)?)/1[[:space:]]')
-                  if test -z "$stuck"
-                      echo "✅ Stuck routes cleared."
-                  else
-                      echo "❌ Routes still present — try toggling Wi-Fi/Ethernet, or reboot."
-                      printf "%s\n" $stuck
-                  end
-              end
-            '';
+    darwin = _: {
+      programs = {
+        # man.generateCaches = false;
+        fish = {
+          enable = true;
+          shellAliases = {
+            clipboard = "pbcopy";
+            paste = "pbpaste";
           };
+
+          # nix-darwin's programs.fish has no shellFunctions option, so the
+          # function is defined in the system config.fish instead.
+          #
+          # An exit node disabled while unhealthy can leave tailscaled's
+          # full-tunnel override routes (0.0.0.0/1, 128.0.0.0/1) stuck in the
+          # routing table, and dns-reset-all won't touch them. This checks for
+          # the stuck routes and, if found, kickstarts tailscaled and bounces the
+          # tunnel to clear them, instead of unplugging Ethernet.
+          interactiveShellInit = ''
+            function tail-exit-node-fix --description "Clear stuck Tailscale exit-node routes"
+                echo "🔍 Checking for stuck exit-node routes..."
+                set -l stuck (netstat -rn -f inet | grep -E '^(0(\.0\.0\.0)?|128(\.0\.0\.0)?)/1[[:space:]]')
+                if test -z "$stuck"
+                    echo "✅ No stuck full-tunnel routes found — routing looks clean."
+                    return 0
+                end
+                echo "🚨 Found leftover exit-node routes:"
+                printf "%s\n" $stuck
+                echo "🔄 Kickstarting tailscaled..."
+                sudo launchctl kickstart -k system/com.tailscale.tailscaled
+                sleep 2
+                tail-vpn-restart
+                echo "🔍 Re-checking routes..."
+                set -l stuck (netstat -rn -f inet | grep -E '^(0(\.0\.0\.0)?|128(\.0\.0\.0)?)/1[[:space:]]')
+                if test -z "$stuck"
+                    echo "✅ Stuck routes cleared."
+                else
+                    echo "❌ Routes still present — try toggling Wi-Fi/Ethernet, or reboot."
+                    printf "%s\n" $stuck
+                end
+            end
+          '';
         };
       };
+    };
   };
 }

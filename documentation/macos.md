@@ -41,6 +41,34 @@ and `defaults read -g KeyRepeat` rather than trusting a documented default.
 bar, `false` hides it, and leaving the option unset keeps macOS's own choice. Bluetooth, Sound, Focus and Now
 Playing are shown; Display and the battery percentage are hidden.
 
+### Software updates
+
+`softwareUpdate.nix` has macOS check for updates, download them in the background and install them, for both
+macOS itself and App Store apps (including those `mas` installed). Homebrew casks aren't covered; they update
+through `brew` or their own updaters. nix-darwin only has an option for `AutomaticallyInstallMacOSUpdates`, so
+the rest are set with `CustomSystemPreferences`, keyed by the domain's full path
+(`/Library/Preferences/com.apple.SoftwareUpdate`, `/Library/Preferences/com.apple.commerce`). Activation runs
+`defaults write` as root, so a bare domain name would write to root's own preferences and change nothing.
+The App Store keys come from [jpe-nix/nix-darwin](../README.md#credits).
+
+## Application firewall
+
+`den.aspects.macos.firewall` (`modules/packages/firewall.nix`), included by `base`, turns on the macOS application
+firewall (System Settings > Network > Firewall) on every macOS host, in stealth mode, so the Mac doesn't answer
+pings or probes of closed ports. It handles incoming connections; [Little Snitch](#little-snitch) handles outgoing
+ones.
+
+Signed software may accept connections without asking: Apple's own (sshd for Remote Login, Screen Sharing) and
+downloaded apps with a valid Developer ID. A listener without such a signature, which includes most Nix-built
+servers, is blocked, or macOS asks the first time it listens; allow it under Firewall > Options.
+
+To turn the firewall off on one host, move the include from `base` to the hosts that keep it, then turn the
+firewall off in System Settings on that host: once the aspect is gone, nix-darwin stops touching it. Setting
+`networking.applicationFirewall.enable = false` alone isn't enough while the aspect's other options are set,
+because every one of `socketfilterfw`'s setters turns the firewall back on.
+
+Adapted from [jpe-nix/nix-darwin](../README.md#credits).
+
 ## Homebrew commands and PATH
 
 Homebrew's `bin` directory gets onto `PATH` only through `brew shellenv` in nix-darwin's `/etc/zshrc` (and the

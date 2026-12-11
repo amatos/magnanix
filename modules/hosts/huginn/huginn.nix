@@ -26,65 +26,69 @@ let
   lanInterface = "enp0s31f6";
 in
 {
-  # Den sets nixpkgs.hostPlatform from this key; it matches the x86_64-linux in
-  # facter.json.
-  den.hosts.x86_64-linux.huginn = {
-    users.alberth = { };
-    inherit hostName;
-    # Server: tracks the stable release (modules/den/channels.nix)
-    channel = "stable";
-  };
+  den = {
+    # Den sets nixpkgs.hostPlatform from this key; it matches the x86_64-linux in
+    # facter.json.
+    hosts.x86_64-linux.huginn = {
+      users.alberth = { };
+      inherit hostName;
+      # Server: tracks the stable release (modules/den/channels.nix)
+      channel = "stable";
+    };
 
-  den.aspects.huginn = {
-    includes = [
-      den.aspects.certbot
-      den.aspects.disko
-      den.aspects.nix-access-tokens
-      den.aspects.tailscale
+    aspects.huginn = {
+      includes = [
+        den.aspects.certbot
+        den.aspects.disko
+        den.aspects.nix-access-tokens
+        den.aspects.tailscale
 
-      # Headless server: SSH (keys only) is the way in. It also creates
-      # /etc/ssh/ssh_host_ed25519_key, the key sops-nix decrypts system secrets with.
-      den.aspects.openssh
+        # Headless server: SSH (keys only) is the way in. It also creates
+        # /etc/ssh/ssh_host_ed25519_key, the key sops-nix decrypts system secrets with.
+        den.aspects.openssh
 
-      # Second binary cache, and push what huginn builds to both
-      den.aspects.attic.server
-      den.aspects.attic.push
+        # Second binary cache, and push what huginn builds to both
+        den.aspects.attic.server
+        den.aspects.attic.push
 
-      # Second SMTP smart relay to Fastmail
-      den.aspects.mail.relay
+        # Second SMTP smart relay to Fastmail
+        den.aspects.mail.relay
 
-      # Second NTP server for the LAN and the tailnet
-      den.aspects.ntp.server
+        # Second NTP server for the LAN and the tailnet
+        den.aspects.ntp.server
 
-      # magnus's last-resort Linux builder, after fortuna and muninn
-      den.aspects.remote-build.server
-    ];
-
-    nixos = {
-      # The leading `_` keeps import-tree from loading these as flake modules.
-      imports = [
-        ./_disk-config.nix
+        # magnus's last-resort Linux builder, after fortuna and muninn
+        den.aspects.remote-build.server
       ];
 
-      hardware.facter.reportPath = ./facter.json;
-      system.stateVersion = "26.05";
+      nixos = {
+        # The leading `_` keeps import-tree from loading these as flake modules.
+        imports = [
+          ./_disk-config.nix
+        ];
 
-      local.mail.relay.interfaces = [
-        lanInterface
-        "tailscale0"
-      ];
+        hardware.facter.reportPath = ./facter.json;
+        system.stateVersion = "26.05";
 
-      local.ntp.server.interfaces = [
-        lanInterface
-        "tailscale0"
-      ];
+        local = {
+          mail.relay.interfaces = [
+            lanInterface
+            "tailscale0"
+          ];
 
-      local.certbot = {
-        email = certbotOwners;
+          ntp.server.interfaces = [
+            lanInterface
+            "tailscale0"
+          ];
+
+          certbot = {
+            email = certbotOwners;
+          };
+        };
       };
     };
-  };
 
-  # alberth is the primary user on huginn (system.primaryUser on macOS, wheel on NixOS).
-  den.aspects.huginn.provides.alberth.includes = [ den.batteries.primary-user ];
+    # alberth is the primary user on huginn (system.primaryUser on macOS, wheel on NixOS).
+    aspects.huginn.provides.alberth.includes = [ den.batteries.primary-user ];
+  };
 }

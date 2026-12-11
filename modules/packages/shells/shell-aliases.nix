@@ -12,7 +12,7 @@
 {
   den.aspects.shell.shellAliases = {
     homeManager =
-      { ... }:
+      _:
       let
         commonAliases = {
           # Safety prompts

@@ -19,9 +19,11 @@ let
 in
 {
   den.aspects.tailscale = {
-    os.local.mail.relayHosts = tailscaleHosts;
-    os.local.attic.via = "tailscale";
-    os.local.ntp.serverHosts = lib.mkDefault tailscaleHosts;
+    os.local = {
+      mail.relayHosts = tailscaleHosts;
+      attic.via = "tailscale";
+      ntp.serverHosts = lib.mkDefault tailscaleHosts;
+    };
 
     nixos.services.tailscale.enable = true;
 

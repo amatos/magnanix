@@ -9,7 +9,7 @@
 {
   den.aspects.cli.zoxide = {
     homeManager =
-      { ... }:
+      _:
       let
         zoxideAliases = {
           # Every `cd` goes through zoxide (see the header).
