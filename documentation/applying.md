@@ -32,22 +32,23 @@ tenabrae (the Raspberry Pi Zero 2 W) is too small to evaluate the flake, so `dep
 `update-all-magnanix` deploys it from another host instead, or you can do it by hand; see
 [tenabrae](tenabrae.md#deploying-a-change).
 
-To deploy the whole fleet at once, run `update-all-magnanix` (`modules/users/alberth/scripts/update-all-magnanix`).
-It deploys every real host: fortuna, huginn, magnus, muninn and tenabrae (the test VMs and minixos are left out;
-pass host names to deploy only those). The home servers go first, one at a time, muninn then huginn, so one of them
-is always up while the other restarts; the rest follow in parallel once both are done. The other hosts get their time
-(NTP), their binary cache (Attic) and some of their builds from them (see [huginn](huginn.md#failover)), and a client
-whose timesyncd finds both restarting falls back to a public server and stays there (see [NTP](ntp.md)). A failed
-server doesn't stop the rest; Ctrl-C while one runs does, and the summary lists those hosts as not deployed. It runs `deploy-magnanix` over SSH on the other hosts and directly on the machine it runs
-on, since macOS sudo can't prompt over a non-interactive SSH session. tenabrae can't run `deploy-magnanix`, so the
-script builds tenabrae's system from `main` on GitHub on the machine it runs on (or its remote builders), pushes it
-to the Attic cache with `sudo attic push` (asking for sudo up front), then has tenabrae download it from the cache and
-switch to it over SSH. The push uses the client config the `attic.push` aspect links to `/etc/attic-push`, so it only
-happens on a machine with that aspect and a push token; elsewhere the script leaves pushing to the builders'
-`attic watch-store` and tenabrae waits up to 10 minutes for the build to reach the cache. tenabrae checks the cache
-again on every attempt (`narinfo-cache-negative-ttl 0`); by default Nix remembers a miss for an hour. Output is prefixed with each host's name. At the end it prints a
-summary, and for each failed host the end of its log; it exits non-zero if any host failed. Remote hosts must
-accept your SSH key without a prompt (it uses `BatchMode`).
+To deploy the whole fleet at once, run `update-all-magnanix` (`modules/users/alberth/scripts/update-all-magnanix`). It
+deploys every real host: fortuna, huginn, magnus, muninn and tenabrae (the test VMs and minixos are left out; pass host
+names to deploy only those). The home servers go first, one at a time, muninn then huginn, so one of them is always up
+while the other restarts; the rest follow in parallel once both are done. The other hosts get their time (NTP), their
+binary cache (Attic) and some of their builds from them (see [huginn](huginn.md#failover)), and a client whose timesyncd
+finds both restarting falls back to a public server and stays there (see [NTP](ntp.md)). A failed server doesn't stop
+the rest; Ctrl-C while one runs does, and the summary lists those hosts as not deployed. It runs `deploy-magnanix` over
+SSH on the other hosts and directly on the machine it runs on, since macOS sudo can't prompt over a non-interactive SSH
+session. tenabrae can't run `deploy-magnanix`, so the script builds tenabrae's system from `main` on GitHub on the
+machine it runs on (or its remote builders), pushes it to the Attic cache with `sudo attic push` (asking for sudo up
+front), then has tenabrae download it from the cache and switch to it over SSH. The push uses the client config the
+`attic.push` aspect links to `/etc/attic-push`, so it only happens on a machine with that aspect and a push token;
+elsewhere the script leaves pushing to the builders' `attic watch-store` and tenabrae waits up to 10 minutes for the
+build to reach the cache. tenabrae checks the cache again on every attempt (`narinfo-cache-negative-ttl 0`); by default
+Nix remembers a miss for an hour. Output is prefixed with each host's name. At the end it prints a summary, and for each
+failed host the end of its log; it exits non-zero if any host failed. Remote hosts must accept your SSH key without a
+prompt (it uses `BatchMode`).
 
 To switch a host straight from GitHub without a checkout, for example a freshly installed one, use
 `sudo nixos-rebuild switch --refresh --flake github:amatos/magnanix#<host>` (or `.../magnanix/<branch or commit>#<host>`).

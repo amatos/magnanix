@@ -16,8 +16,8 @@ requests, so nothing uses it.
   switching stays on huginn (or the pool) until timesyncd restarts again; `update-all-magnanix` switches muninn and
   then huginn, one at a time, before the other hosts for this reason.
 - **macOS:** nix-darwin has no time server option, so each switch writes `/etc/ntp.conf` (the file System Settings >
-  General > Date & Time edits) with muninn first, huginn second and `time.apple.com` last, and restarts `timed` when the file
-  changes.
+  General > Date & Time edits) with muninn first, huginn second and `time.apple.com` last, and restarts `timed` when the
+  file changes.
 - **tenabrae** sets `local.ntp.serverHosts` to the servers' addresses, `10.0.4.129` and `10.0.6.156` (their
   `lanAddress` in `_home-servers.nix`), because its own name lookups go through its Pi-hole, whose DNS-over-TLS
   needs the clock to be right first. The router reserves those addresses (UniFi DHCP reservations); if one changes,

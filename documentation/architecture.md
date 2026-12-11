@@ -55,11 +55,14 @@ where something includes them. An aspect's name doesn't have to match its path (
 [macOS defaults](macos.md#macos-defaults) under `darwin.*`, whose group name already says so. There are three places to
 include one:
 
-- `base` (`modules/den/base.nix`), for every host and user: the shells, macOS defaults, the macOS firewall (`macos.firewall`), `attic.client`, `cli.fastfetch`, `cli.imagemagick`, `cli.lspci`, `cli.lsusb`,
-  `cli.tealdeer`, `cli.trash`, `cli.utils`, `cli.yubikey`, `cli.zoxide`, `git` (with `git.tools`), `mail`, `nix-tools`, `ntp.client`, `python`, `sudo`, `tzdata`, `tui.atuin`, `tui.neovim`,
-  `tui.yazi` and `tui.zellij`. `cli.lsusb` installs usbutils (from Homebrew on macOS); `cli.lspci` installs pciutils on NixOS and aliases `lspci` to
-  `system_profiler SPPCIDataType` on macOS, where pciutils can't read the PCI bus. Linux users also get `rex-server`. NixOS hosts also get `cli.fwupd`, `nixosKernel` and `systemdBoot` (systemd-boot, so the UEFI system
-  partition must be mounted at `/boot`).
+- `base` (`modules/den/base.nix`), for every host and user: the shells, macOS defaults, the macOS firewall
+  (`macos.firewall`), `attic.client`, `cli.fastfetch`, `cli.imagemagick`, `cli.lspci`, `cli.lsusb`, `cli.tealdeer`,
+  `cli.trash`, `cli.utils`, `cli.yubikey`, `cli.zoxide`, `git` (with `git.tools`), `mail`, `nix-tools`, `ntp.client`,
+  `python`, `sudo`, `tzdata`, `tui.atuin`, `tui.neovim`, `tui.yazi` and `tui.zellij`. `cli.lsusb` installs usbutils
+  (from Homebrew on macOS); `cli.lspci` installs pciutils on NixOS and aliases `lspci` to `system_profiler
+  SPPCIDataType` on macOS, where pciutils can't read the PCI bus. Linux users also get `rex-server`. NixOS hosts also
+  get `cli.fwupd`, `nixosKernel` and `systemdBoot` (systemd-boot, so the UEFI system partition must be mounted at
+  `/boot`).
 - The host's aspect, for apps on that machine. This is where most desktop apps are included:
 
   ```nix
@@ -162,12 +165,12 @@ Hosts track one of two channels:
 | `unstable` | magnus, fortuna, darwintron, nixostron-\*                 | `nixpkgs-unstable` | `master`        |
 | `stable`   | huginn, muninn, tenabrae, nixostron-stable-\*, minixos-\* | `nixos-26.11`      | `release-26.11` |
 
-Desktops get new packages within days; servers only get the stable release's security and bug fixes, and move
-to a new release every six months. A host opts in with `channel = "stable"` in its `den.hosts` entry. minixos isn't a Den host, so it calls
-`nixpkgs-stable`'s `nixosSystem` directly.
-`modules/den/channels.nix` defines that option: a stable host is built with `nixpkgs-stable`'s `nixosSystem` (Den's
-`instantiate`) and gets `home-manager-stable`'s NixOS module (Den's per-host `home-manager.module`). Only NixOS hosts
-can be stable; magnus is the only darwin host, so there is no stable nix-darwin input.
+Desktops get new packages within days; servers only get the stable release's security and bug fixes, and move to a new
+release every six months. A host opts in with `channel = "stable"` in its `den.hosts` entry. minixos isn't a Den host,
+so it calls `nixpkgs-stable`'s `nixosSystem` directly. `modules/den/channels.nix` defines that option: a stable host is
+built with `nixpkgs-stable`'s `nixosSystem` (Den's `instantiate`) and gets `home-manager-stable`'s NixOS module (Den's
+per-host `home-manager.module`). Only NixOS hosts can be stable; magnus is the only darwin host, so there is no stable
+nix-darwin input.
 
 Aspects shared by both channels (`base`, openssh, certbot, tailscale, ...) must evaluate on both: an option that only
 exists on unstable breaks the servers. CI evaluates every host, and `nixostron-vm test <ref> --stable` boots one
@@ -299,9 +302,9 @@ The checks are adapted from jpe-nix/nix-darwin's lint setup (see [Credits](../RE
 
 ## Pre-commit hooks
 
-The dev shell installs pre-commit hooks into `.git/hooks` and points `core.hooksPath` there (it used to point
-at a tracked `.githooks` directory). They are the shared set from [nix-hooks](https://github.com/amatos/nix-hooks), declared as
-`mkHooks` in `modules/flake/outputs.nix`, and check staged files:
+The dev shell installs pre-commit hooks into `.git/hooks` and points `core.hooksPath` there (it used to point at a
+tracked `.githooks` directory). They are the shared set from [nix-hooks](https://github.com/amatos/nix-hooks), declared
+as `mkHooks` in `modules/flake/outputs.nix`, and check staged files:
 
 - Nix: nixfmt, statix (with `statix.toml`) and deadnix (skipping the `_hardware-configuration.nix` files)
 - Markdown: markdownlint, without line length (MD013) or table alignment (MD060)
