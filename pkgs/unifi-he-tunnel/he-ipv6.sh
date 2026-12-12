@@ -29,8 +29,8 @@ LAST_IP=""
 if [[ "$CURRENT_IP" != "$LAST_IP" ]] || ! ip link show he-ipv6 >/dev/null 2>&1; then
   echo "Updating HE tunnel endpoint to $CURRENT_IP..."
   # The credentials go in on stdin (`-K -`), so they don't show up in `ps`.
-  curl -s -K - "https://ipv4.tunnelbroker.net/nic/update?hostname=${HE_TUNNEL_ID}&myip=${CURRENT_IP}" \
-    <<<"user = \"${HE_USER}:${HE_KEY}\""
+  curl -s -K - "https://ipv4.tunnelbroker.net/nic/update?hostname=$HE_TUNNEL_ID&myip=$CURRENT_IP" \
+    <<<"user = \"$HE_USER:$HE_KEY\""
   echo ""
 
   # Tear down existing tunnel if present
