@@ -13,7 +13,10 @@
 # - bat warns on every run when a theme it's told to use doesn't exist, and
 #   headless hosts never clone the checkout. So ~/.config/bat/config is written
 #   by activation, naming the PRO themes only when the checkout is there,
-#   rather than by Home Manager (programs.bat.config).
+#   rather than by Home Manager. Settings that don't depend on the checkout
+#   go in programs.bat.config as usual (other modules add to it too, e.g.
+#   Ghostty's map-syntax); Home Manager's own bat/config link is turned off
+#   and activation writes those settings after the theme lines.
 # - --theme=auto:always asks the terminal for its background even when
 #   output is piped (fzf-tab previews). With no terminal at all, bat falls
 #   back to its own default theme.
@@ -38,17 +41,39 @@
           "dracula-pro-alucard" = "${proThemes}/dracula-pro-alucard.tmTheme";
         };
 
-        mkConfig = dark: light: ''
-          # Written by Home Manager activation (modules/packages/bat.nix).
-          --theme=auto:always
-          --theme-dark=${dark}
-          --theme-light=${light}
-          --italic-text=always
-          --map-syntax=*.conf:INI
-        '';
+        # Renders programs.bat.config the way Home Manager's bat module does.
+        settings =
+          let
+            values = lib.filterAttrs (_: v: !builtins.isBool v) config.programs.bat.config;
+            switches = lib.filterAttrs (_: v: v == true) config.programs.bat.config;
+          in
+          lib.generators.toKeyValue {
+            mkKeyValue = k: v: "--${k}=${lib.escapeShellArg v}";
+            listsAsDuplicateKeys = true;
+          } values
+          + lib.concatMapStrings (k: "--${k}\n") (lib.attrNames switches);
+
+        mkConfig =
+          dark: light:
+          ''
+            # Written by Home Manager activation (modules/packages/bat.nix).
+            --theme=auto:always
+            --theme-dark=${dark}
+            --theme-light=${light}
+          ''
+          + settings;
       in
       {
-        programs.bat.enable = true;
+        programs.bat = {
+          enable = true;
+          config = {
+            italic-text = "always";
+            map-syntax = [ "*.conf:INI" ];
+          };
+        };
+
+        # Activation writes the file (below); a store link there can't be written.
+        xdg.configFile."bat/config".enable = lib.mkForce false;
 
         # After the PRO checkout may have been cloned (draculaProClone) and
         # before Home Manager rebuilds bat's theme cache (batCache).
@@ -72,6 +97,10 @@
                   lib.concatMapStringsSep " " (name: ''"$batDir/themes/${name}.tmTheme"'') (lib.attrNames proLinks)
                 }
                 batConfig=${lib.escapeShellArg (mkConfig "Dracula" "GitHub")}
+              fi
+              # A link left by a generation where Home Manager owned the file.
+              if [[ -L "$batDir/config" ]]; then
+                run rm -f "$batDir/config"
               fi
               if ! cmp -s <(printf '%s' "$batConfig") "$batDir/config"; then
                 if [[ -v DRY_RUN ]]; then
