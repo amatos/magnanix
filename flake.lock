@@ -10,11 +10,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796932671,
-        "narHash": "sha256-STjPOGZja2vf+aQ/nPNdu+8/G4m2RkiaYeRlEk55Lys=",
+        "lastModified": 1797035069,
+        "narHash": "sha256-WMz3SrKv+kiTVeXkytgzgj/rClt8FhtwJBJSIPRzXbU=",
         "owner": "amatos",
         "repo": "ai-config",
-        "rev": "f25f17ce534e3140a4e95ef1ae66d77a5bd3a8a3",
+        "rev": "746fcb09155312c0842c9e9b50183c7de631cda3",
         "type": "github"
       },
       "original": {
@@ -504,11 +504,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797010521,
-        "narHash": "sha256-dpd+JOpanQ0DZLhioKCw4nq9ZlgwWrHQ54Y7dcBpiSU=",
+        "lastModified": 1797012323,
+        "narHash": "sha256-CjDfnX5FYatRmEBLnqjkORdZTIlORtAhK6nFtfcl/uo=",
         "owner": "amatos",
         "repo": "nix-hooks",
-        "rev": "4346b5606823fcb3dc7b089ce9ffda3b6636963d",
+        "rev": "c1a850f2a180d45b5b414b63ce08665be10b2642",
         "type": "github"
       },
       "original": {
