@@ -79,6 +79,9 @@
     nixpkgs-stable = {
       url = "github:NixOS/nixpkgs/nixos-26.11";
     };
+    opendeck = {
+      url = "github:Kitt3120/opendeck-nix";
+    };
     rex = {
       url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
