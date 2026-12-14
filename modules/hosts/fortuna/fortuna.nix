@@ -58,6 +58,7 @@ in
         den.aspects.game-streaming
         den.aspects.gaming
         den.aspects.nix-access-tokens
+        den.aspects.opendeck
         den.aspects.openssh
         den.aspects.plasma
         # magnus's first-choice Linux builder (x86_64, and aarch64 under QEMU)

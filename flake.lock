@@ -595,6 +595,40 @@
         "type": "github"
       }
     },
+    "nixpkgs_3": {
+      "locked": {
+        "lastModified": 1795911899,
+        "narHash": "sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "opendeck": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_3"
+      },
+      "locked": {
+        "lastModified": 1796007817,
+        "narHash": "sha256-oo3HT4BU/zKB2zXH8B33z/JWEmd1sn8jVX/wHghMsNw=",
+        "owner": "Kitt3120",
+        "repo": "opendeck-nix",
+        "rev": "c7e48128ec5b86a53f6dd055b4134e3223b52776",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Kitt3120",
+        "repo": "opendeck-nix",
+        "type": "github"
+      }
+    },
     "rex": {
       "inputs": {
         "nixpkgs": [
@@ -630,6 +664,7 @@
         "nix-hooks": "nix-hooks",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-stable": "nixpkgs-stable",
+        "opendeck": "opendeck",
         "rex": "rex",
         "secrets": "secrets",
         "sops-nix": "sops-nix",
