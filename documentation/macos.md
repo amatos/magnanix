@@ -315,6 +315,20 @@ alone).
 > `~/Library/Application Support/Harbor` and Harbor's preferences to the Trash. Files it has already downloaded are
 > kept.
 
+## Obsidian
+
+`den.aspects.obsidian` (`modules/packages/obsidian.nix`), included by `alberth.macDesktop` and `alberth.linuxDesktop`,
+installs [Obsidian](https://obsidian.md), a Markdown notes app. It comes from nixpkgs (unfree) on both macOS and Linux,
+through Home Manager's `programs.obsidian`. Home Manager sets `updateDisabled = true` in `obsidian.json`, so the app
+doesn't update itself. Updates come with nixpkgs.
+
+The aspect manages no vaults or settings yet. To manage them, set `programs.obsidian.vaults.<name>` (or
+`defaultSettings` for every vault). These options cover `app.json`, appearance, core and community plugins, themes, CSS
+snippets and hotkeys. Home Manager links these files read-only from the Nix store, so a setting it manages can't be
+changed in the app.
+
+The Obsidian Web Clipper for Safari is separate, in `macos.safariExtensions` (see [App Store apps](#app-store-apps)).
+
 ## OrbStack
 
 `den.aspects.macos.orbstack` (`modules/packages/orbstack.nix`) installs OrbStack from nixpkgs and keeps its
@@ -361,8 +375,8 @@ in `/Applications`, and updates itself (the cask is `auto_updates`, so `brew upg
 
 ## WhatsApp
 
-`den.aspects.whatsapp` (`modules/packages/whatsapp.nix`), included by magnus and fortuna, installs WhatsApp. On
-macOS it's Meta's native app, the `whatsapp` Homebrew cask, which updates itself (`auto_updates`, so `brew upgrade`
+`den.aspects.whatsapp` (`modules/packages/whatsapp.nix`), included by magnus and `alberth.linuxDesktop`, installs
+WhatsApp. On macOS it's Meta's native app, the `whatsapp` Homebrew cask, which updates itself (`auto_updates`, so `brew upgrade`
 leaves it alone). Meta doesn't make a Linux client, so on NixOS it installs [Karere](https://github.com/tobagin/karere)
 from nixpkgs, a GTK4 app that wraps WhatsApp Web. nixpkgs removed wasistlos (formerly whatsapp-for-linux) as
 unmaintained and recommends Karere instead.

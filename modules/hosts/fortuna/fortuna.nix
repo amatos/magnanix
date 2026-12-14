@@ -45,31 +45,24 @@ in
     #      base sets users.mutableUsers = false, so a root password would not stick)
     aspects.fortuna = {
       includes = [
-        den.aspects._1password
         den.aspects.amdgpu
         # Push what it builds (its own and magnus's remote builds) to the cache
         den.aspects.attic.push
         den.aspects.audio
         den.aspects.bluetooth
-        den.aspects.browsers
-        den.aspects.browsers.linux.helium
         den.aspects.certbot
         den.aspects.delta
         den.aspects.disko
         den.aspects.elgato
-        den.aspects.espanso
         den.aspects.fonts
         den.aspects.game-streaming
         den.aspects.gaming
-        den.aspects.ghostty
         den.aspects.nix-access-tokens
         den.aspects.openssh
         den.aspects.plasma
         # magnus's first-choice Linux builder (x86_64, and aarch64 under QEMU)
         den.aspects.remote-build.server
         den.aspects.tailscale
-        den.aspects.whatsapp
-        den.aspects.zed
       ];
 
       nixos = {
@@ -105,10 +98,12 @@ in
     };
 
     # alberth is the primary user on fortuna (system.primaryUser on macOS, wheel on NixOS),
-    # reads mail (Fastmail in Thunderbird) and develops (language toolchains) here.
+    # reads mail (Fastmail in Thunderbird), develops (language toolchains) and has
+    # their Linux desktop apps here.
     aspects.fortuna.provides.alberth.includes = [
       den.batteries.primary-user
       den.aspects.alberth.dev
+      den.aspects.alberth.linuxDesktop
       den.aspects.alberth.mail
     ];
   };

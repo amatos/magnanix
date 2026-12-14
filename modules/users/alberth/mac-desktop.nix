@@ -7,7 +7,8 @@
 # - Opt-in per host: included from den.aspects.<host>.provides.alberth next to
 #   den.batteries.primary-user. The Dock is applied to the host's primary user
 #   (system.primaryUser), so only include this where that is alberth.
-# - Everything here is macOS-only, so including it on a NixOS host does nothing.
+# - Everything here is macOS-only except Obsidian (also in alberth.linuxDesktop);
+#   use alberth.linuxDesktop on NixOS hosts instead.
 { den, ... }:
 {
   den.aspects.alberth.macDesktop = {
@@ -24,6 +25,7 @@
       den.aspects.macos.skim
       den.aspects.macos.spamsieve
       den.aspects.macos.supaSideBar
+      den.aspects.obsidian
     ];
   };
 }

@@ -20,8 +20,8 @@
 #   in the `secrets` input.
 #   It always wins over `passwd`. macOS passwords are never managed here.
 # - Heavier sets are opt-in per host, from den.aspects.<host>.provides.alberth:
-#   alberth.dev (language toolchains, gh), alberth.macDesktop (Dock, Mac apps)
-#   and alberth.mail.
+#   alberth.dev (language toolchains, gh), alberth.macDesktop (Dock, Mac apps),
+#   alberth.linuxDesktop (Linux GUI apps) and alberth.mail.
 { den, inputs, ... }:
 let
   # Defined here (rather than read back through `config`) so the same values can
