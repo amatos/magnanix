@@ -11,8 +11,8 @@
 #   doing so causes hash mismatches in its fixed-output derivations.
 # - The module installs OpenDeck and its udev rules (Stream Deck access for the
 #   logged-in user).
-# - Only one app can hold a Stream Deck at a time, so don't run OpenDeck
-#   alongside Boatswain or streamdeck-ui (from den.aspects.elgato).
+# - OpenDeck replaces Boatswain and streamdeck-ui, which den.aspects.elgato
+#   no longer installs. Only one app can hold a Stream Deck at a time.
 # - Plugins that run their own binaries may not work on NixOS
 #   (Kitt3120/opendeck-nix#6).
 # - Update with `nix flake update opendeck`.
