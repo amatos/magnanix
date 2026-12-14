@@ -4,10 +4,8 @@
 #            open-source stand-ins on NixOS (Elgato doesn't support Linux).
 #
 # Notes:
-# - NixOS: streamdeck-ui is installed for its udev rules (device access for the
-#   logged-in user) but not autostarted, because a background instance would
-#   hold the Stream Deck and lock Boatswain out. Use Boatswain for the Stream
-#   Deck and keylight-cli / Keylight Controller for Key Lights.
+# - NixOS: the Stream Deck is handled by den.aspects.opendeck, not here. Use
+#   keylight-cli / Keylight Controller for Key Lights.
 # - Nothing on NixOS replaces the capture device utility, Studio or Wave Link.
 {
   den.aspects.elgato = {
@@ -21,21 +19,11 @@
     ];
 
     # Open-source stand-ins on NixOS. There is nothing for the capture devices,
-    # Elgato Studio or Wave Link.
+    # Elgato Studio or Wave Link. The Stream Deck uses den.aspects.opendeck.
     nixos =
       { pkgs, ... }:
       {
-        # Installs streamdeck-ui and its udev rules, which give the logged-in user
-        # access to Stream Decks (Boatswain relies on them too). Not autostarted:
-        # the background instance would hold the device and lock Boatswain out.
-        programs.streamdeck-ui = {
-          enable = true;
-          autoStart = false;
-        };
-
         environment.systemPackages = with pkgs; [
-          # Stream Deck (GNOME/libadwaita)
-          boatswain
           # Key Lights
           keylight-cli
           keylight-controller-mschneider82

@@ -13,8 +13,9 @@ plugins. It is NixOS-only; on macOS, `den.aspects.elgato` installs Elgato's Stre
 - **Installed:** the flake's NixOS module (`programs.opendeck.enable`) adds OpenDeck to the system packages and its
   udev rules, which give the logged-in user access to Stream Decks.
 
-Only one app can hold a Stream Deck at a time. `den.aspects.elgato` also installs Boatswain and streamdeck-ui on
-NixOS, so quit those before starting OpenDeck (streamdeck-ui isn't autostarted).
+OpenDeck replaces Boatswain and streamdeck-ui, which `den.aspects.elgato` used to install on NixOS. Only one app can
+hold a Stream Deck at a time, so don't run another Stream Deck app next to OpenDeck. On NixOS, `elgato` now installs
+only the Key Light tools.
 
 Plugins that run their own binaries may not work on NixOS (see
 [opendeck-nix#6](https://github.com/Kitt3120/opendeck-nix/issues/6)).
