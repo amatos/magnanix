@@ -14,7 +14,8 @@ nixos-anywhere first, then follow these steps and switch it to the new host remo
    on those, push `amatos/secrets` and run `nix flake update secrets`. See [Secrets](secrets.md).
 4. Adjust the host's apps in `den.aspects.<hostname>` (see [Features](architecture.md#features)). The templates start
    with a default set: `_1password`, `browsers`, `fonts`, `ghostty`, `openssh`, `audio` and `zed`, plus `bluetooth` on
-   NixOS.
+   NixOS. On a desktop where alberth is the main user, include `alberth.macDesktop` or `alberth.linuxDesktop` from
+   `den.aspects.<hostname>.provides.alberth` for alberth's usual GUI apps.
 5. On NixOS, put the machine's generated `hardware-configuration.nix` next to the host file, in
    `modules/hosts/<hostname>/`, as `_hardware-configuration.nix`. The leading `_` stops import-tree loading
    it as a flake module. Import it from the host's `nixos` block (see `muninn/muninn.nix`). The boot loader comes from `base`

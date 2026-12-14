@@ -83,7 +83,8 @@ include one:
 
 - The host's `provides.<user>`, for what one user gets on some hosts but not others. `alberth`'s heavier sets
   are opted into this way: `alberth.dev` (language toolchains, `gh` and `jj`) on magnus and fortuna,
-  `alberth.macDesktop` (Dock and Mac apps) on magnus and `alberth.mail` on magnus and fortuna. muninn,
+  `alberth.macDesktop` (Dock and Mac apps) on magnus, `alberth.linuxDesktop` (Linux GUI apps) on fortuna and
+  `alberth.mail` on magnus and fortuna. muninn,
   huginn and tenabrae, being headless, take none of them:
 
   ```nix
