@@ -50,6 +50,12 @@ gains a shell still can't log in. An account whose keys are set some other way (
 `~/.ssh/authorized_keys`) needs them in `users.users` too, or it's locked out. On a host where no account has keys,
 there's no `AllowUsers` line.
 
+On macOS, `/etc/ssh/sshd_config.d/099-kex.conf` sets `KexAlgorithms ^mlkem768x25519-sha256`. Apple's
+`100-macos.conf` includes `/etc/ssh/crypto.conf`, which puts `ecdh-sha2-nistp256` first. sshd keeps the first value
+it reads, so the file is numbered to sort before Apple's. The `^` moves ML-KEM, a post-quantum key exchange, to the
+front and keeps every fallback. The client's order picks the algorithm, so this only sets what the server prefers.
+NixOS already lists `mlkem768x25519-sha256` first by default, and its `sshd_config` has no `sshd_config.d`.
+
 `MaxAuthTries` stays at sshd's default of 6. ssh offers the agent's keys one at a time, and with more keys in
 1Password than the limit, the right one may never be tried; with key-only login, limiting tries gains little.
 
