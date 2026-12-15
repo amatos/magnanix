@@ -15,6 +15,14 @@ and adds these hosts:
 To add a host, add a `programs.ssh.settings."<patterns>"` entry. The attribute name becomes the `Host` line, so a
 space-separated list matches several names.
 
+## Key exchange
+
+Every host gets `KexAlgorithms ^mlkem768x25519-sha256`. The `^` moves ML-KEM, a post-quantum key exchange, to the
+front of ssh's default list and keeps every other algorithm as a fallback. In SSH the client's order decides which
+key exchange is used, so this is set on the client. It matters on macOS: Apple's `/etc/ssh/crypto.conf` puts
+`ecdh-sha2-nistp256` first for both ssh and sshd. ssh keeps the first value it reads, and `~/.ssh/config` is read
+before the system files, so this line wins. A server that doesn't support ML-KEM still connects with a fallback.
+
 ## Agent forwarding
 
 `ForwardAgent` is on only for magnanix's own long-lived hosts (fortuna, huginn, magnus, muninn and tenabrae), by

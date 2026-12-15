@@ -1,8 +1,8 @@
 # User:      alberth (den.aspects.alberth.ssh)
 # Platforms: home-manager
 # Purpose:   alberth's SSH client config (~/.ssh/config), starting from an empty
-#            config (enableDefaultConfig = false) with keepalives for every
-#            host, agent forwarding to magnanix's own hosts, and github.com and
+#            config (enableDefaultConfig = false) with keepalives and ML-KEM
+#            key exchange first for every host, agent forwarding to magnanix's own hosts, and github.com and
 #            unifi (short name and FQDN) entries.
 #
 # Notes:
@@ -40,7 +40,13 @@ in
         enableDefaultConfig = false;
         settings = {
           # Probe idle connections every 2 minutes, so NAT and firewalls don't drop them.
-          "*".ServerAliveInterval = 120;
+          "*" = {
+            ServerAliveInterval = 120;
+            # Try post-quantum ML-KEM key exchange first and keep every fallback.
+            # macOS's /etc/ssh/crypto.conf puts ecdh-sha2-nistp256 first, and
+            # ~/.ssh/config is read before it, so this line wins.
+            KexAlgorithms = "^mlkem768x25519-sha256";
+          };
           ${hostPatterns}.ForwardAgent = true;
           "github.com" = {
             HostName = "github.com";
