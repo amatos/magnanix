@@ -28,7 +28,9 @@ support ML-KEM still connects with a fallback.
 
 `ForwardAgent` is on only for magnanix's own long-lived hosts (fortuna, huginn, magnus, muninn and tenabrae), by
 short, LAN and Tailscale name, so `git push` to GitHub works from them with the keys in 1Password. Other servers,
-unifi included, never get the agent. To forward to another host, add it to `ownHosts` in `ssh.nix`.
+unifi included, never get the agent. To forward to another host, add it to `ownHosts` in `ssh.nix`. alberth's git
+reaches GitHub over SSH only (see [git.md](git.md#github-over-ssh-only-alberth)), so on these hosts every GitHub
+fetch, not just `git push`, needs the forwarded agent.
 
 ## 1Password SSH agent
 

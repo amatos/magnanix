@@ -41,6 +41,31 @@ To verify other people's signatures, gpg fetches unknown keys on its own (`auto-
 `modules/packages/gpg.nix`). It uses WKD (the signer's own domain) when the signature names its signer, and
 otherwise asks the keyserver, which then learns which keys you check.
 
+## GitHub over SSH only (alberth)
+
+`den.aspects.alberth.git` (`modules/users/alberth/git.nix`, included by `alberth` on every host) makes git reach
+GitHub over SSH only. git rewrites these URL prefixes to SSH before it connects (`url.<base>.insteadOf`):
+
+| Rewritten from               | To                      |
+| ---------------------------- | ----------------------- |
+| `https://github.com/`        | `git@github.com:`       |
+| `https://amatos@github.com/` | `git@github.com:`       |
+| `git://github.com/`          | `git@github.com:`       |
+| `https://gist.github.com/`   | `git@gist.github.com:`  |
+
+Existing HTTPS remotes keep working without edits: `git remote get-url origin` shows the SSH URL git will use.
+`insteadOf` only matches the start of a URL, so a form not in the table (another user name before `@github.com`)
+isn't rewritten.
+
+It also turns off gh's git credential helper (`programs.gh.gitCredentialHelper`), so git has no HTTPS token for
+GitHub to fall back on. gh itself is unaffected: `gh pr`, `gh api` and the rest use gh's own token.
+
+Every fetch needs an SSH key, public repositories included. On Macs that is the 1Password agent, which may ask
+for approval. On other hosts it is your forwarded agent, which [ssh.md](ssh.md#agent-forwarding) limits to the
+hosts in `ownHosts`, so a fetch outside your SSH session (a timer, another user) fails. Anything else that runs
+git as alberth follows the rewrite too, such as `brew update` for third-party taps and cargo git dependencies.
+Nix's `github:` flake inputs are fetched as tarballs through GitHub's API, not with git, so they're unaffected.
+
 ## Jujutsu
 
 `den.aspects.jujutsu` (`modules/packages/jujutsu.nix`, included by `alberth.dev`) installs
@@ -55,6 +80,10 @@ with `meta.gpgKey`; include it next to `git.signing`. On hosts with Kaleidoscope
 `den.aspects.github` (`modules/packages/github.nix`, included by `alberth.dev`) installs `gh`. It clones and checks
 out over SSH (`git_protocol: ssh`), pages through delta like git does, and adds `gh co` for `gh pr checkout`. The
 editor is left unset, so gh uses `$VISUAL` (Zed) or `$EDITOR`. Log in once with `gh auth login`.
+
+For alberth, gh's git credential helper is off (see [GitHub over SSH only](#github-over-ssh-only-alberth)). If
+gh asks "Authenticate Git with your GitHub credentials?", answer no: `gh auth setup-git` would write the helper
+back into `~/.gitconfig`, outside Nix.
 
 ## Tower
 
