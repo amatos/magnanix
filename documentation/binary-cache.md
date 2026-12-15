@@ -9,8 +9,11 @@ pushed after it was set up (see [huginn](huginn.md#bringing-up-huginns-cache)). 
 Each server serves port 8080 (open in its firewall) under two names: `<host>.home.matos.cc` on the LAN and
 `<host>.ts.matos.cc` over Tailscale. It rejects requests addressed to any
 other name, such as an IP address. The URLs it hands out (for `attic push`, for example) use whichever of the two
-names the client used, so a client off the LAN can use the Tailscale name throughout. The data and its
-SQLite database live in `/var/lib/atticd`. Objects that were neither pushed nor downloaded in the last 3 months
+names the client used, so a client off the LAN can use the Tailscale name throughout. The data lives in
+`/var/lib/atticd/storage`. The database is a local PostgreSQL database, `atticd`, reached over its Unix socket.
+atticd logs in with peer auth, which means PostgreSQL trusts the Unix user the process runs as. The database used to
+be SQLite, which takes one writer at a time. Under concurrent pushes and downloads it failed with "database is
+locked". See [Moving from SQLite to PostgreSQL](#moving-from-sqlite-to-postgresql). Objects that were neither pushed nor downloaded in the last 3 months
 are garbage-collected.
 
 Switching `muninn` restarts atticd, so the cache can be unavailable for a minute or two (clients use huginn's
@@ -40,6 +43,65 @@ attic cache info magnanix              # prints the public key that clients trus
 ```
 
 A machine that only pushes gets a narrower token (see [Pushing to the cache](#pushing-to-the-cache)).
+
+### Moving from SQLite to PostgreSQL
+
+A server set up before the move still has its data in SQLite. The switch points atticd at an empty PostgreSQL
+database, so the cache has to be created again. Its contents start empty, and the clients fill it again as they
+push. Its signing key is copied over from the old database, so `atticPublicKey` stays the same and no client needs
+a change. Tokens keep working: atticd checks them with the key in `atticd_env`, not against the database.
+
+Do muninn first. Do huginn once muninn works, so one cache still has its contents while the other refills. Pick
+a time when no CI run is going. On the server:
+
+1. Stop atticd. Move the old storage aside, so the new database starts with an empty store and the old files can
+   go later in one step:
+
+   ```sh
+   sudo systemctl stop atticd
+   sudo mv /var/lib/atticd/storage /var/lib/atticd/storage.sqlite
+   ```
+
+2. Note the old cache's settings, so you can set them again:
+
+   ```sh
+   sudo nix shell nixpkgs#sqlite -c sqlite3 -readonly /var/lib/atticd/server.db \
+     'select name, is_public, priority, retention_period from cache'
+   ```
+
+3. Switch the server. That starts PostgreSQL, creates the `atticd` database and user, and starts atticd, which
+   creates its tables. Check both units: `systemctl status postgresql atticd`.
+
+4. Create the cache again with the admin token (`attic login` as in the setup above, if this machine isn't logged
+   in). Set the settings from step 2 with `attic cache configure` if they differ from the defaults:
+
+   ```sh
+   attic cache create magnanix --public
+   ```
+
+5. Copy the old signing key into the new cache. The key never leaves root's shell:
+
+   ```sh
+   sudo systemctl stop atticd
+   kp=$(sudo nix shell nixpkgs#sqlite -c sqlite3 -readonly /var/lib/atticd/server.db \
+     "select keypair from cache where name = 'magnanix'")
+   echo "update cache set keypair = :'kp' where name = 'magnanix';" | sudo -u postgres psql -d atticd -v kp="$kp"
+   unset kp
+   sudo systemctl start atticd
+   ```
+
+   `psql` should print `UPDATE 1`.
+
+6. Check that `attic cache info magnanix` prints the server's `atticPublicKey` from
+   `modules/den/_home-servers.nix`. Then push a path by hand (see
+   [Pushing to the cache](#pushing-to-the-cache)) and watch `journalctl -u atticd -f` for errors.
+
+To go back, revert the switch, stop atticd, and move `storage.sqlite` back to `storage`. The old `server.db` is
+never changed. Once the server has run on PostgreSQL for a while, free the space:
+
+```sh
+sudo rm -rf /var/lib/atticd/storage.sqlite /var/lib/atticd/server.db
+```
 
 ## Using the cache
 

@@ -194,6 +194,13 @@ in
             settings = {
               listen = "[::]:${toString port}";
 
+              # A local PostgreSQL database over its Unix socket, with peer auth as
+              # atticd's (dynamic) user. SQLite, the default, takes one writer at a
+              # time, and concurrent pushes and downloads (each download records an
+              # access time) failed with "database is locked". The `/run/postgresql`
+              # in the URL makes the module order atticd after postgresql.
+              database.url = "postgresql:///atticd?host=/run/postgresql&user=atticd";
+
               # atticd rejects any request whose Host header isn't one of these, before
               # doing anything else. With no fixed `api-endpoint`, it then builds the
               # URLs it returns from that Host header, so each client is answered under
@@ -208,6 +215,17 @@ in
               # A cache can override it with `attic cache configure --retention-period`.
               garbage-collection.default-retention-period = "3 months";
             };
+          };
+
+          services.postgresql = {
+            enable = true;
+            ensureDatabases = [ "atticd" ];
+            ensureUsers = [
+              {
+                name = "atticd";
+                ensureDBOwnership = true;
+              }
+            ];
           };
 
           # systemd reads the environment file as root before starting atticd's
