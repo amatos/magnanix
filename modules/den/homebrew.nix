@@ -22,10 +22,17 @@
           darwin = {
             homebrew = {
               enable = true;
-              # Homebrew is fully declarative: on every switch, `brew bundle` uninstalls
-              # any formula or cask not declared here, together with its app data
-              # (`zap`), so removing a cask from the config removes it from the machine.
-              onActivation.cleanup = "zap";
+              onActivation = {
+                # Homebrew is fully declarative: on every switch, `brew bundle` uninstalls
+                # any formula or cask not declared here, together with its app data
+                # (`zap`), so removing a cask from the config removes it from the machine.
+                cleanup = "zap";
+                # Every switch runs `brew update` and upgrades outdated formulae and casks.
+                # Casks that update themselves (auto_updates / version :latest) are left
+                # alone, since greedyCasks is not set.
+                autoUpdate = true;
+                upgrade = true;
+              };
             };
             nix-homebrew = {
               enable = true;
