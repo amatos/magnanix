@@ -2,8 +2,8 @@
 # Platforms: nixos, darwin, home-manager
 # Purpose:   alberth's account, metadata and the small tool set that follows
 #            them to every host: gpg, direnv, ~/.local/bin scripts,
-#            deploy-magnanix, SSH client config, ~/.editorconfig and the Starship
-#            prompt.
+#            deploy-magnanix, SSH client config, SSH-only GitHub access for git,
+#            ~/.editorconfig and the Starship prompt.
 #
 # Notes:
 # - `meta` (identity, SSH keys, GPG key) is read by shared aspects such as git
@@ -59,6 +59,7 @@ in
 
       den.aspects.alberth.deployMagnanix
       den.aspects.alberth.editorconfig
+      den.aspects.alberth.git
       den.aspects.alberth.scripts
       den.aspects.alberth.ssh
       den.aspects.alberth.starship
