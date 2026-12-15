@@ -11,6 +11,9 @@
 # - macOS: Apple's sshd (System Settings > General > Sharing > Remote Login),
 #   turned on at activation. Settings go in
 #   /etc/ssh/sshd_config.d/100-nix-darwin.conf.
+# - macOS: /etc/ssh/sshd_config.d/099-kex.conf puts mlkem768x25519-sha256 first
+#   in KexAlgorithms, ahead of Apple's ecdh-sha2-nistp256. NixOS already lists
+#   it first by default, and its sshd_config has no sshd_config.d to add to.
 # - AllowUsers: only accounts with keys in users.users.<name>.openssh.authorizedKeys
 #   may log in, so a system account that gains a shell can't. That includes
 #   nix-ssh, the remote-build.server account. An account whose keys are set some
@@ -82,6 +85,14 @@ in
               AllowUsers ${lib.concatStringsSep " " users}
             '';
         };
+
+        # Apple's 100-macos.conf includes /etc/ssh/crypto.conf, which puts
+        # ecdh-sha2-nistp256 first. sshd keeps the first value it reads, so this
+        # file must sort before it. The ^ moves ML-KEM to the front and keeps
+        # every fallback.
+        environment.etc."ssh/sshd_config.d/099-kex.conf".text = ''
+          KexAlgorithms ^mlkem768x25519-sha256
+        '';
       };
   };
 }
