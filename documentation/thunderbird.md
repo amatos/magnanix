@@ -58,11 +58,11 @@ Time Machine copies only new messages.
 
 ## OpenPGP and the YubiKey
 
-The identity uses `meta.gpgKey` (`F41BDBF6171A3BB4`) as an external GnuPG key, so Thunderbird signs and decrypts
+The identity uses `meta.gpgKey` (`DF4B82FB8E5B6CC6`) as an external GnuPG key, so Thunderbird signs and decrypts
 through GPGME with `alberth`'s own `gpg` (`mail.openpgp.alternative_gpg_path`), the same agent and smartcard as
 the shell. Signing and encrypting are off by default; turn them on per message.
 
-- Once per host, import the public key (`modules/users/alberth/F41BDBF6171A3BB4.pub.asc`) in Thunderbird's
+- Once per host, import the public key (`modules/users/alberth/DF4B82FB8E5B6CC6.pub.asc`) in Thunderbird's
   OpenPGP Key Manager and mark it accepted. Thunderbird keeps public keys in its own keyring.
 - On NixOS, the nixpkgs wrapper puts `gpgme` on `LD_LIBRARY_PATH`.
 - On macOS, Thunderbird only looks for `libgpgme.dylib` in its app bundle, `/usr/local/lib`, `/usr/lib`,
