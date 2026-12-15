@@ -36,9 +36,9 @@ let
 
     email = "alberth@matos.cc";
     fullName = "Alberth Matos";
-    gpgKey = "F41BDBF6171A3BB4"; # ed25519/0xF41BDBF6171A3BB4
-    gpgFingerprint = "5FC8FE1141FA769594E91E48F41BDBF6171A3BB4";
-    gpgPublicKey = ./F41BDBF6171A3BB4.pub.asc;
+    gpgKey = "DF4B82FB8E5B6CC6"; # rsa4096/0xDF4B82FB8E5B6CC6
+    gpgFingerprint = "4D7722202277A1E5AB82AC73DF4B82FB8E5B6CC6";
+    gpgPublicKey = ./DF4B82FB8E5B6CC6.pub.asc;
 
     username = "alberth";
   };

@@ -17,7 +17,7 @@
 #   Thunderbird's internal calendar ID from the attribute name; their display
 #   names are set separately and can change freely.
 # - OpenPGP uses GnuPG (thunderbird.externalGnupg) with meta.gpgKey. Import
-#   the public key (F41BDBF6171A3BB4.pub.asc) once in Thunderbird's OpenPGP Key
+#   the public key (DF4B82FB8E5B6CC6.pub.asc) once in Thunderbird's OpenPGP Key
 #   Manager. Signing and encrypting are off by default: turn them on per
 #   message.
 # - Add-ons are force-installed through enterprise policy (ExtensionSettings),
