@@ -106,13 +106,22 @@ A user's aspect carries a `meta` attribute set. It is defined in a `let` binding
 | `fullName`       | display name for the OS account and git's `user.name`                                 |
 | `email`          | the user's email address and git's `user.email`                                       |
 | `authorizedKeys` | SSH public keys allowed to log in (all hosts)                                         |
-| `gpgKey`         | long GPG key ID; sets `default-key` and git's signing key (optional)                  |
+| `gpgKey`         | long ID of the primary GPG key, not a subkey; see below (optional)                    |
 | `gpgFingerprint` | full 40-character fingerprint of the key                                              |
 | `gpgPublicKey`   | path to the exported public key (`.pub.asc`); imported with ultimate trust (optional) |
 
 The `gpg` feature only sets `default-key` and imports a public key when `gpgKey` and `gpgPublicKey` exist, so users
 without a GPG key still work. The `.pub.asc` file must be tracked by git for flakes to see it.
 Export it with `gpg --export --armor <key-id> > modules/users/<user>/<key-id>.pub.asc`.
+
+`gpgKey` sets gpg's `default-key`, the signing key for git, jj and Thunderbird, and alberth's `;;pgpkey`
+snippet. Use the primary key's ID, the last 16 hex digits of its fingerprint. gpg picks the signing subkey
+(`[S]`) on its own.
+
+To change keys, update `gpgKey`, `gpgFingerprint` and `gpgPublicKey` together. Export the new public key and
+delete the old `.pub.asc`. Export it again whenever the key itself changes, such as a new expiry or user ID, so
+the repo's copy matches the published one. Keep the old key on your GitHub account, so commits it signed stay
+verified.
 
 On macOS the `gpg` feature installs GPG Suite and keeps the Nix `gnupg` too. GPG Suite's installer puts its tools
 on `PATH` through `/etc/paths.d/MacGPG2` and a `/usr/local/bin/gpg` symlink; the feature deletes both after every
