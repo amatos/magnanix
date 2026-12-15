@@ -27,11 +27,14 @@
                 # any formula or cask not declared here, together with its app data
                 # (`zap`), so removing a cask from the config removes it from the machine.
                 cleanup = "zap";
-                # Every switch runs `brew update` and upgrades outdated formulae and casks.
-                # Casks that update themselves (auto_updates / version :latest) are left
-                # alone, since greedyCasks is not set.
-                autoUpdate = true;
+                # Every switch upgrades outdated formulae and casks. Casks that update
+                # themselves (auto_updates / version :latest) are left alone, since
+                # greedyCasks is not set.
                 upgrade = true;
+                # autoUpdate stays off: brew re-executes itself after auto-updating, and
+                # nix-homebrew's brew wrapper drops /opt/homebrew/bin from HOMEBREW_PATH on
+                # that re-exec, so `brew bundle` can't find mas and every masApps entry fails.
+                # https://github.com/zhaofengli/nix-homebrew/issues/189 (fix: PR #194)
               };
             };
             nix-homebrew = {
