@@ -26,6 +26,11 @@
               # any formula or cask not declared here, together with its app data
               # (`zap`), so removing a cask from the config removes it from the machine.
               onActivation.cleanup = "zap";
+              # Every switch runs `brew update` and upgrades outdated formulae and casks.
+              # Casks that update themselves (auto_updates / version :latest) are left
+              # alone, since greedyCasks is not set.
+              onActivation.autoUpdate = true;
+              onActivation.upgrade = true;
             };
             nix-homebrew = {
               enable = true;
