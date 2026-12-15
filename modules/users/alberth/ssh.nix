@@ -42,10 +42,10 @@ in
           # Probe idle connections every 2 minutes, so NAT and firewalls don't drop them.
           "*" = {
             ServerAliveInterval = 120;
-            # Try post-quantum ML-KEM key exchange first and keep every fallback.
+            # Try post-quantum ML-KEM, then sntrup761, and keep every other fallback.
             # macOS's /etc/ssh/crypto.conf puts ecdh-sha2-nistp256 first, and
             # ~/.ssh/config is read before it, so this line wins.
-            KexAlgorithms = "^mlkem768x25519-sha256";
+            KexAlgorithms = "^mlkem768x25519-sha256,sntrup761x25519-sha512";
           };
           ${hostPatterns}.ForwardAgent = true;
           "github.com" = {
