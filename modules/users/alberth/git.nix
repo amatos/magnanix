@@ -7,8 +7,9 @@
 # Notes:
 # - insteadOf only matches the start of a URL, so `https://amatos@github.com/`
 #   (the form magnanix's own checkout uses) needs its own entry.
-# - Fetches need an SSH key too, public repos included: the 1Password agent on
-#   Macs, or a forwarded agent on the hosts in ssh.nix's `ownHosts`.
+# - Fetches need an SSH key too, public repos included: the local 1Password
+#   agent, or, in an SSH login to a host in ssh.nix's `ownHosts`, the forwarded
+#   agent (on NixOS hosts with 1Password too; see den.aspects._1password).
 # - Turning off gitCredentialHelper only removes git's credential.helper
 #   entries. gh still uses its own token for `gh pr`, `gh api` and the rest.
 # - Nix's `github:` flake inputs are fetched as tarballs through GitHub's API,
