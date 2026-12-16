@@ -161,6 +161,13 @@ in
           inherit pkgs;
           gameStreaming = config.den.aspects.game-streaming.nixos;
         };
+
+        # A VM test of den.aspects.attic.browser against atticd on PostgreSQL.
+        # It needs KVM; see documentation/binary-cache.md.
+        attic-browser = import ./_attic-browser-test.nix {
+          inherit pkgs;
+          atticBrowser = config.den.aspects.attic.browser.nixos;
+        };
       }
     );
 
