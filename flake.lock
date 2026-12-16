@@ -113,7 +113,7 @@
       },
       "original": {
         "owner": "DeterminateSystems",
-        "ref": "main",
+        "ref": "v3.25.0",
         "repo": "determinate",
         "type": "github"
       }
@@ -233,6 +233,7 @@
       },
       "original": {
         "owner": "denful",
+        "ref": "v0.8.0",
         "repo": "flake-file",
         "type": "github"
       }
@@ -411,6 +412,7 @@
       },
       "original": {
         "owner": "denful",
+        "ref": "v0.3.0",
         "repo": "import-tree",
         "type": "github"
       }

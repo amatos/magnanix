@@ -31,7 +31,7 @@ in
 
     inputs = {
       # flake-file generates flake.nix, so it has to be an input of it
-      flake-file.url = "github:denful/flake-file";
+      flake-file.url = "github:denful/flake-file/v0.8.0";
       # Nixpkgs, straight from a channel branch (set in ./_versions.nix) so
       # the lock tracks Hydra-cached revisions without waiting on FlakeHub.
       nixpkgs.url = "github:NixOS/nixpkgs/${versions.nixpkgs}";
@@ -41,7 +41,7 @@ in
       # (0.1 = unstable, 0 = stable) and run `nix run .#write-flake`:
       #   nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
       # import-tree auto-loads every module under ./modules
-      import-tree.url = "github:denful/import-tree";
+      import-tree.url = "github:denful/import-tree/v0.3.0";
     };
 
     # Evaluate every module under ./modules. Hosts, users and features are all

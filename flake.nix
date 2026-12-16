@@ -30,7 +30,7 @@
       url = "github:denful/den/v0.20.0";
     };
     determinate = {
-      url = "github:DeterminateSystems/determinate/main";
+      url = "github:DeterminateSystems/determinate/v3.25.0";
       inputs = {
         nix.inputs.git-hooks-nix.inputs.nixpkgs.follows = "nixpkgs";
         nixpkgs.follows = "nixpkgs";
@@ -41,7 +41,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     flake-file = {
-      url = "github:denful/flake-file";
+      url = "github:denful/flake-file/v0.8.0";
     };
     helium = {
       url = "github:AlvaroParker/helium-nix";
@@ -56,7 +56,7 @@
       inputs.nixpkgs.follows = "nixpkgs-stable";
     };
     import-tree = {
-      url = "github:denful/import-tree";
+      url = "github:denful/import-tree/v0.3.0";
     };
     lazyvim-nix = {
       url = "github:pfassina/lazyvim-nix";
