@@ -1,15 +1,20 @@
-# Aspects:   den.aspects.attic.client (included by base, so every host)
-#            den.aspects.attic.server (opt-in)
-#            den.aspects.attic.push   (opt-in)
-# Platforms: client: nixos, darwin, home-manager
-#            server: nixos
-#            push:   nixos, darwin
+# Aspects:   den.aspects.attic.client  (included by base, so every host)
+#            den.aspects.attic.server  (opt-in)
+#            den.aspects.attic.browser (included by server)
+#            den.aspects.attic.push    (opt-in)
+# Platforms: client:  nixos, darwin, home-manager
+#            server:  nixos
+#            browser: nixos
+#            push:    nixos, darwin
 # Purpose:   This flake's Attic binary caches (`magnanix`), one on each home
 #            server (modules/den/_home-servers.nix): muninn's, then huginn's.
 #            Each is reached as <server>.home.matos.cc on the LAN or
 #            <server>.ts.matos.cc over Tailscale.
 #            - client: adds the caches as substituters and installs `attic`.
 #            - server: runs atticd on port 8080.
+#            - browser: a read-only web page on port 8081 with every
+#                      server's cache statistics and a cache's contents
+#                      (./attic-browser/attic-browser.py).
 #            - push:   runs one `attic watch-store` per server as root, pushing
 #                      every new store path the host builds or downloads to
 #                      every cache, and links its client config to
@@ -30,10 +35,15 @@
 #   else still switches.
 # - Creating the cache and tokens is done by hand: see
 #   documentation/binary-cache.md.
+{ den, ... }:
 let
   vars = import ../den/_variables.nix;
   servers = import ../den/_home-servers.nix;
   port = 8080;
+
+  # attic-browser's port, and its user and PostgreSQL role (peer auth).
+  browserPort = 8081;
+  browserUser = "attic-browser";
 
   # The cache (`attic cache create magnanix`) on every server.
   cacheName = "magnanix";
@@ -181,6 +191,8 @@ in
     # Attic binary cache server (NixOS). Serves the flake's build outputs, unfree
     # ones included, to the machines on the LAN and the tailnet.
     server = {
+      includes = [ den.aspects.attic.browser ];
+
       nixos =
         { config, ... }:
         {
@@ -240,6 +252,87 @@ in
           systemd.services.atticd.serviceConfig.TimeoutStopSec = "10s";
 
           networking.firewall.allowedTCPPorts = [ port ];
+        };
+    };
+
+    # A read-only web page about the server's Attic cache: every server's
+    # statistics (objects, NAR size, disk used) and one cache's store paths.
+    # Attic has no API that lists a cache, so it reads atticd's database as its
+    # own role, which may SELECT only what the page shows: never
+    # `cache.keypair`, the cache's signing key. Open on the same networks as
+    # the cache itself, which is public.
+    browser = {
+      nixos =
+        {
+          config,
+          lib,
+          pkgs,
+          ...
+        }:
+        let
+          python = pkgs.python3.withPackages (ps: [ ps.psycopg ]);
+
+          # Every server's names: the page reaches the others' stats under the
+          # same kind of name (LAN or Tailscale) it was opened with.
+          serversJson = pkgs.writeText "attic-browser-servers.json" (
+            builtins.toJSON (
+              map (s: {
+                inherit (s) name lanHost tailscaleHost;
+              }) servers
+            )
+          );
+
+          # atticd creates its tables when it first starts, so until then this
+          # fails and the service retries.
+          grants = pkgs.writeText "attic-browser-grants.sql" ''
+            GRANT SELECT (id, name, is_public, store_dir, priority, retention_period, created_at, deleted_at)
+              ON cache TO "${browserUser}";
+            GRANT SELECT ON nar, object, chunk, chunkref TO "${browserUser}";
+          '';
+        in
+        {
+          services.postgresql.ensureUsers = [ { name = browserUser; } ];
+
+          systemd.services.attic-browser = {
+            description = "Read-only web page about the Attic cache";
+            wantedBy = [ "multi-user.target" ];
+            wants = [ "postgresql.target" ];
+            after = [
+              "postgresql.target"
+              "atticd.service"
+            ];
+            # Keep retrying while atticd hasn't created its tables yet.
+            startLimitIntervalSec = 0;
+            serviceConfig = {
+              # `+`: as root, to run psql as postgres, the superuser, which can
+              # grant on atticd's tables.
+              ExecStartPre = "+${lib.getExe' pkgs.util-linux "runuser"} -u postgres -- ${lib.getExe' config.services.postgresql.package "psql"} -v ON_ERROR_STOP=1 -d atticd -f ${grants}";
+              ExecStart = lib.concatStringsSep " " [
+                python.interpreter
+                "-I"
+                "${./attic-browser/attic-browser.py}"
+                "--name ${config.networking.hostName}"
+                "--servers ${serversJson}"
+                "--listen [::]:${toString browserPort}"
+              ];
+              DynamicUser = true;
+              User = browserUser;
+              Restart = "on-failure";
+              RestartSec = "10s";
+
+              ProtectSystem = "strict";
+              ProtectHome = true;
+              PrivateDevices = true;
+              NoNewPrivileges = true;
+              RestrictAddressFamilies = [
+                "AF_UNIX"
+                "AF_INET"
+                "AF_INET6"
+              ];
+            };
+          };
+
+          networking.firewall.allowedTCPPorts = [ browserPort ];
         };
     };
 

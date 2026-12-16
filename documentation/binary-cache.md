@@ -133,6 +133,38 @@ both end up in `/etc/nix/nix.custom.conf`.
 Pulling needs no token because the cache is public. Pushing by hand (`attic push magnanix <path>`) needs
 `attic login` with a push token on that machine.
 
+## Browsing the cache
+
+Each server also runs `attic-browser` (`den.aspects.attic.browser`, which the server aspect includes), a read-only
+web page on port 8081: <http://muninn.home.matos.cc:8081/> or <http://huginn.home.matos.cc:8081/>, or their
+`.ts.matos.cc` names over Tailscale. It shows:
+
+- **Every server's statistics:** for each cache, its object count, their total NAR size and the last push; for the
+  server's storage, the NARs and chunks it holds, their uncompressed size, the bytes on disk, and how much
+  deduplication and compression saves. The page fetches each other server's numbers under the same kind of name it
+  was opened with, so a server that's down shows as unreachable while the rest still load.
+- **A cache's contents:** its store paths, 100 to a page, filtered by a substring and sorted by push time, last
+  access, NAR size or name. Each row has the path's NAR size, its compressed size, when it was pushed and last
+  downloaded, and the token subject that pushed it (the host's name for a push token).
+
+Attic has no API that lists a cache, so the page (`modules/packages/attic-browser/attic-browser.py`, standard
+library plus psycopg) reads atticd's PostgreSQL database. It connects over the Unix socket as its own role,
+`attic-browser`, which may only `SELECT` the columns it shows: never `cache.keypair`, the cache's signing key. The
+service grants those as root before it starts. On a new server the grant fails until atticd has created its tables,
+and the service retries every 10 s. The page and its JSON API (`/api/stats`, `/api/paths`) have no login. They're
+open on the same networks as the cache, which is public anyway, and the API answers any origin so the page can
+reach the other server.
+
+On disk is the sum of the chunk files atticd stores; the free space is that of the filesystem holding `/var/lib`.
+A path's compressed size is that of its chunks, which other paths can share, so those don't add up to the total.
+
+The `attic-browser` flake check (Linux, needs KVM) runs it in a VM against atticd on PostgreSQL, pushes a path, and
+checks the API, the page and that the role can't read the signing key:
+
+```sh
+nix build --no-link --print-build-logs .#checks.x86_64-linux.attic-browser
+```
+
 ## Pushing to the cache
 
 `den.aspects.attic.push` (in `attic.nix`) runs `attic watch-store` as root on magnus, muninn, huginn and fortuna,
