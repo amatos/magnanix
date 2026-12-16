@@ -54,11 +54,11 @@ a change. Tokens keep working: atticd checks them with the key in `atticd_env`, 
 Do muninn first. Do huginn once muninn works, so one cache still has its contents while the other refills. Pick
 a time when no CI run is going. On the server:
 
-1. Stop atticd. Move the old storage aside, so the new database starts with an empty store and the old files can
-   go later in one step:
+1. Stop atticd and the server's own watcher. Move the old storage aside, so the new database starts with an empty
+   store and the old files can go later in one step:
 
    ```sh
-   sudo systemctl stop atticd
+   sudo systemctl stop atticd attic-watch-store-<server>
    sudo mv /var/lib/atticd/storage /var/lib/atticd/storage.sqlite
    ```
 
@@ -69,8 +69,17 @@ a time when no CI run is going. On the server:
      'select name, is_public, priority, retention_period from cache'
    ```
 
-3. Switch the server. That starts PostgreSQL, creates the `atticd` database and user, and starts atticd, which
-   creates its tables. Check both units: `systemctl status postgresql atticd`.
+3. Switch the server. That starts PostgreSQL and creates the `atticd` database and user. The switch doesn't start
+   atticd, because you stopped it, so start it yourself. On first start it creates its tables:
+
+   ```sh
+   sudo systemctl start atticd
+   systemctl status postgresql atticd
+   ```
+
+   Keep the watcher stopped. If it runs while atticd is down or has no cache yet, it fails, keeps restarting, and the
+   switch reports it as a failed unit. Then the switch exits with status 4 and doesn't add the new generation to the
+   boot menu.
 
 4. Create the cache again with the admin token (`attic login` as in the setup above, if this machine isn't logged
    in). Set the settings from step 2 with `attic cache configure` if they differ from the defaults:
@@ -94,7 +103,8 @@ a time when no CI run is going. On the server:
 
 6. Check that `attic cache info magnanix` prints the server's `atticPublicKey` from
    `modules/den/_home-servers.nix`. Then push a path by hand (see
-   [Pushing to the cache](#pushing-to-the-cache)) and watch `journalctl -u atticd -f` for errors.
+   [Pushing to the cache](#pushing-to-the-cache)) and watch `journalctl -u atticd -f` for errors. Then start the
+   watcher again: `sudo systemctl start attic-watch-store-<server>`.
 
 To go back, revert the switch, stop atticd, and move `storage.sqlite` back to `storage`. The old `server.db` is
 never changed. Once the server has run on PostgreSQL for a while, free the space:
