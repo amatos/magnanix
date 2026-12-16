@@ -10,6 +10,7 @@ On macOS only Steam does anything; the rest is NixOS-only.
 | `den.aspects.gaming.lutris`    | `gaming/lutris.nix`    | nixos         | Lutris, a game manager with install scripts for games outside Steam          |
 | `den.aspects.gaming.mangohud`  | `gaming/mangohud.nix`  | nixos         | MangoHud, the FPS and load overlay                                           |
 | `den.aspects.gaming.winewow64` | `gaming/winewow64.nix` | nixos         | Wine in WoW64 mode (`wineWow64Packages.stableFull`), for games outside Steam |
+| `den.aspects.gaming.wowup`     | `gaming/wowup.nix`     | nixos         | WowUp (CurseForge edition), the World of Warcraft addon manager. Unfree      |
 
 A host that wants only part of it can include the sub-aspects on their own.
 
@@ -57,3 +58,12 @@ downloads (under `~/.local/share/lutris/runners`) work without changes.
    Steam's launch options). Games started from the launcher inherit them.
 
 Blizzard doesn't support Linux officially, but tolerates Wine and Proton.
+
+## WowUp
+
+WowUp manages World of Warcraft addons. nixpkgs only has the CurseForge edition (`wowup-cf`, unfree), which gets
+addons from CurseForge as well as WowUp's other sources. It's a native Linux app, so it runs outside Wine.
+
+On first start, add the game's folder: the `World of Warcraft` folder inside the Battle.net prefix Lutris created,
+under `drive_c/Program Files (x86)/`. WowUp finds the installed flavors (`_retail_`, `_classic_` and so on) inside
+it.
