@@ -14,6 +14,9 @@
 # - SSH: sets IdentityAgent to 1Password's agent socket and includes
 #   ~/.ssh/1Password/config. This only takes effect for users who enable
 #   programs.ssh themselves; enable the agent in 1Password > Settings > Developer.
+# - NixOS: SSH logins with a forwarded agent use that agent instead, so
+#   unattended deploys (update-all-magnanix) work while the local 1Password is
+#   locked. Desktop sessions and SSH logins without forwarding still use 1Password.
 { den, ... }: {
   den.aspects._1password = {
     includes = [
@@ -42,7 +45,12 @@
     ];
 
     homeManager =
-      { config, pkgs, ... }:
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
       let
         home = config.home.homeDirectory;
 
@@ -79,7 +87,20 @@
           # bookmarks file; ssh skips it while it doesn't exist.
           ssh = {
             includes = [ "${home}/.ssh/1Password/config" ];
-            settings."*".IdentityAgent = agentSocket;
+            settings = {
+              "*".IdentityAgent = agentSocket;
+            }
+            # NixOS: in an SSH login that carries a forwarded agent (update-all-magnanix
+            # from magnus), use that agent. The local 1Password stays locked when
+            # nobody is logged into the desktop, so `git pull` in deploy-magnanix
+            # would fail. ssh takes the first IdentityAgent it sees, so this block
+            # must come before "*".
+            // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+              forwarded-agent = lib.hm.dag.entryBefore [ "*" ] {
+                header = ''Match exec "test -n \"$SSH_CONNECTION\" -a -S \"$SSH_AUTH_SOCK\""'';
+                IdentityAgent = "SSH_AUTH_SOCK";
+              };
+            };
           };
         };
       };
