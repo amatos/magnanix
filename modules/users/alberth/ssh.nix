@@ -8,6 +8,8 @@
 # Notes:
 # - The 1Password SSH agent (IdentityAgent) is added by den.aspects._1password,
 #   so it's only set on hosts that run 1Password.
+# - GitHub's host keys are pinned system-wide (programs.ssh.knownHosts), so a
+#   non-interactive `git pull` (deploy-magnanix) never has to ask to trust them.
 # - Agent forwarding is limited to the hosts in `ownHosts` (short, LAN and
 #   Tailscale names), so `git push` works from them while other servers never
 #   get to use the agent's keys. unifi is left out on purpose.
@@ -32,6 +34,23 @@ let
 in
 {
   den.aspects.alberth.ssh = {
+    # GitHub's host keys, as published at https://api.github.com/meta
+    # (`ssh_keys`), in the system-wide known_hosts. alberth's git reaches GitHub
+    # over SSH only, and deploy-magnanix runs `git pull` in a non-interactive
+    # `ssh <host> deploy-magnanix`, where ssh can't ask to trust an unknown key
+    # and fails with "Host key verification failed".
+    os.programs.ssh.knownHosts =
+      builtins.mapAttrs
+        (_: publicKey: {
+          hostNames = [ "github.com" ];
+          inherit publicKey;
+        })
+        {
+          github-ed25519 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
+          github-ecdsa = "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=";
+          github-rsa = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=";
+        };
+
     # The 1Password agent (IdentityAgent) comes from den.aspects._1password, so it
     # is only set on hosts that run 1Password.
     homeManager = {

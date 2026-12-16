@@ -32,6 +32,14 @@ unifi included, never get the agent. To forward to another host, add it to `ownH
 reaches GitHub over SSH only (see [git.md](git.md#github-over-ssh-only-alberth)), so on these hosts every GitHub
 fetch, not just `git push`, needs the forwarded agent.
 
+## GitHub's host keys
+
+The same aspect puts GitHub's host keys in the system-wide known_hosts (`/etc/ssh/ssh_known_hosts`) on every host.
+They are the keys GitHub publishes at <https://api.github.com/meta> (`ssh_keys`). Without them, the first `git pull`
+on a host has to ask you to trust github.com's key. `update-all-magnanix` runs `deploy-magnanix` over a
+non-interactive SSH session, where ssh can't ask, so it failed with "Host key verification failed". If GitHub ever
+rotates its keys, update them in `ssh.nix` from that URL (`gh api meta --jq '.ssh_keys[]'`).
+
 ## 1Password SSH agent
 
 On hosts that include `den.aspects._1password` (`modules/packages/1password/1password.nix`), a `Host *` block
