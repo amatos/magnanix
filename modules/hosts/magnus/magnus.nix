@@ -142,6 +142,7 @@ in
       den.aspects.macos.automounterHelper
       den.aspects.macos.betterDisplay
       den.aspects.macos.betterZip
+      den.aspects.macos.marsEdit
     ];
   };
 }
