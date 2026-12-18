@@ -115,6 +115,17 @@ What's Your Sign? works through a Finder extension: after the first switch, open
 extension on in System Settings > General > Login Items & Extensions if Finder's context menu doesn't show
 "Signing Info".
 
+## Black Ink
+
+`den.aspects.macos.blackInk` (`modules/packages/black-ink.nix`), included by `alberth.macDesktop`, installs
+[Black Ink 2](https://redsweater.com/blackink/) by Red Sweater. Black Ink downloads, solves and prints crossword
+puzzles. It's the `black-ink` Homebrew cask, in `/Applications`. The cask is `auto_updates`, so the app updates itself
+and `brew upgrade` leaves it alone. Enter the licence in the app after the first switch.
+
+> [!NOTE]
+> Removing the aspect zaps the cask (`onActivation.cleanup = "zap"`). That moves Black Ink's sandbox container,
+> `~/Library/Containers/com.red-sweater.blackink2`, to the Trash.
+
 ## Default Folder X
 
 `den.aspects.macos.defaultFolderX` (`modules/packages/default-folder-x.nix`), included by `alberth.macDesktop`,
@@ -174,6 +185,20 @@ groups. Little Snitch is paid; enter the licence in the app.
 > Removing the aspect zaps the cask (`onActivation.cleanup = "zap"`), which moves Little Snitch's rules, settings
 > and logs (in `/Library/Little Snitch`, `~/Library/Application Support/Little Snitch` and its preferences) to the
 > Trash. Export the rules first if you want to keep them.
+
+## MarsEdit
+
+`den.aspects.macos.marsEdit` (`modules/packages/marsedit.nix`), included by `alberth.macDesktop`, installs
+[MarsEdit](https://redsweater.com/marsedit/) by Red Sweater. MarsEdit writes, previews and publishes blog posts to
+WordPress and other blogging services. It's the `marsedit` Homebrew cask, in `/Applications`. The cask is
+`auto_updates`, so the app updates itself and `brew upgrade` leaves it alone. MarsEdit is paid after a free trial;
+enter the licence in the app.
+
+> [!NOTE]
+> Removing the aspect zaps the cask (`onActivation.cleanup = "zap"`). That moves MarsEdit's sandbox containers and
+> caches to the Trash. The zap also matches paths that other Red Sweater apps share:
+> `~/Library/Application Scripts/com.red-sweater.*` and `~/Library/Group Containers/493CVA9A35.com.red-sweater`. If
+> Black Ink stays installed, it loses whatever it keeps there.
 
 ## Adobe Creative Cloud
 

@@ -15,11 +15,13 @@
     includes = [
       den.aspects.alberth.macos.dock
       den.aspects.macos.appInspection
+      den.aspects.macos.blackInk
       den.aspects.macos.defaultFolderX
       den.aspects.macos.hazel
       den.aspects.macos.lingonPro
       den.aspects.macos.littleSnitch
       den.aspects.macos.macMouseFix
+      den.aspects.macos.marsEdit
       den.aspects.macos.mas
       den.aspects.macos.setapp
       den.aspects.macos.skim
