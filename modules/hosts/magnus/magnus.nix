@@ -143,6 +143,7 @@ in
       den.aspects.macos.betterDisplay
       den.aspects.macos.betterZip
       den.aspects.macos.marsEdit
+      den.aspects.macos.blackInk
     ];
   };
 }
