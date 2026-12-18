@@ -273,6 +273,17 @@ in the app after the first switch.
 > Removing the aspect zaps the cask (`onActivation.cleanup = "zap"`), which moves BetterZip's preferences, caches
 > and its Finder and Quick Look extensions' containers to the Trash.
 
+## Black Ink
+
+`den.aspects.macos.blackInk` (`modules/packages/black-ink.nix`), included for alberth on magnus, installs
+[Black Ink 2](https://redsweater.com/blackink/) by Red Sweater. Black Ink downloads, solves and prints crossword
+puzzles. It's the `black-ink` Homebrew cask, in `/Applications`. The cask is `auto_updates`, so the app updates itself
+and `brew upgrade` leaves it alone. Enter the licence in the app after the first switch.
+
+> [!NOTE]
+> Removing the aspect zaps the cask (`onActivation.cleanup = "zap"`). That moves Black Ink's sandbox container,
+> `~/Library/Containers/com.red-sweater.blackink2`, to the Trash.
+
 ## Discord
 
 `den.aspects.macos.discord` (`modules/packages/discord.nix`), included by magnus, installs Discord's native macOS
