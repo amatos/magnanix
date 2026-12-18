@@ -1,7 +1,7 @@
 # User:      alberth (den.aspects.alberth.dev)
 # Platforms: home-manager (and whatever the language aspects add)
 # Purpose:   alberth's development tool set: the language toolchains, the
-#            GitHub CLI and Jujutsu (jj).
+#            GitHub CLI with alberth's GitHub credentials, and Jujutsu (jj).
 #
 # Notes:
 # - Opt-in per host: included from den.aspects.<host>.provides.alberth, so
@@ -12,6 +12,7 @@
 {
   den.aspects.alberth.dev = {
     includes = [
+      den.aspects.alberth.github
       den.aspects.c
       den.aspects.elixir
       den.aspects.github
