@@ -10,6 +10,9 @@ wires it in, in `modules/packages/ai.nix`:
   `github:zed-industries/delta-nix`, which ai-config installs as `zed-delta` (its `delta` would clash with git's
   delta pager).
 
+magnus and fortuna include both aspects. `alberth` gets them through `den.batteries.host-aspects`. On fortuna, only
+the Home Manager parts apply. The casks are macOS-only. The host templates include only `den.aspects.delta`.
+
 ## Changing the config
 
 The agents, slash commands and global rules are plain Markdown in ai-config's `content/` directory. The module's options
