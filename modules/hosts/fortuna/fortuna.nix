@@ -51,6 +51,7 @@ in
         den.aspects.audio
         den.aspects.bluetooth
         den.aspects.certbot
+        den.aspects.claude
         den.aspects.delta
         den.aspects.disko
         den.aspects.elgato
