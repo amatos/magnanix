@@ -79,11 +79,49 @@ with `meta.gpgKey`; include it next to `git.signing`. On hosts with Kaleidoscope
 
 `den.aspects.github` (`modules/packages/github.nix`, included by `alberth.dev`) installs `gh`. It clones and checks
 out over SSH (`git_protocol: ssh`), pages through delta like git does, and adds `gh co` for `gh pr checkout`. The
-editor is left unset, so gh uses `$VISUAL` (Zed) or `$EDITOR`. Log in once with `gh auth login`.
+editor is left unset, so gh uses `$VISUAL` (Zed) or `$EDITOR`. Other users log in once with `gh auth login`.
 
 For alberth, gh's git credential helper is off (see [GitHub over SSH only](#github-over-ssh-only-alberth)). If
 gh asks "Authenticate Git with your GitHub credentials?", answer no: `gh auth setup-git` would write the helper
 back into `~/.gitconfig`, outside Nix.
+
+### GitHub credentials (alberth)
+
+`den.aspects.alberth.github` (`modules/users/alberth/github.nix`, included by `alberth.dev`) deploys two secrets
+from `users/alberth.yaml` in `amatos/secrets`:
+
+- `github_token`, a classic personal access token (PAT). It's exported as `GH_TOKEN` in every login shell.
+  gh reads `GH_TOKEN` before its own config, so `gh auth login` isn't needed. gh refuses to run `gh auth login`
+  while `GH_TOKEN` is set.
+- `github_ssh_key`, an RSA 4096 private key. It's the `IdentityFile` for `github.com` in `~/.ssh/config`, so git
+  works without an agent. When an agent is available, ssh offers the agent's keys first.
+
+Each host needs alberth's age key and a place in the `users/alberth.yaml` rule (see [secrets.md](secrets.md)).
+A host that declares the secrets fails to build until both keys are in the file.
+
+To create them, in the `~/Developer/secrets` clone on `main`, inside `nix develop`, with a YubiKey plugged in:
+
+1. Create the token at <https://github.com/settings/tokens/new> (Tokens (classic)). Give it the scopes gh asks
+   for (`repo`, `read:org`, `gist`, `workflow`) and an expiry date. Copy it.
+2. Run `sops users/alberth.yaml`. Replace the sample content with `github_token: <the token>` and save.
+3. Make the key in a temporary directory, store it and delete the plain copy:
+
+   ```sh
+   tmp=$(mktemp -d)
+   ssh-keygen -t rsa -b 4096 -N "" -C "alberth github" -f "$tmp/id_github"
+   sops set users/alberth.yaml '["github_ssh_key"]' "$(jq -Rs . < "$tmp/id_github")"
+   cat "$tmp/id_github.pub"
+   rm -rf "$tmp"
+   ```
+
+4. Add the printed public key at <https://github.com/settings/ssh/new> as an authentication key.
+5. Commit and push `amatos/secrets`, then run `nix flake update secrets` in magnanix and deploy.
+
+Check with `gh auth status` (it names `GH_TOKEN`) and
+`ssh -o IdentityAgent=none -T git@github.com`, which uses only the key file.
+
+To rotate either one, change it with `sops users/alberth.yaml`, then push, update and deploy. Delete the old
+token or key on GitHub. A new token reaches `GH_TOKEN` at the next login.
 
 ## Tower
 
