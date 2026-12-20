@@ -38,3 +38,5 @@ nixos-anywhere first, then follow these steps and switch it to the new host remo
    `modules/users/alberth/configs/starship.nix` and [Shells](shells.md)).
 6. For secrets, add the user's per-machine age key to `.sops.yaml` in `amatos/secrets` as `<username>_<host>`,
    with a rule for `users/<username>.yaml`, and create the user's secrets there (see [Secrets](secrets.md)).
+7. If the user uses a YubiKey (gpg, ykman, age-plugin-yubikey) on NixOS, add `"pcsc"` to their
+   `users.users.<username>.extraGroups` (see [YubiKey](yubikey.md)).

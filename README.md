@@ -78,6 +78,7 @@ deploy-magnanix                             # pull main in ~/Developer/magnanix 
 | [Mail](documentation/mail.md) | outgoing mail through the SMTP relay, the `mail` command for scripts, and the relay itself |
 | [NTP](documentation/ntp.md) | network time from muninn's NTP server on the LAN and tailnet, and the server itself |
 | [Rex server](documentation/rex-server.md) | the per-user Rex server on Linux hosts, from Rex's upstream flake |
+| [YubiKey](documentation/yubikey.md) | pcscd, the `pcsc` group every YubiKey user needs on NixOS, and why it isn't open to all users |
 | [Thunderbird](documentation/thunderbird.md) | alberth's Fastmail mail, calendars and contacts, YubiKey OpenPGP, maildir, add-ons |
 | [TLS certificates](documentation/tls-certificates.md) | Let's Encrypt through certbot and LuaDNS |
 | [tenabrae](documentation/tenabrae.md) | the Pi-hole on a Raspberry Pi Zero 2 W: SD image install, deploying, secrets |
