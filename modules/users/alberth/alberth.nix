@@ -193,6 +193,7 @@ in
           extraGroups = [
             "dialout" # Or else: Permission denied: ‘/dev/ttyUSB0’
             "input"
+            "pcsc" # YubiKey from outside the desktop session (cli.yubikey)
             "tty"
           ];
 
