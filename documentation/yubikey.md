@@ -4,6 +4,23 @@
 NixOS, runs pcscd, the smartcard daemon. gpg's scdaemon (`disable-ccid`, `pcsc-shared`; see `modules/packages/gpg.nix`),
 OpenSC, ykman and age-plugin-yubikey all reach the key through pcscd.
 
+## PIN prompts
+
+On Linux desktops (hosts that include `alberth.linuxDesktop`), Home Manager's `services.gpg-agent` runs gpg-agent with
+`pinentry-auto`, a wrapper in `modules/users/alberth/linux-desktop.nix`:
+
+- gpg run in the desktop session (a terminal, git signing, Thunderbird) gets `pinentry-egui`, a Wayland dialog.
+- gpg run over SSH gets `pinentry-curses` in the SSH terminal.
+
+gpg-agent takes only one `pinentry-program`, and pinentry-egui has no terminal fallback, hence the wrapper. It works
+because each `gpg` call sends the agent its own `WAYLAND_DISPLAY`, and an unset one isn't sent, so the choice follows
+the `gpg` that asked, not the agent's login. Caveats:
+
+- curses needs `GPG_TTY`, which Home Manager exports in bash, zsh and fish but not Nushell.
+- If egui fails at the desktop, the request fails; it isn't retried with curses.
+
+Headless hosts don't manage gpg-agent.
+
 ## The `pcsc` group
 
 On NixOS, **a user must be in the `pcsc` group to use a YubiKey reliably.** Add it to the user's
