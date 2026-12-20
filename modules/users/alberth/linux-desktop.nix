@@ -21,6 +21,7 @@
       den.aspects.browsers.linux.helium
       den.aspects.espanso
       den.aspects.ghostty
+      den.aspects.libreoffice
       den.aspects.obsidian
       den.aspects.whatsapp
       den.aspects.zed

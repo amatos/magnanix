@@ -340,6 +340,18 @@ alone).
 > `~/Library/Application Support/Harbor` and Harbor's preferences to the Trash. Files it has already downloaded are
 > kept.
 
+## LibreOffice
+
+`den.aspects.libreoffice` (`modules/packages/libreoffice.nix`), included by `alberth.macDesktop` and
+`alberth.linuxDesktop`, installs [LibreOffice](https://www.libreoffice.org), the office suite. On macOS it's the
+`libreoffice` Homebrew cask, in `/Applications`; the cask isn't `auto_updates`, so `brew upgrade` on each switch keeps
+it current. On NixOS it's nixpkgs' `libreoffice`. nixpkgs' source build is Linux-only, and its macOS package,
+`libreoffice-bin`, repackages the official app and trails upstream releases.
+
+> [!WARNING]
+> Removing the aspect zaps the cask (`onActivation.cleanup = "zap"`), which moves LibreOffice's user profile
+> (`~/Library/Application Support/LibreOffice`) and preferences to the Trash. Documents are kept.
+
 ## Obsidian
 
 `den.aspects.obsidian` (`modules/packages/obsidian.nix`), included by `alberth.macDesktop` and `alberth.linuxDesktop`,
