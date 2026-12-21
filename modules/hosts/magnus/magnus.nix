@@ -51,6 +51,7 @@ in
         den.aspects.fonts
         den.aspects.game-streaming
         den.aspects.gaming
+        den.aspects.gaming.worldOfWarcraft
         den.aspects.ghostty
         den.aspects.macos._1password
         den.aspects.macos.acorn

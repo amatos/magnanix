@@ -10,9 +10,25 @@ On macOS only Steam does anything; the rest is NixOS-only.
 | `den.aspects.gaming.lutris`    | `gaming/lutris.nix`    | nixos         | Lutris, a game manager with install scripts for games outside Steam          |
 | `den.aspects.gaming.mangohud`  | `gaming/mangohud.nix`  | nixos         | MangoHud, the FPS and load overlay                                           |
 | `den.aspects.gaming.winewow64` | `gaming/winewow64.nix` | nixos         | Wine in WoW64 mode (`wineWow64Packages.stableFull`), for games outside Steam |
-| `den.aspects.gaming.wowup`     | `gaming/wowup.nix`     | nixos         | WowUp (CurseForge edition), the World of Warcraft addon manager. Unfree      |
 
 A host that wants only part of it can include the sub-aspects on their own.
+
+## World of Warcraft
+
+`den.aspects.gaming.worldOfWarcraft` (`gaming/world-of-warcraft.nix`) gathers what the game needs. fortuna and
+magnus include it.
+
+| Aspect                               | File                           | Platforms     | What it does                                                                          |
+| ------------------------------------ | ------------------------------ | ------------- | ------------------------------------------------------------------------------------- |
+| `den.aspects.gaming.worldOfWarcraft` | `gaming/world-of-warcraft.nix` | darwin, nixos | Includes the aspects below; on NixOS, opens TCP 47811 and mDNS to the LAN             |
+| `den.aspects.gaming.lutris`          | `gaming/lutris.nix`            | nixos         | Lutris, for the Battle.net prefix (see [Battle.net](#battlenet-eg-world-of-warcraft)) |
+| `den.aspects.gaming.winewow64`       | `gaming/winewow64.nix`         | nixos         | Wine in WoW64 mode                                                                    |
+| `den.aspects.macos.battleNet`        | `battle-net.nix`               | darwin        | The Battle.net Homebrew cask                                                          |
+| `den.aspects.gaming.curseForge`      | `gaming/curseforge.nix`        | darwin        | The CurseForge Homebrew cask, Overwolf's addon manager                                |
+| `den.aspects.gaming.wowup`           | `gaming/wowup.nix`             | darwin, nixos | WowUp, the addon manager: `wowup-cf` (unfree) on NixOS, the cask on macOS             |
+
+The firewall rules allow `lanSubnet` (`modules/den/_variables.nix`) on TCP 47811 and UDP 5353, plus link-local IPv6
+on UDP 5353. They're NixOS-only: the macOS application firewall filters by app rather than by port.
 
 ## Steam on NixOS
 
@@ -62,7 +78,9 @@ Blizzard doesn't support Linux officially, but tolerates Wine and Proton.
 ## WowUp
 
 WowUp manages World of Warcraft addons. nixpkgs only has the CurseForge edition (`wowup-cf`, unfree), which gets
-addons from CurseForge as well as WowUp's other sources. It's a native Linux app, so it runs outside Wine.
+addons from CurseForge as well as WowUp's other sources. It's a native Linux app, so it runs outside Wine. nixpkgs
+builds it for x86_64-linux only, so macOS gets the standard edition from the `wowup` Homebrew cask, and CurseForge
+addons there come from the CurseForge app.
 
 On first start, add the game's folder: the `World of Warcraft` folder inside the Battle.net prefix Lutris created,
 under `drive_c/Program Files (x86)/`. WowUp finds the installed flavors (`_retail_`, `_classic_` and so on) inside

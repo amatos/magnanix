@@ -58,6 +58,7 @@ in
         den.aspects.fonts
         den.aspects.game-streaming
         den.aspects.gaming
+        den.aspects.gaming.worldOfWarcraft
         den.aspects.nix-access-tokens
         den.aspects.opendeck
         den.aspects.openssh
