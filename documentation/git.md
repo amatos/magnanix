@@ -60,8 +60,9 @@ isn't rewritten.
 It also turns off gh's git credential helper (`programs.gh.gitCredentialHelper`), so git has no HTTPS token for
 GitHub to fall back on. gh itself is unaffected: `gh pr`, `gh api` and the rest use gh's own token.
 
-Every fetch needs an SSH key, public repositories included. On Macs that is the 1Password agent, which may ask
-for approval. On other hosts it is your forwarded agent, which [ssh.md](ssh.md#agent-forwarding) limits to the
+Every fetch needs an SSH key, public repositories included. On hosts with `alberth.github` that is the
+`github_ssh_key` file (see [GitHub credentials](#github-credentials-alberth)). Elsewhere, on Macs it is the 1Password agent, which may ask for
+approval, and on other hosts it is your forwarded agent, which [ssh.md](ssh.md#agent-forwarding) limits to the
 hosts in `ownHosts`, so a fetch outside your SSH session (a timer, another user) fails. Anything else that runs
 git as alberth follows the rewrite too, such as `brew update` for third-party taps and cargo git dependencies.
 Nix's `github:` flake inputs are fetched as tarballs through GitHub's API, not with git, so they're unaffected.
@@ -93,8 +94,10 @@ from `users/alberth.yaml` in `amatos/secrets`:
 - `github_token`, a classic personal access token (PAT). It's exported as `GH_TOKEN` in every login shell.
   gh reads `GH_TOKEN` before its own config, so `gh auth login` isn't needed. gh refuses to run `gh auth login`
   while `GH_TOKEN` is set.
-- `github_ssh_key`, an RSA 4096 private key. It's the `IdentityFile` for `github.com` in `~/.ssh/config`, so git
-  works without an agent. When an agent is available, ssh offers the agent's keys first.
+- `github_ssh_key`, an RSA 4096 private key. While it's readable, `~/.ssh/config` turns the agent off for
+  `github.com` (`IdentityAgent none`) and uses only this file, so git never asks 1Password. ssh offers an agent's
+  keys before any key file, so turning the agent off is the only way to try the file first. If the secret isn't
+  decrypted, ssh falls back to the agent.
 
 Each host needs alberth's age key and a place in the `users/alberth.yaml` rule (see [secrets.md](secrets.md)).
 A host that declares the secrets fails to build until both keys are in the file.
@@ -117,8 +120,8 @@ To create them, in the `~/Developer/secrets` clone on `main`, inside `nix develo
 4. Add the printed public key at <https://github.com/settings/ssh/new> as an authentication key.
 5. Commit and push `amatos/secrets`, then run `nix flake update secrets` in magnanix and deploy.
 
-Check with `gh auth status` (it names `GH_TOKEN`) and
-`ssh -o IdentityAgent=none -T git@github.com`, which uses only the key file.
+Check with `gh auth status` (it names `GH_TOKEN`) and `ssh -vT git@github.com`, whose `Offering public key`
+line should name the `github_ssh_key` file.
 
 To rotate either one, change it with `sops users/alberth.yaml`, then push, update and deploy. Delete the old
 token or key on GitHub. A new token reaches `GH_TOKEN` at the next login.

@@ -16,14 +16,27 @@
 #   effect in the next login shell.
 # - gh reads GH_TOKEN before its own config, so `gh auth login` isn't needed
 #   and refuses to run while it's set.
-# - The key is added to github.com's entry in ~/.ssh/config. Where an agent is
-#   available (1Password, or one forwarded over SSH), ssh offers its keys first
-#   and uses the file when none of them is accepted.
+# - The key goes in a `Match host github.com` block that turns the agent off
+#   (IdentityAgent none), so ssh uses the file and never 1Password or a
+#   forwarded agent. ssh always offers an agent's keys before key files, so
+#   turning the agent off is the only way to put the file first.
+# - The block is an Include listed before 1Password's bookmarks file: ssh keeps
+#   the first IdentityAgent it reads, and Home Manager writes every Include
+#   above its Host blocks. Listing the file there also puts it ahead of the
+#   bookmarks' IdentityFile lines, which have no private key without the agent.
+# - It only matches while the key file is readable (`exec test -r`), so a host
+#   whose secret isn't decrypted falls back to the agent.
 {
   den.aspects.alberth.github.homeManager =
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       tokenPath = lib.escapeShellArg config.sops.secrets.github_token.path;
+      keyPath = config.sops.secrets.github_ssh_key.path;
     in
     {
       sops.secrets = {
@@ -37,6 +50,12 @@
         fi
       '';
 
-      programs.ssh.settings."github.com".IdentityFile = config.sops.secrets.github_ssh_key.path;
+      programs.ssh.includes = lib.mkBefore [
+        "${pkgs.writeText "ssh-github-local-key" ''
+          Match host github.com exec "test -r ${lib.escapeShellArg keyPath}"
+            IdentityAgent none
+            IdentityFile "${keyPath}"
+        ''}"
+      ];
     };
 }
