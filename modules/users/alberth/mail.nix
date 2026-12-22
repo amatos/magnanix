@@ -158,6 +158,9 @@ in
           profiles.default.settings = {
             # New accounts (including ones added by hand) default to maildir too.
             "mail.serverDefaultStoreContractID" = maildirStore;
+
+            # No pop-up alert when new mail arrives.
+            "mail.biff.show_alert" = false;
           }
           // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
             # Message text, read and composed. The sans-serif fallback is for
