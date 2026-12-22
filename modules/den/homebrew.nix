@@ -22,17 +22,17 @@
           darwin = {
             homebrew = {
               enable = true;
-              # Also upgrade casks that update themselves (auto_updates) or have no version
-              # (version :latest), which brew otherwise skips or only partly checks. brew
-              # compares its own record of the installed version, not the app, so an app
-              # that has already updated itself is reinstalled once per new version.
-              greedyCasks = true;
+              # Leave casks that update themselves (auto_updates) or have no version
+              # (version :latest) to their own updaters. Upgrading them here can fail after
+              # brew has already removed the old app, which fails the switch and leaves the
+              # app missing. See also HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS below.
+              greedyCasks = false;
               onActivation = {
                 # Homebrew is fully declarative: on every switch, `brew bundle` uninstalls
                 # any formula or cask not declared here, together with its app data
                 # (`zap`), so removing a cask from the config removes it from the machine.
                 cleanup = "zap";
-                # Every switch upgrades outdated formulae and casks, including casks that
+                # Every switch upgrades outdated formulae and casks, except casks that
                 # update themselves (see greedyCasks above).
                 upgrade = true;
                 # autoUpdate stays off: brew re-executes itself after auto-updating, and
@@ -43,6 +43,9 @@
                 # switch compares against whatever list brew last downloaded. Third-party
                 # taps are not refreshed.
                 extraEnv.HOMEBREW_FORCE_API_AUTO_UPDATE = "1";
+                # Without this, brew still upgrades an auto_updates cask when the installed
+                # app is older than the cask, even though greedyCasks is off.
+                extraEnv.HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS = "1";
               };
             };
             nix-homebrew = {
