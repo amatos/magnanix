@@ -7,7 +7,7 @@
 # Notes:
 # - Only the Creative Cloud app is managed here. The Adobe apps it installs are
 #   managed by Creative Cloud, not this flake, and it updates itself
-#   (the cask is `auto_updates`, so `brew upgrade` leaves it alone).
+#   (the cask is `auto_updates`; each switch upgrades it too).
 # - The cask runs Adobe's installer silently with sudo, so the switch that
 #   installs it may ask for an admin password.
 # - Removing this aspect zaps the cask (homebrew onActivation.cleanup = "zap"),

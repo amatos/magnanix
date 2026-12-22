@@ -4,7 +4,7 @@
 #
 # Notes:
 # - The `discord` cask is `auto_updates`, so Discord updates itself and
-#   `brew upgrade` leaves it alone.
+#   each switch upgrades it too.
 {
   den.aspects.macos.discord = {
     darwin = {

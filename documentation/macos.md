@@ -46,7 +46,7 @@ Playing are shown; Display and the battery percentage are hidden.
 
 `softwareUpdate.nix` has macOS check for updates, download them in the background and install them, for both
 macOS itself and App Store apps (including those `mas` installed). Homebrew casks aren't covered; they update
-through `brew` or their own updaters. nix-darwin only has an option for `AutomaticallyInstallMacOSUpdates`, so
+[on each switch](#homebrew-updates) or through their own updaters. nix-darwin only has an option for `AutomaticallyInstallMacOSUpdates`, so
 the rest are set with `CustomSystemPreferences`, keyed by the domain's full path
 (`/Library/Preferences/com.apple.SoftwareUpdate`, `/Library/Preferences/com.apple.commerce`). Activation runs
 `defaults write` as root, so a bare domain name would write to root's own preferences and change nothing.
@@ -69,6 +69,19 @@ firewall off in System Settings on that host: once the aspect is gone, nix-darwi
 because every one of `socketfilterfw`'s setters turns the firewall back on.
 
 Adapted from [jpe-nix/nix-darwin](../README.md#credits).
+
+## Homebrew updates
+
+Every switch upgrades outdated formulae and casks (`modules/den/homebrew.nix`):
+
+- **All casks are checked.** `homebrew.greedyCasks` includes casks that update themselves (`auto_updates`) and casks
+  with no version (`version :latest`). Homebrew compares its own record of the installed version, not the app, so an
+  app that has already updated itself is reinstalled once per new version. Homebrew may quit a running app to do it.
+- **The version list is refreshed first.** `HOMEBREW_FORCE_API_AUTO_UPDATE` downloads Homebrew's current list of
+  formulae and casks. Homebrew's full auto-update stays off, because with nix-homebrew it makes every App Store app
+  fail ([nix-homebrew#189](https://github.com/zhaofengli/nix-homebrew/issues/189)).
+- **Third-party taps aren't refreshed.** Run `brew update` to pick up new versions from them, such as
+  [Harbor](#harbor)'s.
 
 ## Homebrew commands and PATH
 
@@ -120,7 +133,7 @@ extension on in System Settings > General > Login Items & Extensions if Finder's
 `den.aspects.macos.blackInk` (`modules/packages/black-ink.nix`), included by `alberth.macDesktop`, installs
 [Black Ink 2](https://redsweater.com/blackink/) by Red Sweater. Black Ink downloads, solves and prints crossword
 puzzles. It's the `black-ink` Homebrew cask, in `/Applications`. The cask is `auto_updates`, so the app updates itself
-and `brew upgrade` leaves it alone. Enter the licence in the app after the first switch.
+and each switch upgrades it too. Enter the licence in the app after the first switch.
 
 > [!NOTE]
 > Removing the aspect zaps the cask (`onActivation.cleanup = "zap"`). That moves Black Ink's sandbox container,
@@ -131,7 +144,7 @@ and `brew upgrade` leaves it alone. Enter the licence in the app after the first
 `den.aspects.macos.defaultFolderX` (`modules/packages/default-folder-x.nix`), included by `alberth.macDesktop`,
 installs St. Clair Software's Default Folder X, which adds recent and favourite folders, quick navigation and file
 info to every app's Open and Save dialogs. It isn't in nixpkgs, so it's the `default-folder-x` Homebrew cask, which
-updates itself (the cask is `auto_updates`, so `brew upgrade` leaves it alone).
+updates itself (the cask is `auto_updates`; each switch upgrades it too).
 
 Only the app comes from this repo. On first launch, grant it Accessibility access in System Settings > Privacy &
 Security when it asks, and turn on its Finder extensions if you want its toolbar buttons. Its favourites and
@@ -159,7 +172,7 @@ turned on, so rules arriving from another Mac start turned off. Hazel is paid; e
 `den.aspects.macos.lingonPro` (`modules/packages/lingon-pro.nix`), included by `alberth.macDesktop`, installs Peter
 Borg's Lingon Pro, a front end for launchd that starts apps and runs scripts or commands at login, on a schedule or
 when something changes. It isn't in nixpkgs, so it's the `lingon-pro` Homebrew cask, which needs macOS Sonoma or
-later and updates itself (the cask is `auto_updates`, so `brew upgrade` leaves it alone).
+later and updates itself (the cask is `auto_updates`; each switch upgrades it too).
 
 Only the app comes from this repo. The jobs you make with it are ordinary launchd plists that Lingon writes and
 loads itself, so they aren't declared here and aren't kept in step between Macs. A job that every Mac should have
@@ -175,7 +188,7 @@ belongs in the flake as a `launchd` agent instead. Lingon Pro is paid; enter the
 `den.aspects.macos.littleSnitch` (`modules/packages/little-snitch.nix`), included by `alberth.macDesktop`, installs
 Objective Development's Little Snitch, an application firewall that asks before an app makes an outgoing connection.
 It isn't in nixpkgs, so it's the `little-snitch` Homebrew cask, which needs macOS Sonoma or later and updates itself
-(the cask is `auto_updates`, so `brew upgrade` leaves it alone).
+(the cask is `auto_updates`; each switch upgrades it too).
 
 Only the app comes from this repo. On first launch, allow its network extension in System Settings when macOS asks.
 Rules are kept by Little Snitch itself; to move them to another Mac, export them from the app or subscribe to rule
@@ -191,7 +204,7 @@ groups. Little Snitch is paid; enter the licence in the app.
 `den.aspects.macos.marsEdit` (`modules/packages/marsedit.nix`), included by `alberth.macDesktop`, installs
 [MarsEdit](https://redsweater.com/marsedit/) by Red Sweater. MarsEdit writes, previews and publishes blog posts to
 WordPress and other blogging services. It's the `marsedit` Homebrew cask, in `/Applications`. The cask is
-`auto_updates`, so the app updates itself and `brew upgrade` leaves it alone. MarsEdit is paid after a free trial;
+`auto_updates`, so the app updates itself and each switch upgrades it too. MarsEdit is paid after a free trial;
 enter the licence in the app.
 
 > [!NOTE]
@@ -220,7 +233,7 @@ itself.
 AlDente, which caps the MacBook's charge level to extend battery life. It's the `aldente` Homebrew cask, in
 `/Applications`.
 
-AlDente updates itself (the cask is `auto_updates`, so `brew upgrade` leaves it alone).
+AlDente updates itself (the cask is `auto_updates`; each switch upgrades it too).
 
 After the first switch, open AlDente and let it install its privileged helper, which it needs to control charging.
 AlDente Pro's licence is entered in the app.
@@ -234,7 +247,7 @@ AlDente Pro's licence is entered in the app.
 `den.aspects.macos.alfred` (`modules/packages/alfred.nix`), included by magnus, installs Alfred 6, the launcher and
 productivity app. It's the `alfred` Homebrew cask: nixpkgs' `alfred` is an unrelated Linux mesh-networking tool.
 
-Alfred updates itself (the cask is `auto_updates`, so `brew upgrade` leaves it alone). The `alfred` cask follows the
+Alfred updates itself (the cask is `auto_updates`; each switch upgrades it too). The `alfred` cask follows the
 current major version; when Alfred 7 ships, the cask moves to it and Alfred 6 stays available as `alfred@6`, so pin
 that if the upgrade licence hasn't been bought. Enter the Powerpack licence in the app, and to keep workflows and
 snippets across Macs, point Advanced > Syncing at a folder in iCloud Drive or Dropbox.
@@ -250,7 +263,7 @@ snippets across Macs, point Advanced > Syncing at a folder in iCloud Drive or Dr
 [Arq](https://www.arqbackup.com/), which backs up the Mac to cloud storage, a NAS or an external drive. It isn't in
 nixpkgs or the App Store, so it's the `arq` Homebrew cask. The cask runs Arq's `.pkg` installer, so the switch that
 installs it may ask for an admin password. It also links Arq's `arqc` command-line tool. Arq updates itself (the cask
-is `auto_updates`, so `brew upgrade` leaves it alone).
+is `auto_updates`; each switch upgrades it too).
 
 Only the app comes from this repo. Enter the licence, then add backup destinations and plans in the app; they live
 with Arq's background agent, not here. Give Arq Full Disk Access in System Settings > Privacy & Security if it asks, or
@@ -291,7 +304,7 @@ cask updates itself; a Pro license is entered in the app.
 `den.aspects.macos.betterZip` (`modules/packages/betterzip.nix`), included for alberth on magnus, installs
 [BetterZip](https://macitbetter.com/), an archive utility for creating, browsing and extracting archives. It's the
 `betterzip` Homebrew cask, in `/Applications`, and also links the `betterzip` command-line tool. It needs macOS
-Ventura or later and updates itself (the cask is `auto_updates`, so `brew upgrade` leaves it alone). Enter the licence
+Ventura or later and updates itself (the cask is `auto_updates`; each switch upgrades it too). Enter the licence
 in the app after the first switch.
 
 > [!NOTE]
@@ -301,8 +314,8 @@ in the app after the first switch.
 ## Discord
 
 `den.aspects.macos.discord` (`modules/packages/discord.nix`), included by magnus, installs Discord's native macOS
-client. It's the `discord` Homebrew cask, in `/Applications`, and updates itself (the cask is `auto_updates`, so
-`brew upgrade` leaves it alone). Sign in to the Discord account in the app after the first switch.
+client. It's the `discord` Homebrew cask, in `/Applications`, and updates itself (the cask is `auto_updates`;
+each switch upgrades it too). Sign in to the Discord account in the app after the first switch.
 
 > [!NOTE]
 > Removing the aspect zaps the cask (`onActivation.cleanup = "zap"`), which moves `~/Library/Application Support/discord`
@@ -332,8 +345,8 @@ It isn't in nixpkgs or homebrew-cask, so the aspect declares the developer's tap
 the cask by its full name, `thsnkhn/harbor/harbor`. The tap has to be declared here: `cleanup = "zap"` also untaps
 anything the flake doesn't declare.
 
-Harbor needs macOS Sequoia or later and updates itself (the cask is `auto_updates`, so `brew upgrade` leaves it
-alone).
+Harbor needs macOS Sequoia or later and updates itself. A switch only upgrades it once `brew update` has
+refreshed the tap (see [Homebrew updates](#homebrew-updates)).
 
 > [!WARNING]
 > Removing the aspect zaps the cask (`onActivation.cleanup = "zap"`), which moves
@@ -403,7 +416,7 @@ Existing OrbStack data in `~/.orbstack/data` is not moved (activation warns if i
 
 `den.aspects.macos.transmission` (`modules/packages/transmission.nix`), included for alberth on magnus, installs
 [Transmission](https://transmissionbt.com/), the open-source BitTorrent client. It's the `transmission` Homebrew cask,
-in `/Applications`, and updates itself (the cask is `auto_updates`, so `brew upgrade` leaves it alone).
+in `/Applications`, and updates itself (the cask is `auto_updates`; each switch upgrades it too).
 
 > [!WARNING]
 > Removing the aspect zaps the cask (`onActivation.cleanup = "zap"`), which moves
@@ -413,8 +426,8 @@ in `/Applications`, and updates itself (the cask is `auto_updates`, so `brew upg
 ## WhatsApp
 
 `den.aspects.whatsapp` (`modules/packages/whatsapp.nix`), included by magnus and `alberth.linuxDesktop`, installs
-WhatsApp. On macOS it's Meta's native app, the `whatsapp` Homebrew cask, which updates itself (`auto_updates`, so `brew upgrade`
-leaves it alone). Meta doesn't make a Linux client, so on NixOS it installs [Karere](https://github.com/tobagin/karere)
+WhatsApp. On macOS it's Meta's native app, the `whatsapp` Homebrew cask, which updates itself (`auto_updates`; each switch
+upgrades it too). Meta doesn't make a Linux client, so on NixOS it installs [Karere](https://github.com/tobagin/karere)
 from nixpkgs, a GTK4 app that wraps WhatsApp Web. nixpkgs removed wasistlos (formerly whatsapp-for-linux) as
 unmaintained and recommends Karere instead.
 
