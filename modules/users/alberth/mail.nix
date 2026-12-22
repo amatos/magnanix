@@ -18,8 +18,15 @@
 #   names are set separately and can change freely.
 # - OpenPGP uses GnuPG (thunderbird.externalGnupg) with meta.gpgKey. Import
 #   the public key (DF4B82FB8E5B6CC6.pub.asc) once in Thunderbird's OpenPGP Key
-#   Manager. Signing and encrypting are off by default: turn them on per
-#   message.
+#   Manager. Unencrypted mail is signed, with the public key attached.
+#   Encryption isn't on by default, but the thunderbird aspect turns it on
+#   when every recipient has a key.
+# - The signature is HTML, appended to new messages.
+# - Web searches from Thunderbird go to Kagi (enterprise policy, so it applies
+#   to the whole app). Thunderbird sets it as the default once, so picking
+#   another engine in Settings sticks.
+# - On macOS messages are shown and composed in SF Pro Display, which isn't
+#   part of macOS and isn't installed by this repo: install it from Apple.
 # - Add-ons are force-installed through enterprise policy (ExtensionSettings),
 #   from addons.thunderbird.net, and update themselves from there. They can be
 #   disabled in the Add-ons Manager but not removed. None of them reads
@@ -70,68 +77,120 @@ in
       den.aspects.thunderbird.externalGnupg
     ];
 
-    homeManager = {
-      accounts = {
-        email.accounts.fastmail = {
-          primary = true;
+    homeManager =
+      { pkgs, ... }:
+      {
+        accounts = {
+          email.accounts.fastmail = {
+            primary = true;
 
-          # Fills in the IMAP (imap.fastmail.com:993) and SMTP
-          # (smtp.fastmail.com:465) servers, with the address as the user name.
-          flavor = "fastmail.com";
-          address = meta.email;
-          realName = meta.fullName;
+            # Fills in the IMAP (imap.fastmail.com:993) and SMTP
+            # (smtp.fastmail.com:465) servers, with the address as the user name.
+            flavor = "fastmail.com";
+            address = meta.email;
+            realName = meta.fullName;
 
-          # Thunderbird has Fastmail's OAuth client built in.
-          imap.authentication = "xoauth2";
-          smtp.authentication = "xoauth2";
+            # Thunderbird has Fastmail's OAuth client built in.
+            imap.authentication = "xoauth2";
+            smtp.authentication = "xoauth2";
 
-          gpg = {
-            key = meta.gpgKey;
-            signByDefault = false;
-            encryptByDefault = false;
-          };
+            gpg = {
+              key = meta.gpgKey;
+              signByDefault = true;
+              encryptByDefault = false;
+            };
 
-          thunderbird = {
-            enable = true;
-            settings = id: {
-              "mail.server.server_${id}.storeContractID" = maildirStore;
+            signature = {
+              showSignature = "append";
+              htmlFormat = true;
+              text = ''
+                <address>
+                <b>Alberth Matos</b><br />
+                <a href="mailto:alberth@matos.cc">alberth@matos.cc</a><br />
+                <br />
+                <a href="https://alberth.matos.cc">Home</a> |
+                <a href="https://github.com/amatos">GitHub</a> |
+                <a href="https://www.linkedin.com/in/alberthmatos">LinkedIn</a> |
+                <a href="https://mstdn.social/@alberthmatos">Mastodon</a> |
+                <a href="https://openpgpkey.matos.cc/.well-known/openpgpkey/matos.cc/hu/hah4j8h73y4qhdxez8g3dsj9rdibnhqi">PGP Key</a>
+                </address>
+              '';
+            };
+
+            thunderbird = {
+              enable = true;
+              settings = id: {
+                "mail.server.server_${id}.storeContractID" = maildirStore;
+              };
+              # Home Manager sets attachPgpKey to false for accounts with a gpg
+              # key; this runs after it.
+              perIdentitySettings = id: {
+                "mail.identity.id_${id}.attachPgpKey" = true;
+              };
             };
           };
+
+          # The Fastmail calendars in `calendars`, over CalDAV.
+          calendar.accounts = lib.mapAttrs (calId: displayName: {
+            remote = {
+              type = "caldav";
+              url = "https://caldav.fastmail.com/dav/calendars/user/${meta.email}/${calId}/";
+              userName = meta.email;
+            };
+            thunderbird = {
+              enable = true;
+              settings = id: { "calendar.registry.calendar_${id}.name" = displayName; };
+            };
+          }) calendars;
+
+          # Fastmail's main address book, over CardDAV.
+          contact.accounts.Fastmail = {
+            remote = {
+              type = "carddav";
+              url = "https://carddav.fastmail.com/dav/addressbooks/user/${meta.email}/Default/";
+              userName = meta.email;
+            };
+            thunderbird.enable = true;
+          };
         };
 
-        # The Fastmail calendars in `calendars`, over CalDAV.
-        calendar.accounts = lib.mapAttrs (calId: displayName: {
-          remote = {
-            type = "caldav";
-            url = "https://caldav.fastmail.com/dav/calendars/user/${meta.email}/${calId}/";
-            userName = meta.email;
+        programs.thunderbird = {
+          profiles.default.settings = {
+            # New accounts (including ones added by hand) default to maildir too.
+            "mail.serverDefaultStoreContractID" = maildirStore;
+          }
+          // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+            # Message text, read and composed. The sans-serif fallback is for
+            # recipients without SF Pro.
+            "font.default.x-western" = "sans-serif";
+            "font.name.sans-serif.x-western" = "SF Pro Display";
+            "msgcompose.font_face" = "SF Pro Display, sans-serif";
           };
-          thunderbird = {
-            enable = true;
-            settings = id: { "calendar.registry.calendar_${id}.name" = displayName; };
-          };
-        }) calendars;
 
-        # Fastmail's main address book, over CardDAV.
-        contact.accounts.Fastmail = {
-          remote = {
-            type = "carddav";
-            url = "https://carddav.fastmail.com/dav/addressbooks/user/${meta.email}/Default/";
-            userName = meta.email;
+          # Policies apply to the whole app (every profile).
+          policies = {
+            SearchEngines = {
+              Add = [
+                {
+                  Name = "Kagi";
+                  URLTemplate = "https://kagi.com/search?q={searchTerms}";
+                  SuggestURLTemplate = "https://kagi.com/api/autosuggest?q={searchTerms}";
+                  Method = "GET";
+                  IconURL = "https://kagi.com/favicon.ico";
+                  Alias = "kagi";
+                }
+              ];
+              Default = "Kagi";
+            };
+
+            # `normal_installed` installs the add-on and keeps it from being
+            # removed.
+            ExtensionSettings = lib.mapAttrs (_: slug: {
+              installation_mode = "normal_installed";
+              install_url = "https://addons.thunderbird.net/thunderbird/downloads/latest/${slug}/latest.xpi";
+            }) addons;
           };
-          thunderbird.enable = true;
         };
       };
-
-      # New accounts (including ones added by hand) default to maildir too.
-      programs.thunderbird.profiles.default.settings."mail.serverDefaultStoreContractID" = maildirStore;
-
-      # Policies apply to the whole app (every profile). `normal_installed`
-      # installs the add-on and keeps it from being removed.
-      programs.thunderbird.policies.ExtensionSettings = lib.mapAttrs (_: slug: {
-        installation_mode = "normal_installed";
-        install_url = "https://addons.thunderbird.net/thunderbird/downloads/latest/${slug}/latest.xpi";
-      }) addons;
-    };
   };
 }
