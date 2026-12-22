@@ -5,7 +5,7 @@
 #
 # Notes:
 # - The `betterzip` cask is `auto_updates`, so BetterZip updates itself and
-#   `brew upgrade` leaves it alone.
+#   each switch upgrades it too.
 # - The cask also links the `betterzip` command-line tool into Homebrew's bin.
 {
   den.aspects.macos.betterZip = {

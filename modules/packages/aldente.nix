@@ -5,7 +5,7 @@
 #
 # Notes:
 # - The `aldente` cask is `auto_updates`, so AlDente updates itself through
-#   its built-in updater (Sparkle) and `brew upgrade` leaves it alone. AlDente
+#   its built-in updater (Sparkle) and each switch upgrades it too. AlDente
 #   Pro's licence is entered in the app.
 # - On first launch AlDente asks to install its privileged helper, which it
 #   needs to control charging.
