@@ -23,16 +23,38 @@
 #   once. On macOS Thunderbird only looks for libgpgme in a few fixed
 #   directories (LD_LIBRARY_PATH from the nixpkgs wrapper does nothing there),
 #   so activation links Nix's libgpgme into /usr/local/lib.
+# - Default prefs for every user: spell-check while typing, encryption turned
+#   on when every recipient has a key (and off again when one doesn't), and on
+#   macOS Spotlight indexing of messages. Home Manager writes them to user.js,
+#   so a change made in Thunderbird's settings reverts on the next start.
 {
   den.aspects.thunderbird = {
-    homeManager = {
-      programs.thunderbird = {
-        enable = true;
+    homeManager =
+      { lib, pkgs, ... }:
+      {
+        programs.thunderbird = {
+          enable = true;
 
-        # Home Manager needs exactly one default profile to write profiles.ini.
-        profiles.default.isDefault = true;
+          profiles.default = {
+            # Home Manager needs exactly one default profile to write profiles.ini.
+            isDefault = true;
+
+            settings = {
+              "mail.spellcheck.inline" = true;
+
+              # Encrypt when a key is known for every recipient; stop encrypting
+              # (with a notice) when a recipient without a key is added.
+              "mail.e2ee.auto_enable" = true;
+              "mail.e2ee.auto_disable" = true;
+            }
+            # Let Spotlight index messages (Thunderbird indexes existing mail the
+            # first time, which can take a while).
+            // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+              "mail.spotlight.enable" = true;
+            };
+          };
+        };
       };
-    };
 
     externalGnupg = {
       # Thunderbird on macOS tries libgpgme.dylib in its own app bundle, the
