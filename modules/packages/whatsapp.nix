@@ -7,7 +7,7 @@
 # - Meta doesn't ship a Linux client. nixpkgs dropped wasistlos (formerly
 #   whatsapp-for-linux) as unmaintained and points to Karere instead.
 # - The `whatsapp` cask is `auto_updates`, so WhatsApp updates itself and
-#   each switch upgrades it too.
+#   each switch leaves it alone.
 # - Removing this aspect zaps the cask (homebrew onActivation.cleanup = "zap"),
 #   which deletes the local chat database; chats come back from the phone after
 #   linking again.

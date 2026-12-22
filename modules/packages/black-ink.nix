@@ -5,7 +5,7 @@
 #
 # Notes:
 # - The `black-ink` cask is `auto_updates`, so Black Ink updates itself and
-#   each switch upgrades it too.
+#   each switch leaves it alone.
 {
   den.aspects.macos.blackInk = {
     darwin = {
