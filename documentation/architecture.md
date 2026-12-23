@@ -178,10 +178,10 @@ Hosts track one of two channels:
 
 Desktops get new packages within days; servers only get the stable release's security and bug fixes, and move to a new
 release every six months. A host opts in with `channel = "stable"` in its `den.hosts` entry. minixos isn't a Den host,
-so it calls `nixpkgs-stable`'s `nixosSystem` directly. `modules/den/channels.nix` defines that option: a stable host is
-built with `nixpkgs-stable`'s `nixosSystem` (Den's `instantiate`) and gets `home-manager-stable`'s NixOS module (Den's
-per-host `home-manager.module`). Only NixOS hosts can be stable; magnus is the only darwin host, so there is no stable
-nix-darwin input.
+so it calls `nixpkgs-nixos-stable`'s `nixosSystem` directly. `modules/den/channels.nix` defines that option: a stable
+host is built with `nixpkgs-nixos-stable`'s `nixosSystem` (Den's `instantiate`) and gets `home-manager-stable`'s NixOS
+module (Den's per-host `home-manager.module`). Only NixOS hosts can be stable; magnus is the only darwin host, so there
+is no stable nix-darwin input.
 
 Aspects shared by both channels (`base`, openssh, certbot, tailscale, ...) must evaluate on both: an option that only
 exists on unstable breaks the servers. CI evaluates every host, and `nixostron-vm test <ref> --stable` boots one
@@ -190,20 +190,25 @@ determinate) follow the unstable `nixpkgs` on every host; their modules use the 
 
 The branch or tag of each core input is set in one place, `modules/den/_versions.nix`:
 
-| Input                 | Declared in                    | Current            | Stable form           |
-| --------------------- | ------------------------------ | ------------------ | --------------------- |
-| `nixpkgs`             | `modules/den/flake-file.nix`   | `nixpkgs-unstable` | n/a (unstable)        |
-| `home-manager`        | `modules/den/home-manager.nix` | `master`           | n/a (unstable)        |
-| `nix-darwin`          | `modules/den/nix-darwin.nix`   | `master`           | n/a (unstable)        |
-| `nixpkgs-stable`      | `modules/den/channels.nix`     | `nixos-26.11`      | `nixos-YY.MM`         |
-| `home-manager-stable` | `modules/den/channels.nix`     | `release-26.11`    | `release-YY.MM`       |
-| `determinate`         | `modules/den/determinate.nix`  | `v3.25.0`          | a tag, e.g. `v3.24.2` |
+| Input                   | Declared in                    | Current            | Stable form           |
+| ----------------------- | ------------------------------ | ------------------ | --------------------- |
+| `nixpkgs`               | `modules/den/flake-file.nix`   | `nixpkgs-unstable` | n/a (unstable)        |
+| `home-manager`          | `modules/den/home-manager.nix` | `master`           | n/a (unstable)        |
+| `nix-darwin`            | `modules/den/nix-darwin.nix`   | `master`           | n/a (unstable)        |
+| `nixpkgs-nixos-stable`  | `modules/den/channels.nix`     | `nixos-26.11`      | `nixos-YY.MM`         |
+| `nixpkgs-darwin-stable` | `modules/den/channels.nix`     | `nixpkgs-26.11`    | `nixpkgs-YY.MM`       |
+| `home-manager-stable`   | `modules/den/channels.nix`     | `release-26.11`    | `release-YY.MM`       |
+| `determinate`           | `modules/den/determinate.nix`  | `v3.25.0`          | a tag, e.g. `v3.24.2` |
+
+`nixpkgs-darwin-stable` is for a future stable Mac; nothing uses it yet. It follows `nixpkgs-YY.MM`, which replaced
+`nixpkgs-YY.MM-darwin` in 26.11 and doesn't wait for NixOS's tests. A stable Mac would also need a stable nix-darwin
+input.
 
 The input declarations (and their `follows` settings) stay in the files listed; they only read the ref with
 `import ./_versions.nix`. The file starts with `_`, so import-tree does not load it as a module. Each channel's
-inputs must be on matching releases: when a new NixOS release is out (May and November), move `nixpkgs-stable` and
-`home-manager-stable` together, then run `nix run .#write-flake`. The old release gets fixes for about a month
-after that. The Nix version itself comes from the `determinate` input.
+inputs must be on matching releases: when a new NixOS release is out (May and November), move `nixpkgs-nixos-stable`,
+`nixpkgs-darwin-stable` and `home-manager-stable` together, then run `nix run .#write-flake`. The old release
+gets fixes for about a month after that. The Nix version itself comes from the `determinate` input.
 
 Den itself is pinned to a release tag in `modules/den/den.nix` (currently `v0.21.0`), so `nix flake update` never
 moves it to a new release. To upgrade, read Den's [What's changed](https://den.denful.dev/whats-changed/), change the
