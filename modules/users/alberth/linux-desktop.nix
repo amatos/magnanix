@@ -16,6 +16,7 @@
 {
   den.aspects.alberth.linuxDesktop = {
     includes = [
+      den.aspects.alberth.commonDesktop
       den.aspects._1password
       den.aspects.browsers
       den.aspects.browsers.linux.helium

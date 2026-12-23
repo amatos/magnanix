@@ -32,6 +32,9 @@ let
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILfxNl1S0Fvzh2aOAG6FuIwB96eqnUqY1nl2p2jSnTOD internal"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDkzNer1Wht+A3qapGFtp8LzrxamOWbfV1sP4J5lW8qI alberth@darwintron"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIgWB6nLQXyN7qcb23zZt1Nd+4QuaXm78Ye39FnwgNaj IOSinternal@Prompt3"
+      # FIDO2 keys in the desktops' YubiKeys (see documentation/ssh.md)
+      "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIKTzKnD2gTmRQIJM+bJpvDhhe50SS0S3CMR5bpGY1VIGAAAABHNzaDo= alberth@magnus-yubikey"
+      "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIODoSU1eYzipAeSKD0wLDBCW1SD7hqGQnFpduPQ+g4StAAAABHNzaDo= alberth@fortuna-yubikey"
     ];
 
     email = "alberth@matos.cc";

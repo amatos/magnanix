@@ -13,6 +13,7 @@
 {
   den.aspects.alberth.macDesktop = {
     includes = [
+      den.aspects.alberth.commonDesktop
       den.aspects.alberth.macos.dock
       den.aspects.macos.appInspection
       den.aspects.macos.blackInk
