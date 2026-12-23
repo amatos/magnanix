@@ -31,7 +31,6 @@ in
   den = {
     # Den sets nixpkgs.hostPlatform from this key.
     hosts.aarch64-linux.tenabrae = {
-      users.alberth = { };
       inherit hostName;
       # Server: tracks the stable release (modules/den/channels.nix)
       channel = "stable";

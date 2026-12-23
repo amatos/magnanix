@@ -1,7 +1,7 @@
-# User:      alberth (den.aspects.alberth)
+# User:      alberth (den.users.alberth, den.aspects.alberth)
 # Platforms: nixos, darwin, home-manager
-# Purpose:   alberth's account, metadata and the small tool set that follows
-#            them to every host: gpg, direnv, ~/.local/bin scripts,
+# Purpose:   The hosts alberth is on, their account, metadata and the small tool
+#            set that follows them to every host: gpg, direnv, ~/.local/bin scripts,
 #            deploy-magnanix, SSH client config, SSH-only GitHub access for git,
 #            ~/.editorconfig and the Starship prompt.
 #
@@ -44,6 +44,16 @@ let
   };
 in
 {
+  # The hosts alberth has an account on. Den adds them to each one, so host files
+  # don't list `users.alberth`. A name that isn't a Den host fails evaluation.
+  den.users.alberth.hosts = [
+    "fortuna"
+    "huginn"
+    "magnus"
+    "muninn"
+    "tenabrae"
+  ];
+
   den.aspects.alberth = {
     inherit meta;
 
