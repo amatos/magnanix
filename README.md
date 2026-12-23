@@ -97,7 +97,7 @@ deploy-magnanix                             # pull main in ~/Developer/magnanix 
 | [Espanso](documentation/espanso.md) | the text expander: public, personal-repo and encrypted matches |
 | [Neovim](documentation/neovim.md) | LazyVim from Nix, EDITOR/VISUAL, theme |
 | [Git](documentation/git.md) | git defaults and tools, commit signing, Tower |
-| [SSH](documentation/ssh.md) | alberth's SSH client hosts, the 1Password SSH agent and the SSH server's settings |
+| [SSH](documentation/ssh.md) | alberth's SSH client hosts, the 1Password SSH agent, SSH keys on YubiKeys and the SSH server's settings |
 | [AI tools](documentation/claude-code.md) | Claude Code and Delta, configured by the ai-config flake |
 | [Fastfetch](documentation/fastfetch.md) | the login banner and its wrapper |
 | [Languages](documentation/languages.md) | Python, Ruby, Rust and the other language toolchains |

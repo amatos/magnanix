@@ -1,4 +1,4 @@
-# User:      alberth (den.aspects.alberth.ssh)
+# User:      alberth (den.aspects.alberth.ssh, den.aspects.alberth.sshYubikey)
 # Platforms: home-manager
 # Purpose:   alberth's SSH client config (~/.ssh/config), starting from an empty
 #            config (enableDefaultConfig = false) with keepalives and ML-KEM
@@ -13,6 +13,10 @@
 # - Agent forwarding is limited to the hosts in `ownHosts` (short, LAN and
 #   Tailscale names), so `git push` works from them while other servers never
 #   get to use the agent's keys. unifi is left out on purpose.
+# - sshYubikey (included by alberth.commonDesktop) adds the FIDO2 key held by the
+#   YubiKey that stays plugged into each desktop, for `ownHosts` only. ssh tries
+#   it after the agent's keys. ~/.ssh/id_ed25519_sk only points at the key in the
+#   YubiKey, so it's made by hand on each desktop; see documentation/ssh.md.
 let
   inherit (import ../../den/_variables.nix) lanDomain tailnetDomain;
 
@@ -79,4 +83,14 @@ in
       };
     };
   };
+
+  den.aspects.alberth.sshYubikey.homeManager =
+    { lib, pkgs, ... }:
+    {
+      programs.ssh = {
+        # Apple's ssh has no built-in FIDO2 support.
+        package = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin pkgs.openssh;
+        settings.${hostPatterns}.IdentityFile = "~/.ssh/id_ed25519_sk";
+      };
+    };
 }

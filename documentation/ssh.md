@@ -47,6 +47,30 @@ sets `IdentityAgent` to 1Password's agent socket, and `~/.ssh/1Password/config` 
 included at the top of the file. Turn the agent on in 1Password > Settings > Developer. On other hosts ssh uses its
 default keys and agent.
 
+## YubiKey SSH keys
+
+magnus and fortuna each have a YubiKey that stays plugged in, holding a FIDO2 SSH key (`ed25519-sk`). The private key
+can't leave the YubiKey. `~/.ssh/id_ed25519_sk` only points at it and is useless without that YubiKey. The public keys
+are in alberth's `meta.authorizedKeys`, so every host accepts them.
+
+`den.aspects.alberth.sshYubikey` (in `ssh.nix`), included by `alberth.commonDesktop`, adds the key as an `IdentityFile`
+for the hosts in `ownHosts`. On macOS it also puts Nix's OpenSSH on `PATH`, because Apple's ssh has no built-in FIDO2
+support. ssh tries 1Password's keys first and the YubiKey after them. The YubiKey needs a touch for each connection.
+
+To set up a desktop or replace its YubiKey:
+
+1. In a terminal on that machine (on Linux, logged in at the desktop, which is what gives you access to the YubiKey),
+   make the key. It asks for the YubiKey's FIDO2 PIN if one is set, and a touch:
+
+   ```sh
+   nix shell nixpkgs#openssh -c ssh-keygen -t ed25519-sk -N "" -C "alberth@<host>-yubikey" -f ~/.ssh/id_ed25519_sk
+   ```
+
+2. Add `~/.ssh/id_ed25519_sk.pub` to `meta.authorizedKeys` in `modules/users/alberth/alberth.nix`, remove the old
+   YubiKey's line, and deploy every host.
+
+Check with `ssh -o IdentityAgent=none -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519_sk muninn`, which leaves 1Password out.
+
 ## SSH server
 
 Hosts that include `den.aspects.openssh` (`modules/packages/openssh.nix`) run an SSH server that only takes

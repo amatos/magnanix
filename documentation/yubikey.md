@@ -4,6 +4,8 @@
 NixOS, runs pcscd, the smartcard daemon. gpg's scdaemon (`disable-ccid`, `pcsc-shared`; see `modules/packages/gpg.nix`),
 OpenSC, ykman and age-plugin-yubikey all reach the key through pcscd.
 
+alberth's FIDO2 SSH keys don't use pcscd; see [YubiKey SSH keys](ssh.md#yubikey-ssh-keys).
+
 ## PIN prompts
 
 On Linux desktops (hosts that include `alberth.linuxDesktop`), Home Manager's `services.gpg-agent` runs gpg-agent with
