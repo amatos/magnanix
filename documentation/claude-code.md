@@ -1,4 +1,4 @@
-# AI tools (Claude Code, Delta)
+# AI tools (Claude Code, Delta, T3 Code)
 
 Claude Code and Zed's Delta are configured by a separate flake,
 [`github:amatos/ai-config`](https://github.com/amatos/ai-config), which exports a Home Manager module. magnanix only
@@ -12,6 +12,23 @@ wires it in, in `modules/packages/ai.nix`:
 
 magnus and fortuna include both aspects. `alberth` gets them through `den.batteries.host-aspects`. On fortuna, only
 the Home Manager parts apply. The casks are macOS-only. The host templates include only `den.aspects.delta`.
+
+## T3 Code
+
+`den.aspects.t3code` (`modules/packages/t3code.nix`), included by magnus and fortuna, installs
+[T3 Code](https://t3.codes/), a desktop and web GUI for coding agents. ai-config doesn't configure it. It drives agents
+that are already installed and signed in, such as Claude Code from `den.aspects.claude`; enable them in the app under
+Settings → Providers.
+
+- macOS: the `t3-code` Homebrew cask, in `/Applications` as "T3 Code (Beta)". It updates itself (the cask is
+  `auto_updates`; each switch leaves it alone).
+- NixOS: `t3code` from the `nixpkgs-master` input, because `nixpkgs-unstable` was still on 0.1.8, without a fix for
+  loading native modules on Linux. Once it has 0.1.17 or later, drop the input and use `pkgs.t3code`. `t3code-desktop`
+  starts the app and `t3` the server. Updates come with the input, so don't use the in-app updater.
+
+> [!NOTE]
+> On macOS, removing the aspect zaps the cask (`onActivation.cleanup = "zap"`), which moves T3 Code's application
+> data, preferences and caches to the Trash.
 
 ## Changing the config
 

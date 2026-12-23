@@ -550,6 +550,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-master": {
+      "locked": {
+        "lastModified": 1798046814,
+        "narHash": "sha256-w08kYObpIupJqnLCSeZV9whejJiIqeOenXX7qQAwxm0=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "8bc1023622935ac93b3ff02a9a540dff7aa10890",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "master",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs-regression": {
       "locked": {
         "lastModified": 1643052045,
@@ -666,6 +682,7 @@
         "nix-homebrew": "nix-homebrew",
         "nix-hooks": "nix-hooks",
         "nixpkgs": "nixpkgs_2",
+        "nixpkgs-master": "nixpkgs-master",
         "nixpkgs-stable": "nixpkgs-stable",
         "opendeck": "opendeck",
         "rex": "rex",
