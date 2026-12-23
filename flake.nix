@@ -53,7 +53,7 @@
     };
     home-manager-stable = {
       url = "github:nix-community/home-manager/release-26.11";
-      inputs.nixpkgs.follows = "nixpkgs-stable";
+      inputs.nixpkgs.follows = "nixpkgs-nixos-stable";
     };
     import-tree = {
       url = "github:denful/import-tree/v0.3.0";
@@ -76,10 +76,13 @@
     nixpkgs = {
       url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     };
+    nixpkgs-darwin-stable = {
+      url = "github:NixOS/nixpkgs/nixpkgs-26.11";
+    };
     nixpkgs-master = {
       url = "github:NixOS/nixpkgs/master";
     };
-    nixpkgs-stable = {
+    nixpkgs-nixos-stable = {
       url = "github:NixOS/nixpkgs/nixos-26.11";
     };
     opendeck = {

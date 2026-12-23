@@ -7,7 +7,7 @@
 #
 # Notes:
 # - Tracks the stable release like the servers it usually becomes: built with
-#   nixpkgs-stable directly, since `channel` (modules/den/channels.nix) is a Den
+#   nixpkgs-nixos-stable directly, since `channel` (modules/den/channels.nix) is a Den
 #   host option and this isn't a Den host.
 # - Deliberately outside Den, so it skips `base` (shells, Neovim, rex-server,
 #   Attic, mail, ...): the closure stays small for the kexec installer.
@@ -156,7 +156,7 @@ let
 
   mkMinixos =
     system:
-    inputs.nixpkgs-stable.lib.nixosSystem {
+    inputs.nixpkgs-nixos-stable.lib.nixosSystem {
       modules = [
         minixos
         { nixpkgs.hostPlatform = system; }
