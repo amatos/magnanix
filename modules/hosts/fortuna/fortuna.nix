@@ -65,6 +65,7 @@ in
         den.aspects.plasma
         # magnus's first-choice Linux builder (x86_64, and aarch64 under QEMU)
         den.aspects.remote-build.server
+        den.aspects.t3code
         den.aspects.tailscale
       ];
 

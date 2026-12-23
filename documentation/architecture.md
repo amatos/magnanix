@@ -210,6 +210,10 @@ moves it to a new release. To upgrade, read Den's [What's changed](https://den.d
 tag, run `nix run .#write-flake`, and compare each host's `drvPath` before and after: a difference is a change Den
 made to that host.
 
+`nixpkgs-master` follows nixpkgs' `master` branch and is used only for T3 Code on fortuna. It's temporary, so it's
+declared in `modules/packages/t3code.nix` rather than `_versions.nix`; see [T3 Code](claude-code.md#t3-code) for when
+to drop it.
+
 All inputs are fetched from GitHub, except `rex`, which comes from Rex's own package host. Determinate's own
 nested inputs (`nix`, its nixpkgs mirror, `flake-parts`, `git-hooks-nix`) still come from FlakeHub, because
 Determinate's flake declares them that way and `nix` has to match the Determinate release.

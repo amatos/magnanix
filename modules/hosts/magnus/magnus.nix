@@ -107,6 +107,7 @@ in
         den.aspects.openssh
         # Linux builds go to fortuna, then muninn
         den.aspects.remote-build.client
+        den.aspects.t3code
         den.aspects.tailscale
         den.aspects.tex
         den.aspects.tui.macos.tart

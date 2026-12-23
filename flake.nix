@@ -76,6 +76,9 @@
     nixpkgs = {
       url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     };
+    nixpkgs-master = {
+      url = "github:NixOS/nixpkgs/master";
+    };
     nixpkgs-stable = {
       url = "github:NixOS/nixpkgs/nixos-26.11";
     };
