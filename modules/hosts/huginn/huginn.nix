@@ -30,7 +30,6 @@ in
     # Den sets nixpkgs.hostPlatform from this key; it matches the x86_64-linux in
     # facter.json.
     hosts.x86_64-linux.huginn = {
-      users.alberth = { };
       inherit hostName;
       # Server: tracks the stable release (modules/den/channels.nix)
       channel = "stable";
