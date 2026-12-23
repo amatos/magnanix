@@ -27,7 +27,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     den = {
-      url = "github:denful/den/v0.20.0";
+      url = "github:denful/den/v0.21.0";
     };
     determinate = {
       url = "github:DeterminateSystems/determinate/v3.25.0";

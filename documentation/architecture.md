@@ -197,13 +197,18 @@ The branch or tag of each core input is set in one place, `modules/den/_versions
 | `nix-darwin`          | `modules/den/nix-darwin.nix`   | `master`           | n/a (unstable)        |
 | `nixpkgs-stable`      | `modules/den/channels.nix`     | `nixos-26.11`      | `nixos-YY.MM`         |
 | `home-manager-stable` | `modules/den/channels.nix`     | `release-26.11`    | `release-YY.MM`       |
-| `determinate`         | `modules/den/determinate.nix`  | `main`             | a tag, e.g. `v3.24.2` |
+| `determinate`         | `modules/den/determinate.nix`  | `v3.25.0`          | a tag, e.g. `v3.24.2` |
 
 The input declarations (and their `follows` settings) stay in the files listed; they only read the ref with
 `import ./_versions.nix`. The file starts with `_`, so import-tree does not load it as a module. Each channel's
 inputs must be on matching releases: when a new NixOS release is out (May and November), move `nixpkgs-stable` and
 `home-manager-stable` together, then run `nix run .#write-flake`. The old release gets fixes for about a month
 after that. The Nix version itself comes from the `determinate` input.
+
+Den itself is pinned to a release tag in `modules/den/den.nix` (currently `v0.21.0`), so `nix flake update` never
+moves it to a new release. To upgrade, read Den's [What's changed](https://den.denful.dev/whats-changed/), change the
+tag, run `nix run .#write-flake`, and compare each host's `drvPath` before and after: a difference is a change Den
+made to that host.
 
 All inputs are fetched from GitHub, except `rex`, which comes from Rex's own package host. Determinate's own
 nested inputs (`nix`, its nixpkgs mirror, `flake-parts`, `git-hooks-nix`) still come from FlakeHub, because

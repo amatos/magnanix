@@ -10,5 +10,5 @@
   imports = [ inputs.den.flakeModule ];
 
   # Den is an aspect-oriented Nix framework: write features, not host files
-  flake-file.inputs.den.url = "github:denful/den/v0.20.0";
+  flake-file.inputs.den.url = "github:denful/den/v0.21.0";
 }
