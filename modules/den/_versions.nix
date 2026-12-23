@@ -44,5 +44,5 @@
 
   # github:DeterminateSystems/determinate, which also sets the Nix version
   # (pin a release with a tag, e.g. "v3.24.2")
-  determinate = "v3.25.0";
+  determinate = "v3.26.0";
 }

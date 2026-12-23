@@ -30,7 +30,7 @@
       url = "github:denful/den/v0.21.0";
     };
     determinate = {
-      url = "github:DeterminateSystems/determinate/v3.25.0";
+      url = "github:DeterminateSystems/determinate/v3.26.0";
       inputs = {
         nix.inputs.git-hooks-nix.inputs.nixpkgs.follows = "nixpkgs";
         nixpkgs.follows = "nixpkgs";
