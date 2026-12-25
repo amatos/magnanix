@@ -156,6 +156,20 @@ settings live in the app. Default Folder X is paid; enter the licence in the app
 > favourites and recent-folder history (in `~/Library/Application Support/com.stclairsoft.DefaultFolderX6` and its
 > preferences) to the Trash.
 
+## Drop Down
+
+`den.aspects.macos.dropDown` (`modules/packages/drop-down.nix`), included by `alberth.macDesktop`, installs
+[Drop Down](https://getdropdown.app), which moves the menu bar icons you choose into a panel under one chevron. It
+needs Apple silicon and macOS Sequoia or later. It isn't in nixpkgs or homebrew-cask, so it's packaged locally in
+`pkgs/drop-down.nix` from the developer's `.dmg` and installed with nix-darwin, in `/Applications/Nix Apps`. On
+macOS 27, Drop Down only hides icons when it runs from `/Applications` or a folder inside it, so Home Manager's
+`~/Applications` wouldn't work.
+
+nix-darwin copies the app from the Nix store on every switch, so don't use Drop Down's in-app updater. To update,
+follow the steps at the top of `pkgs/drop-down.nix` (bump `version`, `build` and the hash), then switch.
+
+Only the app comes from this repo. Its settings live in the app, as do its permissions and licence.
+
 ## Hazel
 
 `den.aspects.macos.hazel` (`modules/packages/hazel.nix`), included by `alberth.macDesktop`, installs Noodlesoft's
