@@ -18,6 +18,7 @@
       den.aspects.macos.appInspection
       den.aspects.macos.blackInk
       den.aspects.macos.defaultFolderX
+      den.aspects.macos.hammerspoon2
       den.aspects.macos.hazel
       den.aspects.macos.lingonPro
       den.aspects.macos.littleSnitch
