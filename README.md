@@ -87,7 +87,7 @@ deploy-magnanix                             # pull main in ~/Developer/magnanix 
 | [minixos](documentation/minixos.md) | installing NixOS on an existing Linux machine over SSH with nixos-anywhere, then making it a magnanix host |
 | [Test VMs](documentation/testing-vms.md) | darwintron and nixostron: testing a branch before it lands |
 | [Continuous Integration](documentation/ci.md) | the build workflow, runners, cache access |
-| [macOS](documentation/macos.md) | System Settings, software updates, the application firewall, the Dock, mouse buttons, Creative Cloud, AlDente, Alfred, AutoMounter Helper, BetterDisplay, BetterZip, Black Ink, Default Folder X, Firelink, Harbor, Lingon Pro, Little Snitch, MarsEdit, OrbStack's volume, Transmission, WhatsApp, App Store apps |
+| [macOS](documentation/macos.md) | System Settings, software updates, the application firewall, the Dock, mouse buttons, Creative Cloud, AlDente, Alfred, AutoMounter Helper, BetterDisplay, BetterZip, Black Ink, Default Folder X, Firelink, Hammerspoon 2, Harbor, Lingon Pro, Little Snitch, MarsEdit, OrbStack's volume, Transmission, WhatsApp, App Store apps |
 | [Game streaming](documentation/game-streaming.md) | Sunshine and Steam (Big Picture or desktop) headless on fortuna, Moonlight on magnus |
 | [Gaming](documentation/gaming.md) | the gaming bundle: Steam (Remote Play, Proton-GE), GameMode, Lutris, MangoHud, Wine (WoW64); World of Warcraft (WowUp, CurseForge, firewall) |
 | [OpenDeck](documentation/opendeck.md) | Stream Deck software on fortuna, from the community opendeck-nix flake |

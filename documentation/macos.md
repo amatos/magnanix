@@ -338,6 +338,20 @@ hashes), then switch.
 Upstream signs the app ad hoc and doesn't notarize it (`spctl` rejects it). Files Nix downloads aren't quarantined,
 so Gatekeeper doesn't block it at launch.
 
+## Hammerspoon 2
+
+`den.aspects.macos.hammerspoon2` (`modules/packages/hammerspoon2.nix`), included by `alberth.macDesktop`, installs
+[Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2), the JavaScript rewrite of the Hammerspoon desktop
+automation tool, and its `hs2` command. It isn't in nixpkgs or homebrew-cask, so the aspect declares the developers'
+tap, `hammerspoon/tap`, and installs the cask by its full name, `hammerspoon/tap/hammerspoon2`.
+
+Hammerspoon 2 needs macOS 27 or later and updates itself (the cask is `auto_updates`; each switch leaves it alone).
+Its configuration, in `~/.config/Hammerspoon2`, isn't managed by this repo.
+
+> [!NOTE]
+> Removing the aspect zaps the cask (`onActivation.cleanup = "zap"`), which moves Hammerspoon 2's preferences and
+> caches to the Trash. `~/.config/Hammerspoon2` is kept.
+
 ## Harbor
 
 `den.aspects.macos.harbor` (`modules/packages/harbor.nix`), included for alberth on magnus, installs
