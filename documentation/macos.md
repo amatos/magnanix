@@ -156,6 +156,22 @@ settings live in the app. Default Folder X is paid; enter the licence in the app
 > favourites and recent-folder history (in `~/Library/Application Support/com.stclairsoft.DefaultFolderX6` and its
 > preferences) to the Trash.
 
+## DeltaSnap
+
+`den.aspects.macos.deltaSnap` (`modules/packages/deltasnap.nix`), included by `alberth.macDesktop`, installs
+[DeltaSnap](https://scaleninja.com/deltasnap/), which takes, schedules, compares and restores APFS snapshots from an
+app, Finder or the `dsnap` command. It isn't in nixpkgs or homebrew-cask, so the aspect declares the developers' tap,
+`scaleninja/tap`, and installs the cask by its full name, `scaleninja/tap/deltasnap`.
+
+DeltaSnap needs macOS 15 or later and updates itself (the cask is `auto_updates`; each switch leaves it alone). Only
+the app comes from this repo. Open it once and approve its background helper, which also links `dsnap` and `deltasnap`
+into `/usr/local/bin`. DeltaSnap is paid, with a 30-day trial; enter the licence in the app.
+
+> [!WARNING]
+> Before removing the aspect, run Assistant > Uninstall and Disable DeltaSnap in the app: the cask doesn't unregister
+> its background services or remove its command links. Removing the aspect then zaps the cask
+> (`onActivation.cleanup = "zap"`), which moves DeltaSnap's settings and app data to the Trash.
+
 ## Drop Down
 
 `den.aspects.macos.dropDown` (`modules/packages/drop-down.nix`), included by `alberth.macDesktop`, installs
