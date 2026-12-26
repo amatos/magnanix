@@ -133,7 +133,7 @@
         # Terminal UI for staging hunks, rebasing and browsing history.
         programs.lazygit = {
           enable = true;
-          settings.git.pagers = [ { pager = "delta --paging=never"; } ];
+          settings.git.diffRenderers = [ { command = "delta --paging=never"; } ];
         };
 
         home.packages = with pkgs; [
