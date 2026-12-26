@@ -128,12 +128,20 @@
 
     # Standalone git tools that don't change git's own configuration.
     tools.homeManager =
-      { pkgs, ... }:
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
       {
         # Terminal UI for staging hunks, rebasing and browsing history.
         programs.lazygit = {
           enable = true;
-          settings.git.diffRenderers = [ { command = "delta --paging=never"; } ];
+          # Full path: on macOS, Homebrew's `delta` (Zed's Delta) comes first on PATH.
+          settings.git.diffRenderers = [
+            { command = "${lib.getExe config.programs.delta.package} --paging=never"; }
+          ];
         };
 
         home.packages = with pkgs; [
