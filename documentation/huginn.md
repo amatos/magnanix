@@ -9,7 +9,7 @@ It was `mjolnir` until December 2026: the same machine, disk and SSH host key, r
 
 | What     | huginn                                                                                             |
 | -------- | -------------------------------------------------------------------------------------------------- |
-| Boot     | UEFI, systemd-boot (from `base`)                                                                   |
+| Boot     | UEFI, systemd-boot (from `base`); failed boots reboot, and fall back after 3 (`unattendedBoot`)    |
 | Disk     | disko (`_disk-config.nix`): GPT, 1 GiB ESP at `/boot`, ext4 root. No LUKS, so it boots unattended  |
 | Users    | `alberth` (primary)                                                                                |
 | Network  | `enp0s31f6` at `10.0.6.156` (UniFi DHCP reservation); Tailscale; SSH (keys only)                   |

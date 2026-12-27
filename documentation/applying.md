@@ -62,6 +62,19 @@ darwin-rebuild build --flake .#magnus      # macOS
 nixos-rebuild build --flake .#muninn       # NixOS
 ```
 
+## Recovering from a bad generation
+
+fortuna, muninn and huginn include `unattendedBoot` (`modules/packages/unattendedBoot.nix`), so they recover from a
+generation that doesn't boot without anyone at the console:
+
+- systemd-boot gives each new generation 3 tries, then skips it for an older one (boot counting).
+- A kernel panic or a failed initrd reboots after 30 seconds instead of waiting for someone, and emergency mode is off.
+- The hardware watchdog resets the machine if systemd stops responding for 60 seconds.
+
+A generation is marked good once it reaches `boot-complete.target`. No service is tied to that, so one that boots
+without network or SSH still counts as good and needs a rollback by hand. A generation with tries left has a counter in
+its file name in `/boot/loader/entries` (`+3`, then `+2-1` after one failed try); `bootctl list` shows them all.
+
 ## Updating inputs
 
 The `Update flake inputs` workflow (`.github/workflows/update-flake-lock.yml`) runs every Saturday at 06:00 UTC,
