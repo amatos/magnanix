@@ -67,6 +67,7 @@ in
         den.aspects.remote-build.server
         den.aspects.t3code
         den.aspects.tailscale
+        den.aspects.unattendedBoot
       ];
 
       nixos = {

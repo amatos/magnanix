@@ -41,6 +41,7 @@ in
         den.aspects.audio
         den.aspects.nix-access-tokens
         den.aspects.tailscale
+        den.aspects.unattendedBoot
 
         # Headless server: SSH (keys only) is the way in. It also creates
         # /etc/ssh/ssh_host_ed25519_key, the key sops-nix decrypts system secrets with.
