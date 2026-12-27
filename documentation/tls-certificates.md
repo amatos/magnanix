@@ -20,6 +20,8 @@ it paired with and would need re-pairing after every renewal.
   certificate yet, and retries every 15 minutes until all succeed. Names that already have one are skipped.
   A wildcard's certificate is named after its base domain, so `example.com` and `*.example.com` can't both be listed.
 - **Renewing:** `certbot renew` runs daily (03:00 on macOS) and only renews certificates that are due.
+  certbot saves the credentials path with each certificate, so the service passes the current one every time: a saved
+  path goes stale if the secret moves, and renewals then fail with `File not found`.
 - **Reading them:** certbot keeps its files in `/etc/letsencrypt`, readable only by root. After each issue or
   renewal, a hook copies the certificate and key to `/etc/letsencrypt-certs/<name>/`, owned by the primary user on
   macOS and readable by the `cert-readers` group (every normal user) on NixOS. Point services at those copies.
