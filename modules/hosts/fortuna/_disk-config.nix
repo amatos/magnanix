@@ -4,10 +4,12 @@
 # Purpose:   Fortuna's NixOS drive, partitioned by disko at install time:
 #
 #   ESP   1 GiB   vfat, /boot (systemd-boot)
-#   luks  rest    LUKS2 "cryptroot", holding one btrfs filesystem with the
-#                 subvolumes /, /home, /nix and /swap (a swapfile)
+#   root  rest    btrfs with the subvolumes /, /home, /nix and /swap (a
+#                 swapfile)
 #
 # Notes:
+# - No LUKS: fortuna has to boot without someone typing a passphrase, and its
+#   YubiKey only unlocks a disk with a touch.
 # - The second NVMe drive is reserved for a possible Windows 11 install and is
 #   deliberately NOT declared: disko wipes every disk it declares. Keep NixOS
 #   (including /home and swap) off it.
@@ -44,36 +46,30 @@ in
           };
         };
 
-        luks = {
+        root = {
           size = "100%";
           content = {
-            type = "luks";
-            name = "cryptroot";
-            # The passphrase is asked for interactively when disko formats the disk.
-            settings.allowDiscards = true;
-            content = {
-              type = "btrfs";
-              extraArgs = [ "-f" ];
-              subvolumes = {
-                "/root" = {
-                  mountpoint = "/";
-                  mountOptions = btrfsOptions;
-                };
-                "/home" = {
-                  mountpoint = "/home";
-                  mountOptions = btrfsOptions;
-                };
-                "/nix" = {
-                  mountpoint = "/nix";
-                  mountOptions = btrfsOptions;
-                };
-                "/swap" = {
-                  mountpoint = "/.swapvol";
-                  # Fortuna has 128 GiB of RAM, so swap is only a safety net
-                  # against running out of memory. Hibernation is not supported:
-                  # it would need a swapfile at least as large as RAM.
-                  swap.swapfile.size = "16G";
-                };
+            type = "btrfs";
+            extraArgs = [ "-f" ];
+            subvolumes = {
+              "/root" = {
+                mountpoint = "/";
+                mountOptions = btrfsOptions;
+              };
+              "/home" = {
+                mountpoint = "/home";
+                mountOptions = btrfsOptions;
+              };
+              "/nix" = {
+                mountpoint = "/nix";
+                mountOptions = btrfsOptions;
+              };
+              "/swap" = {
+                mountpoint = "/.swapvol";
+                # Fortuna has 128 GiB of RAM, so swap is only a safety net
+                # against running out of memory. Hibernation is not supported:
+                # it would need a swapfile at least as large as RAM.
+                swap.swapfile.size = "16G";
               };
             };
           };

@@ -11,7 +11,7 @@
       enableRedistributableFirmware = true;
 
       # Load amdgpu in the initrd rather than after switching to the real root,
-      # so the display is driven natively from early boot (e.g. the LUKS prompt).
+      # so the display is driven natively from early boot (e.g. the boot splash).
       amdgpu.initrd.enable = true;
 
       # 32-bit Mesa alongside the 64-bit one, for 32-bit games (Steam, Wine/Proton).

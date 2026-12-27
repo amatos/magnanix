@@ -1,7 +1,7 @@
 # Host:      fortuna (den.aspects.fortuna)
 # Platform:  x86_64-linux (NixOS)
 # Purpose:   AMD (CPU and GPU) desktop running KDE Plasma 6 (Wayland), mostly
-#            for Steam games, on LUKS + btrfs laid out by disko
+#            for Steam games, on btrfs laid out by disko
 #            (_disk-config.nix).
 #
 # Notes:
