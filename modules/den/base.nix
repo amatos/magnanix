@@ -22,8 +22,10 @@
         den.batteries.hostname
 
         den.aspects.attic.client
+        den.aspects.cli.admin
         den.aspects.cli.bat
         den.aspects.cli.btop
+        den.aspects.cli.dnstools
         den.aspects.cli.eza
         den.aspects.cli.fastfetch
         den.aspects.cli.fwupd
