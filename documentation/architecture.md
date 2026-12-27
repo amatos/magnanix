@@ -56,14 +56,14 @@ where something includes them. An aspect's name doesn't have to match its path (
 include one:
 
 - `base` (`modules/den/base.nix`), for every host and user: the shells, macOS defaults, the macOS firewall
-  (`macos.firewall`), `attic.client`, `cli.bat`, `cli.btop`, `cli.eza`, `cli.fastfetch`, `cli.imagemagick`,
-  `cli.lspci`, `cli.lsusb`, `cli.tealdeer`, `cli.trash`, `cli.utils`, `cli.yubikey`, `cli.zoxide`, `git` (with
-  `git.tools`), `mail`, `nix-tools`, `ntp.client`, `python`, `sudo`, `tzdata`, `tui.atuin`, `tui.neovim`, `tui.yazi`
-  and `tui.zellij`. It also sets `LANG=en_US.UTF-8` on every host. `cli.lsusb` installs usbutils
-  (from Homebrew on macOS); `cli.lspci` installs pciutils on NixOS and aliases `lspci` to `system_profiler
-  SPPCIDataType` on macOS, where pciutils can't read the PCI bus. Linux users also get `rex-server`. NixOS hosts also
-  get `cli.fwupd`, `nixosKernel` and `systemdBoot` (systemd-boot, so the UEFI system partition must be mounted at
-  `/boot`).
+  (`macos.firewall`), `attic.client`, `cli.admin`, `cli.bat`, `cli.btop`, `cli.dnstools`, `cli.eza`, `cli.fastfetch`,
+  `cli.imagemagick`, `cli.lspci`, `cli.lsusb`, `cli.tealdeer`, `cli.trash`, `cli.utils`, `cli.yubikey`, `cli.zoxide`,
+  `git` (with `git.tools`), `mail`, `nix-tools`, `ntp.client`, `python`, `sudo`, `tzdata`, `tui.atuin`, `tui.neovim`,
+  `tui.yazi` and `tui.zellij`. It also sets `LANG=en_US.UTF-8` on every host. `cli.admin` (`htop`, `jq` and ripgrep) and
+  `cli.dnstools` (`dig` and `nslookup`) install system-wide, so root has them too. `cli.lsusb` installs usbutils (from
+  Homebrew on macOS); `cli.lspci` installs pciutils on NixOS and aliases `lspci` to `system_profiler SPPCIDataType` on
+  macOS, where pciutils can't read the PCI bus. Linux users also get `rex-server`. NixOS hosts also get `cli.fwupd`,
+  `nixosKernel` and `systemdBoot` (systemd-boot, so the UEFI system partition must be mounted at `/boot`).
 - The host's aspect, for apps on that machine. This is where most desktop apps are included:
 
   ```nix

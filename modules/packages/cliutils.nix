@@ -1,8 +1,8 @@
 # Aspect:    den.aspects.cli.utils (included by base)
 # Platforms: home-manager
 # Purpose:   Modern replacements and companions for the classic Unix tools
-#            (ripgrep, fd, fzf, bat, eza, jq, bottom, htop, ...). btop is in
-#            den.aspects.cli.btop.
+#            (fd, fzf, bat, eza, bottom, ...). btop is in den.aspects.cli.btop;
+#            htop, jq and ripgrep are system-wide, in den.aspects.cli.admin.
 #
 # Notes:
 # - Aliases ls/ll/la/lt/big/ll@ -> eza, cat -> bat, top -> btm and df -> duf,
@@ -36,7 +36,6 @@
 
         home.packages = with pkgs; [
           # ── Search and navigation ──────────────────────────────────────────────
-          ripgrep # rg — recursive grep that respects .gitignore
           fd # friendlier find
           fzf # fuzzy finder (used by fzf-tab and the shell functions)
 
@@ -46,13 +45,11 @@
           glow # render Markdown in the terminal
 
           # ── Structured data and text ───────────────────────────────────────────
-          jq # JSON processor (used by the shell functions)
           yq-go # jq for YAML, TOML and XML
           sd # simpler sed for find-and-replace
 
           # ── System inspection ──────────────────────────────────────────────────
           bottom # btm — top with graphs
-          htop # the classic interactive process viewer
           procs # ps with readable, searchable output
           dust # du as a sorted tree
           duf # df as a readable table
