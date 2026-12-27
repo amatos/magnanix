@@ -18,6 +18,8 @@
 # - Renewing: `certbot renew` runs daily (03:00 on macOS) and only touches
 #   certificates that are due. nix-darwin has no services.certbot, so both
 #   platforms use a plain timer rather than NixOS's declarative module.
+#   certbot saves the credentials path with each certificate, so `renew` is
+#   given the current one: a saved path goes stale if the secret moves.
 # - Reading: /etc/letsencrypt is root-only (0700), and certbot may reset its
 #   permissions, so a deploy hook copies each certificate and key to
 #   /etc/letsencrypt-certs/<name>/: owned by the primary user (0400) on macOS,
@@ -126,7 +128,7 @@ in
           environment.systemPackages = [ certbotWithPlugins ];
 
           launchd.daemons.certbot-renew = {
-            command = "${certbotWithPlugins}/bin/certbot renew --non-interactive --deploy-hook ${lib.getExe deployHook}";
+            command = "${certbotWithPlugins}/bin/certbot renew --non-interactive --dns-luadns-credentials ${lib.escapeShellArg config.sops.secrets.certbot_luadns.path} --deploy-hook ${lib.getExe deployHook}";
             serviceConfig = {
               # Daily; `renew` is a no-op unless a cert is due.
               StartCalendarInterval = [
@@ -253,7 +255,7 @@ in
               description = "Renew certbot certificates";
               serviceConfig = {
                 Type = "oneshot";
-                ExecStart = "${certbotWithPlugins}/bin/certbot renew --non-interactive --deploy-hook ${lib.getExe deployHook}";
+                ExecStart = "${certbotWithPlugins}/bin/certbot renew --non-interactive --dns-luadns-credentials ${lib.escapeShellArg config.sops.secrets.certbot_luadns.path} --deploy-hook ${lib.getExe deployHook}";
               };
             };
 
