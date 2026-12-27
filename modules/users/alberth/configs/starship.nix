@@ -10,8 +10,8 @@
 # - Emoji symbols for the OS, language and git modules; the powerline
 #   separators still need a Nerd Font in the terminal.
 # - The prompt character is λ (✗ after a failed command).
-# - The prompt shows which shell you're in: 🐚 bash, 🦓 zsh, 🐟 fish,
-#   🪟 PowerShell, ❓ anything else.
+# - The prompt shows which shell you're in: 🐚 bash, 🐎 zsh, 🐟 fish,
+#   💻 PowerShell, ❓ anything else.
 {
   den.aspects.alberth.starship = {
     homeManager =
@@ -139,9 +139,9 @@
 
           shell = {
             bash_indicator = "🐚";
-            zsh_indicator = "🦓";
+            zsh_indicator = "🐎";
             fish_indicator = "🐟";
-            powershell_indicator = "🪟";
+            powershell_indicator = "💻";
             unknown_indicator = "❓";
             style = "cyan bold";
             disabled = false;

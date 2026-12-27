@@ -56,8 +56,8 @@ its own file:
   helpers are real fish functions. On NixOS they're in `programs.fish.shellFunctions` (installed as
   `/etc/fish/functions/<name>.fish`); nix-darwin has no such option, so on macOS they're `function … end` blocks
   in `programs.fish.interactiveShellInit`.
-- **Starship prompt:** the shell indicator is on, so each prompt shows which shell you're in: 🐚 bash, 🦓 zsh,
-  🐟 fish, 🪟 PowerShell, and ❓ for anything else. `alberth`'s prompt always shows `user@host`, with the hostname
+- **Starship prompt:** the shell indicator is on, so each prompt shows which shell you're in: 🐚 bash, 🐎 zsh,
+  🐟 fish, 💻 PowerShell, and ❓ for anything else. `alberth`'s prompt always shows `user@host`, with the hostname
   trimmed at the first `.` (`host.example.com` shows as `host`). Two custom blocks (`custom.block_local` and
   `custom.block_ssh`, both run with `sh` so the `$SSH_CONNECTION` test works from any shell) replace the built-in
   `username`/`hostname` modules. Locally the entire user@host segment is black-on-red; over SSH it shifts to
