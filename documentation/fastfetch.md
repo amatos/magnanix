@@ -6,6 +6,15 @@ The `cli.fastfetch` feature (`modules/packages/fastfetch/`, included by `base`) 
 networking under boxed section banners. `bluetooth` (it crashed fastfetch 2.63.1 on Apple Silicon) and `publicip`
 (a network call, and the IP shows in screenshots) are left commented out.
 
+Some modules are left out because they slow down every new terminal, and the wrapper runs each one twice:
+
+- `sound` and `brightness` are off on macOS and still shown on Linux.
+- `packages` skips the Nix count on every host. It still counts other package managers, such as Homebrew, and the row
+  is hidden when there are none.
+
+To see what each module costs, build a config with only that module and time the real binary with `--config`. The
+times `--stat` prints can appear on the row after the module they belong to.
+
 fastfetch runs when bash, zsh, fish or Nushell starts as an interactive login shell with stdout on a terminal: a new
 terminal window or tab on macOS (editor terminals included, since they open login shells too) or an SSH session.
 Each shell's hook is in its login file or checks for a login shell itself (`.zlogin`, `.bashrc` with
