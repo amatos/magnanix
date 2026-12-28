@@ -15,6 +15,8 @@
 #   to skip it.
 # - The bluetooth module is off because it crashes fastfetch 2.63.1 on Apple
 #   Silicon; publicip is off for privacy (it shows in screenshots) and speed.
+# - To keep new terminals fast, sound and brightness are off on macOS and
+#   packages skips the Nix count.
 # - Full details: documentation/fastfetch.md.
 {
   den.aspects.cli.fastfetch = {
@@ -22,6 +24,7 @@
       { lib, pkgs, ... }:
       let
         inherit (pkgs) fastfetch;
+        inherit (pkgs.stdenv.hostPlatform) isDarwin;
 
         # The real package (shell completions, licence) with only
         # bin/fastfetch replaced by the wrapper.
@@ -120,7 +123,10 @@
                 (green "memory")
                 (green "swap")
                 (green "display")
-                (green "brightness")
+              ]
+              # Slow on macOS, and the wrapper runs every module twice.
+              ++ lib.optional (!isDarwin) (green "brightness")
+              ++ [
                 (green "battery")
                 (green "poweradapter")
                 # `bluetooth` removed — fastfetch 2.63.1's CoreBluetooth probe
@@ -128,7 +134,9 @@
                 # Linux side is fine but we drop it cross-platform for simplicity;
                 # re-add when upstream ships a fixed release.
                 # (green "bluetooth")
-                (green "sound")
+              ]
+              ++ lib.optional (!isDarwin) (green "sound") # slow on macOS
+              ++ [
                 {
                   type = "command";
                   key = "Keyboards";
@@ -148,7 +156,8 @@
                 (yellow "os")
                 (yellow "kernel")
                 (yellow "bios")
-                (yellow "packages")
+                # Counting Nix packages is slow.
+                (yellow "packages" // { disabled = [ "nix" ]; })
                 {
                   type = "command";
                   key = "Shell";
