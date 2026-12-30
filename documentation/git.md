@@ -19,10 +19,14 @@ don't change git's own configuration.
 | [pre-commit](https://pre-commit.com)                         | runs a repository's `.pre-commit-config.yaml` hooks; `pre-commit install` enables them                |
 
 Defaults worth knowing: new repositories start on `main`; `git push` sets the upstream on first push; `fetch`
-prunes deleted branches and tags; `rebase` auto-stashes, applies `fixup!` commits and moves stacked branches
-(`updateRefs`); `rerere` remembers conflict resolutions; diffs use the histogram algorithm. `merge.conflictStyle`
-is `diff3` because mergiraf requires it. Home Manager won't enable delta's and difftastic's git integrations
-together, so difftastic is wired up by hand as `diff.tool`. `pull` is left at git's default.
+prunes remote-tracking branches deleted on the remote, but not tags; `rebase` auto-stashes, applies `fixup!`
+commits and moves stacked branches (`updateRefs`); `rerere` remembers conflict resolutions; diffs use the histogram
+algorithm. `merge.conflictStyle` is `diff3` because mergiraf requires it. Home Manager won't enable delta's and
+difftastic's git integrations together, so difftastic is wired up by hand as `diff.tool`. `pull` is left at git's
+default.
+
+Tags aren't pruned because `fetch.pruneTags` deletes every local tag the fetched remote doesn't have, including
+unpushed tags and tags from another remote. To clean up on demand, run `git fetch --prune --prune-tags`.
 
 `commit.template` opens the editor with a commented-out Conventional Commits reminder (`type(scope): subject`). Git
 strips comment lines, so leaving it untouched adds nothing. It doesn't apply to `git commit -m` or to jj.

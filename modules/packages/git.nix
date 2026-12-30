@@ -86,10 +86,8 @@
               };
               pager.difftool = true;
 
-              fetch = {
-                prune = true;
-                pruneTags = true;
-              };
+              # Not pruneTags: it deletes any local tag the fetched remote lacks, unpushed ones included.
+              fetch.prune = true;
               push = {
                 autoSetupRemote = true; # no more `--set-upstream origin <branch>`
                 followTags = true; # push annotated tags that point at pushed commits
