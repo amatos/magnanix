@@ -2,8 +2,8 @@
 # Platforms: home-manager
 # Purpose:   alberth's SSH client config (~/.ssh/config), starting from an empty
 #            config (enableDefaultConfig = false) with keepalives and ML-KEM
-#            key exchange first for every host, agent forwarding to magnanix's own hosts, and github.com and
-#            unifi (short name and FQDN) entries.
+#            key exchange first for every host, agent forwarding to magnanix's own hosts, and github.com,
+#            tartvm and unifi (short name and FQDN) entries.
 #
 # Notes:
 # - The 1Password SSH agent (IdentityAgent) is added by den.aspects._1password,
@@ -74,6 +74,10 @@ in
           "github.com" = {
             HostName = "github.com";
             User = "git";
+          };
+          "tartvm tartvm.${lanDomain}" = {
+            HostName = "tartvm.${lanDomain}";
+            User = "ephemeral";
           };
           "unifi unifi.${lanDomain}" = {
             HostName = "unifi.${lanDomain}";
