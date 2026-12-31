@@ -50,3 +50,10 @@ every switch: Nix wins on the keys it sets, other keys are kept, and a file that
 rather than being overwritten. The defaults set `attribution` to empty strings, which stops Claude Code adding a
 `Co-Authored-By` trailer to commits and a "Generated with Claude Code" line to pull requests. There's no user-level
 `settings.local.json`; that file only works per project, in `<repo>/.claude/`.
+
+## Plugins
+
+ai-config enables the [ponytail](https://github.com/DietrichGebert/ponytail) plugin from its GitHub marketplace, through
+`extraKnownMarketplaces` and `enabledPlugins` in settings.json. `flake.lock` doesn't pin it: it updates itself, so an
+upstream push reaches every machine without a switch. Plugins added through `/plugin` survive a switch. Turning ponytail
+off there doesn't, because the next switch sets it back to enabled.

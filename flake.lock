@@ -10,11 +10,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797620139,
-        "narHash": "sha256-TdpN1NSaSpT3EA6TN0jXxYG2+M/iNBBANybHbWxhlb8=",
+        "lastModified": 1798694586,
+        "narHash": "sha256-6C+hyyRo6Zh5uuDY3/cpUMbP+WHxRup5qmnZrU+y8vA=",
         "owner": "amatos",
         "repo": "ai-config",
-        "rev": "dc9e3343f9c3ae7fc5ba723e058486a4671ca6a9",
+        "rev": "d3b428d0bf88b448dac8186c7fe66d88ef0a40cf",
         "type": "github"
       },
       "original": {
