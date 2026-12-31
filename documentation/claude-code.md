@@ -53,7 +53,9 @@ rather than being overwritten. The defaults set `attribution` to empty strings, 
 
 ## Plugins
 
-ai-config enables the [ponytail](https://github.com/DietrichGebert/ponytail) plugin from its GitHub marketplace, through
-`extraKnownMarketplaces` and `enabledPlugins` in settings.json. `flake.lock` doesn't pin it: it updates itself, so an
-upstream push reaches every machine without a switch. Plugins added through `/plugin` survive a switch. Turning ponytail
-off there doesn't, because the next switch sets it back to enabled.
+ai-config installs the [ponytail](https://github.com/DietrichGebert/ponytail) plugin through Home Manager's
+`programs.claude-code.plugins`, pinned to a release. To update it, change the tag and hash in ai-config's
+`modules/home-manager/claude.nix`, push, then run `nix flake update ai-config` here.
+
+An earlier version enabled ponytail from its GitHub marketplace. ai-config now sets that copy to `false` in
+settings.json's `enabledPlugins`, so it doesn't load twice. Plugins added through `/plugin` survive a switch.
