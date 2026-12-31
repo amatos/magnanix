@@ -476,6 +476,19 @@ launchd daemon runs the same script at boot to unlock and mount it (log: `/var/l
 
 Existing OrbStack data in `~/.orbstack/data` is not moved (activation warns if it exists).
 
+## Raycast
+
+`den.aspects.macos.raycast` (`modules/packages/raycast.nix`), included by `alberth.macDesktop`, installs
+[Raycast](https://www.raycast.com) 2, a launcher and productivity app. It's the `raycast` Homebrew cask, which follows
+the current major version and needs Apple silicon. nixpkgs packages it too, but Raycast updates itself, which it can't
+do from the read-only Nix store. The cask is `auto_updates`, so each switch leaves it alone.
+
+On magnus it's installed next to [Alfred](#alfred), so give each one its own hotkey.
+
+> [!WARNING]
+> Removing the aspect zaps the cask (`onActivation.cleanup = "zap"`), which moves Raycast's settings
+> (`~/.config/raycast`) and app data to the Trash.
+
 ## Transmission
 
 `den.aspects.macos.transmission` (`modules/packages/transmission.nix`), included for alberth on magnus, installs
