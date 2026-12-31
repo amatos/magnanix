@@ -5,12 +5,14 @@
 keepalive every 2 minutes to every host (`ServerAliveInterval 120`) so NAT and firewalls don't drop idle sessions,
 and adds these hosts:
 
-| Host                           | Connects to           | User   |
-| ------------------------------ | --------------------- | ------ |
-| `github.com`                   | `github.com`          | `git`  |
-| `unifi`, `unifi.home.matos.cc` | `unifi.home.matos.cc` | `root` |
+| Host                             | Connects to            | User        |
+| -------------------------------- | ---------------------- | ----------- |
+| `github.com`                     | `github.com`           | `git`       |
+| `tartvm`, `tartvm.home.matos.cc` | `tartvm.home.matos.cc` | `ephemeral` |
+| `unifi`, `unifi.home.matos.cc`   | `unifi.home.matos.cc`  | `root`      |
 
-`ssh unifi` works without relying on the DNS search domain, because `HostName` is always the fully qualified name.
+`ssh tartvm` and `ssh unifi` work without relying on the DNS search domain, because `HostName` is always the fully
+qualified name.
 
 To add a host, add a `programs.ssh.settings."<patterns>"` entry. The attribute name becomes the `Host` line, so a
 space-separated list matches several names.
