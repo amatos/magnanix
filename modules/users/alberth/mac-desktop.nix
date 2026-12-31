@@ -28,6 +28,7 @@
       den.aspects.macos.marsEdit
       den.aspects.macos.mas
       den.aspects.macos.omniwm
+      den.aspects.macos.raycast
       den.aspects.macos.setapp
       den.aspects.macos.skim
       den.aspects.macos.spamsieve
