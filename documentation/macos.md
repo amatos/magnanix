@@ -423,6 +423,26 @@ changed in the app.
 
 The Obsidian Web Clipper for Safari is separate, in `macos.safariExtensions` (see [App Store apps](#app-store-apps)).
 
+## OmniWM
+
+`den.aspects.macos.omniwm` (`modules/packages/omniwm.nix`), included by `alberth.macDesktop`, installs
+[OmniWM](https://omniwm.app), a tiling window manager with Niri-style scrolling columns and Hyprland-style Dwindle
+layouts, and its `omniwmctl` command. It's the `omniwm` Homebrew cask, because nixpkgs' package trails OmniWM's
+frequent releases.
+
+The cask is `auto_updates`, so each switch leaves it alone. OmniWM checks for new releases daily and offers Install and
+Relaunch, but never installs one unasked. Versions 0.9.7 and earlier can't install newer releases themselves: quit
+OmniWM and run `brew upgrade --cask omniwm` once to get past them.
+
+After the first switch, open OmniWM, grant it Accessibility and Input Monitoring when it asks, then click Start OmniWM.
+Screen Recording is optional (window previews). OmniWM also needs "Displays have separate Spaces" (System Settings >
+Desktop & Dock > Mission Control), which is on by default. To start it at login, use its own setting in Settings >
+General.
+
+> [!WARNING]
+> Removing the aspect zaps the cask (`onActivation.cleanup = "zap"`), which moves OmniWM's settings
+> (`~/.config/omniwm`) and app data to the Trash.
+
 ## OrbStack
 
 `den.aspects.macos.orbstack` (`modules/packages/orbstack.nix`) installs OrbStack from nixpkgs and keeps its
